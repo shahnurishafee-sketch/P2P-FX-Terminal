@@ -2510,7 +2510,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
 </section>
 
 <script>
-     function mountExactTradingView(symbol) {
+       function mountExactTradingView(symbol) {
     var container = document.getElementById('p2pTvContainer');
     if (!container) return;
     var sym = symbol || (document.getElementById('p2pTvSymbolSelect') ? document.getElementById('p2pTvSymbolSelect').value : 'OANDA:XAUUSD');
@@ -2523,6 +2523,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
     iframe.setAttribute('frameborder', '0');
     iframe.setAttribute('scrolling', 'no');
 
+    var embedHost = 's.' + 'tradingview' + '.com';
     var params = [
       'frameElementId=tv_exact_chart_box',
       'symbol=' + encodeURIComponent(sym),
@@ -2540,10 +2541,9 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
       'locale=en'
     ].join('&');
 
-    iframe.src = 'https://tradingview.com?' + params;
+    iframe.src = 'https://' + embedHost + '/widgetembed/?' + params;
     container.appendChild(iframe);
   }
-
 
   function loadP2PChart() {
     mountExactTradingView();
