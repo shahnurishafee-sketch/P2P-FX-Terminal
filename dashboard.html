@@ -242,6 +242,35 @@
         </div>
         <canvas id="eqCanvas" width="800" height="160" style="width:100%; background:var(--bg); border:1px solid var(--border); border-radius:8px;"></canvas>
       </div>
+      <!-- TRADEZELLA-STYLE ANALYTICS ROW (KEEPS EXISTING PERFORMANCE GRAPH ABOVE) -->
+      <div class="g3" style="margin-bottom:16px;">
+        <!-- 1. Zella Score 5-Axis Radar -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-h">
+            <span>🎯 Zella Score</span>
+            <strong id="tzScoreBadge" class="tag-g" style="font-size:0.86rem;">0 / 100</strong>
+          </div>
+          <canvas id="tzRadarCanvas" width="320" height="210" style="width:100%; height:210px; background:var(--bg); border:1px solid var(--border); border-radius:8px; display:block;"></canvas>
+        </div>
+
+        <!-- 2. Daily Net Cumulative P&L -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-h">
+            <span>📈 Daily Net Cumulative P&L</span>
+            <strong id="tzCumBadge" class="win" style="font-size:0.84rem;">+$0.00</strong>
+          </div>
+          <canvas id="tzCumCanvas" width="360" height="210" style="width:100%; height:210px; background:var(--bg); border:1px solid var(--border); border-radius:8px; display:block;"></canvas>
+        </div>
+
+        <!-- 3. Net Daily P&L Bars -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-h">
+            <span>📊 Net Daily P&L</span>
+            <span id="tzDaysBadge" class="tag-g" style="font-size:0.72rem;">0 Trading Days</span>
+          </div>
+          <canvas id="tzDailyBarCanvas" width="360" height="210" style="width:100%; height:210px; background:var(--bg); border:1px solid var(--border); border-radius:8px; display:block;"></canvas>
+        </div>
+      </div>
 
       <div class="card">
         <div class="card-h">
@@ -5362,6 +5391,239 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
   mountQR('qrTrcCvs', 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW');
   mountQR('qrBepCvs', '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB');
 })();
+  <script>
+  function renderTradeZellaGraphs() {
+    var liveTrades = (typeof trades !== 'undefined' && Array.isArray(trades) && trades.length)
+      ? trades
+      : (JSON.parse(localStorage.getItem('p2p_fx_terminal_trades') || 'null') || []);
+
+    var closed = liveTrades.filter(function(t) { return !t.open; });
+    var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
+    var losses = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) < 0; });
+
+    var grossWin = wins.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var grossLoss = Math.abs(losses.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0));
+    var winRate = closed.length ? (wins.length / closed.length) * 100 : 0;
+    var pf = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? 3.0 : 0);
+    var avgW = wins.length ? (grossWin / wins.length) : 0;
+    var avgL = losses.length ? (grossLoss / losses.length) : 0;
+    var rrScore = avgL > 0 ? Math.min(100, (avgW / avgL) * 40) : (avgW > 0 ? 85 : 0);
+    var disciplinedCount = closed.filter(function(t) {
+      var emo = String(t.emo || 'Disciplined').toLowerCase();
+      return emo === 'disciplined' || emo === 'confident';
+    }).length;
+    var discScore = closed.length ? (disciplinedCount / closed.length) * 100 : 0;
+
+    // Group P&L by Date (YYYY-MM-DD)
+    var dailyMap = {};
+    for (var i = 0; i < closed.length; i++) {
+      var dKey = closed[i].dat || new Date().toISOString().slice(0, 10);
+      dailyMap[dKey] = (dailyMap[dKey] || 0) + (parseFloat(closed[i].pnl) || 0);
+    }
+    var sortedDates = Object.keys(dailyMap).sort();
+    var dailyVals = sortedDates.map(function(d) { return +dailyMap[d].toFixed(2); });
+    var greenDays = dailyVals.filter(function(v) { return v > 0; }).length;
+    var consistScore = dailyVals.length ? (greenDays / dailyVals.length) * 100 : 0;
+
+    // 5 Zella Axes (0 to 100)
+    var axes = [
+      { label: 'Win %', val: Math.min(100, winRate) },
+      { label: 'Profit Factor', val: Math.min(100, (pf / 2.5) * 100) },
+      { label: 'Avg W/L', val: rrScore },
+      { label: 'Consistency', val: consistScore },
+      { label: 'Discipline', val: discScore }
+    ];
+    var zellaScore = closed.length
+      ? Math.round(axes.reduce(function(s, a) { return s + a.val; }, 0) / axes.length)
+      : 0;
+
+    var scoreBadge = document.getElementById('tzScoreBadge');
+    if (scoreBadge) {
+      scoreBadge.textContent = zellaScore + ' / 100';
+      scoreBadge.className = zellaScore >= 50 ? 'tag-g' : 'tag-r';
+    }
+
+    // 1. Draw Zella Score Radar Polygon
+    var rCvs = document.getElementById('tzRadarCanvas');
+    if (rCvs) {
+      var rCtx = rCvs.getContext('2d');
+      rCtx.clearRect(0, 0, rCvs.width, rCvs.height);
+      var cx = rCvs.width / 2, cy = rCvs.height / 2 + 6, maxR = 68;
+
+      // Web Rings
+      for (var ring = 1; ring <= 4; ring++) {
+        var r = (ring / 4) * maxR;
+        rCtx.beginPath();
+        for (var a = 0; a < 5; a++) {
+          var ang = -Math.PI / 2 + (a * 2 * Math.PI) / 5;
+          var px = cx + Math.cos(ang) * r;
+          var py = cy + Math.sin(ang) * r;
+          if (a === 0) rCtx.moveTo(px, py); else rCtx.lineTo(px, py);
+        }
+        rCtx.closePath();
+        rCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        rCtx.lineWidth = 1;
+        rCtx.stroke();
+      }
+
+      // Axis Spokes & Labels
+      rCtx.font = '10px sans-serif';
+      rCtx.fillStyle = '#94a3b8';
+      for (var s = 0; s < 5; s++) {
+        var sAng = -Math.PI / 2 + (s * 2 * Math.PI) / 5;
+        var sx = cx + Math.cos(sAng) * maxR;
+        var sy = cy + Math.sin(sAng) * maxR;
+        rCtx.beginPath(); rCtx.moveTo(cx, cy); rCtx.lineTo(sx, sy); rCtx.stroke();
+
+        var lx = cx + Math.cos(sAng) * (maxR + 18);
+        var ly = cy + Math.sin(sAng) * (maxR + 14);
+        rCtx.textAlign = 'center';
+        rCtx.fillText(axes[s].label, lx, ly + 3);
+      }
+
+      // Filled Score Polygon
+      if (closed.length) {
+        rCtx.beginPath();
+        for (var p = 0; p < 5; p++) {
+          var pAng = -Math.PI / 2 + (p * 2 * Math.PI) / 5;
+          var pR = Math.max(0.12, axes[p].val / 100) * maxR;
+          var vx = cx + Math.cos(pAng) * pR;
+          var vy = cy + Math.sin(pAng) * pR;
+          if (p === 0) rCtx.moveTo(vx, vy); else rCtx.lineTo(vx, vy);
+        }
+        rCtx.closePath();
+        rCtx.fillStyle = 'rgba(0, 255, 136, 0.22)';
+        rCtx.fill();
+        rCtx.strokeStyle = '#00ff88';
+        rCtx.lineWidth = 2;
+        rCtx.stroke();
+      }
+    }
+
+    // 2. Draw Daily Net Cumulative P&L Area Graph
+    var cumCvs = document.getElementById('tzCumCanvas');
+    var cumBadge = document.getElementById('tzCumBadge');
+    var totalCum = dailyVals.reduce(function(s, v) { return s + v; }, 0);
+    if (cumBadge) {
+      cumBadge.textContent = (totalCum >= 0 ? '+$' : '-$') + Math.abs(totalCum).toFixed(2);
+      cumBadge.className = totalCum >= 0 ? 'win' : 'loss';
+    }
+    if (cumCvs) {
+      var cCtx = cumCvs.getContext('2d');
+      cCtx.clearRect(0, 0, cumCvs.width, cumCvs.height);
+      var padL = 46, padR = 14, padT = 16, padB = 24;
+      var w = cumCvs.width - padL - padR, h = cumCvs.height - padT - padB;
+
+      if (!dailyVals.length) {
+        cCtx.fillStyle = '#94a3b8';
+        cCtx.font = '12px sans-serif';
+        cCtx.fillText('Log closed trades to see Cumulative P&L', 65, 108);
+      } else {
+        var cumPts =;
+        var run = 0;
+        for (var j = 0; j < dailyVals.length; j++) { run = +(run + dailyVals[j]).toFixed(2); cumPts.push(run); }
+        var minC = Math.min(0, Math.min.apply(null, cumPts));
+        var maxC = Math.max(0, Math.max.apply(null, cumPts));
+        var spanC = (maxC - minC) || 10;
+        minC -= spanC * 0.12; maxC += spanC * 0.12;
+        function yC(v) { return padT + ((maxC - v) / (maxC - minC)) * h; }
+
+        cCtx.strokeStyle = '#13221c'; cCtx.font = '10px monospace'; cCtx.fillStyle = '#94a3b8';
+        for (var g = 0; g <= 3; g++) {
+          var gy = padT + (g / 3) * h;
+          var gv = maxC - (g / 3) * (maxC - minC);
+          cCtx.beginPath(); cCtx.moveTo(padL, gy); cCtx.lineTo(cumCvs.width - padR, gy); cCtx.stroke();
+          cCtx.fillText((gv >= 0 ? '$' : '-$') + Math.abs(gv).toFixed(0), 4, gy + 3);
+        }
+
+        var zY = yC(0);
+        cCtx.strokeStyle = 'rgba(148,163,184,0.35)'; cCtx.setLineDash([3, 3]);
+        cCtx.beginPath(); cCtx.moveTo(padL, zY); cCtx.lineTo(cumCvs.width - padR, zY); cCtx.stroke();
+        cCtx.setLineDash([]);
+
+        var step = w / Math.max(1, cumPts.length - 1);
+        var grad = cCtx.createLinearGradient(0, padT, 0, padT + h);
+        grad.addColorStop(0, totalCum >= 0 ? 'rgba(0,255,136,0.32)' : 'rgba(255,42,95,0.32)');
+        grad.addColorStop(1, 'rgba(0,255,136,0.01)');
+
+        cCtx.beginPath();
+        for (var k = 0; k < cumPts.length; k++) {
+          var kx = padL + k * step, ky = yC(cumPts[k]);
+          if (k === 0) cCtx.moveTo(kx, ky); else cCtx.lineTo(kx, ky);
+        }
+        cCtx.lineTo(padL + (cumPts.length - 1) * step, zY);
+        cCtx.lineTo(padL, zY);
+        cCtx.closePath();
+        cCtx.fillStyle = grad;
+        cCtx.fill();
+
+        cCtx.strokeStyle = totalCum >= 0 ? '#00ff88' : '#ff2a5f';
+        cCtx.lineWidth = 2.2;
+        cCtx.beginPath();
+        for (var m = 0; m < cumPts.length; m++) {
+          var mx = padL + m * step, my = yC(cumPts[m]);
+          if (m === 0) cCtx.moveTo(mx, my); else cCtx.lineTo(mx, my);
+        }
+        cCtx.stroke();
+      }
+    }
+
+    // 3. Draw Net Daily P&L Bar Chart
+    var barCvs = document.getElementById('tzDailyBarCanvas');
+    var daysBadge = document.getElementById('tzDaysBadge');
+    if (daysBadge) daysBadge.textContent = dailyVals.length + ' Trading Day' + (dailyVals.length === 1 ? '' : 's');
+    if (barCvs) {
+      var bCtx = barCvs.getContext('2d');
+      bCtx.clearRect(0, 0, barCvs.width, barCvs.height);
+      var bPadL = 46, bPadR = 14, bPadT = 16, bPadB = 24;
+      var bwArea = barCvs.width - bPadL - bPadR, bhArea = barCvs.height - bPadT - bPadB;
+
+      if (!dailyVals.length) {
+        bCtx.fillStyle = '#94a3b8';
+        bCtx.font = '12px sans-serif';
+        bCtx.fillText('No daily P&L bars recorded yet', 85, 108);
+      } else {
+        var minB = Math.min(0, Math.min.apply(null, dailyVals));
+        var maxB = Math.max(0, Math.max.apply(null, dailyVals));
+        var spanB = (maxB - minB) || 10;
+        minB -= spanB * 0.15; maxB += spanB * 0.15;
+        function yB(v) { return bPadT + ((maxB - v) / (maxB - minB)) * bhArea; }
+
+        bCtx.strokeStyle = '#13221c'; bCtx.font = '10px monospace'; bCtx.fillStyle = '#94a3b8';
+        for (var bg = 0; bg <= 3; bg++) {
+          var bgy = bPadT + (bg / 3) * bhArea;
+          var bgv = maxB - (bg / 3) * (maxB - minB);
+          bCtx.beginPath(); bCtx.moveTo(bPadL, bgy); bCtx.lineTo(barCvs.width - bPadR, bgy); bCtx.stroke();
+          bCtx.fillText((bgv >= 0 ? '$' : '-$') + Math.abs(bgv).toFixed(0), 4, bgy + 3);
+        }
+
+        var bZero = yB(0);
+        bCtx.strokeStyle = 'rgba(148,163,184,0.4)';
+        bCtx.beginPath(); bCtx.moveTo(bPadL, bZero); bCtx.lineTo(barCvs.width - bPadR, bZero); bCtx.stroke();
+
+        var slot = bwArea / dailyVals.length;
+        var barW = Math.min(28, slot * 0.62);
+        for (var d = 0; d < dailyVals.length; d++) {
+          var val = dailyVals[d];
+          var bx = bPadL + (d + 0.5) * slot - barW / 2;
+          var by = yB(val);
+          bCtx.fillStyle = val >= 0 ? '#00ff88' : '#ff2a5f';
+          bCtx.fillRect(bx, Math.min(by, bZero), barW, Math.max(3, Math.abs(by - bZero)));
+          if (dailyVals.length <= 10) {
+            bCtx.fillStyle = '#94a3b8';
+            bCtx.fillText(sortedDates[d].slice(5), bx - 2, barCvs.height - 7);
+          }
+        }
+      }
+    }
+  }
+
+  var prevRenderForTz = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRenderForTz === 'function') prevRenderForTz();
+    renderTradeZellaGraphs();
+  };
+ setTimeout(renderTradeZellaGraphs, 500);
 </script>
 </body>
 </html>
