@@ -467,51 +467,8 @@
           </div>
         </div>
 
-        <!-- Row 2B: Full TradingView Drawing & Position Tools -->
-        <div id="btToolBar" style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; background:var(--bg); padding:6px 10px; border-radius:8px; border:1px solid var(--border); margin-bottom:8px;">
-          <button type="button" class="btn-g" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('cross', this)">✛ Crosshair</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('trend', this)">╱ Trendline</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('hline', this)">— H-Line</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('vline', this)">│ V-Line</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('rect', this)">▭ Zone Box</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('fib', this)">📐 Fib Retracement</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('vp', this)">📊 Fixed Vol Profile</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('long', this)">🟢 Long R:R</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('short', this)">🔴 Short R:R</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="setBtTool('measure', this)">📏 Ruler</button>
-          <button type="button" class="btn-o" style="padding:3px 8px; font-size:0.73rem;" onclick="clearBtDrawings()">🗑 Clear</button>
-        </div>
-
-        <!-- Row 3: 1-Year Real Data Scrubber + Trading Session Filter -->
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--bg); padding:6px 10px; border-radius:8px; border:1px solid var(--border); margin-bottom:8px;">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <small id="btDataStatus" style="color:var(--green); font-weight:700;">📡 Loading 1Y Real Market Data...</small>
-            <select id="btSession" onchange="filterBySession()" style="width:auto; margin:0; padding:4px 8px; font-size:0.76rem; font-weight:700;">
-              <option value="ALL">🌐 All Sessions (24H)</option>
-              <option value="ASIA">🇯🇵 Asia Session (05:30–13:30 IST)</option>
-              <option value="LONDON">🇬🇧 London Session (13:30–21:30 IST)</option>
-              <option value="NY">🇺🇸 New York Session (18:30–02:30 IST)</option>
-              <option value="OVERLAP">🔥 LDN–NY Overlap (18:30–21:30 IST)</option>
-            </select>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:230px; max-width:440px;">
-            <small style="color:var(--muted); white-space:nowrap;">Replay Point:</small>
-            <input type="range" id="btReplaySlider" min="45" max="365" value="120" oninput="jumpBtReplay(this.value)" style="margin:0; padding:0; accent-color:var(--green);">
-            <small id="btReplayDate" style="color:var(--text); font-family:monospace; white-space:nowrap;">Bar 120</small>
-          </div>
-        </div>
-        <!-- Row 4: Live OHLCV Legend -->
-        <div id="btOhlcLegend" style="font-family:monospace; font-size:0.76rem; color:var(--muted); margin-bottom:6px; display:flex; gap:14px; flex-wrap:wrap;">
-          <span>O: <strong id="lgO" style="color:var(--text);">—</strong></span>
-          <span>H: <strong id="lgH" class="win">—</strong></span>
-          <span>L: <strong id="lgL" class="loss">—</strong></span>
-          <span>C: <strong id="lgC" style="color:var(--text);">—</strong></span>
-          <span>Vol: <strong id="lgV" style="color:var(--text);">—</strong></span>
-          <span id="btToolHint" style="color:var(--green);">Tip: Select Fib Retracement or Fixed Vol Profile, then click 2 points on the chart.</span>
-        </div>
-
-        <!-- Main Chart Canvas -->
-        <canvas id="btCvs" width="980" height="390" style="width:100%; height:390px; background:#050a08; border:1px solid var(--border); border-radius:10px; cursor:crosshair; display:block;"></canvas>
+        <!-- Official TradingView Live Chart Container for Backtesting -->
+        <div id="btTvContainer" style="width:100%; height:490px; border-radius:10px; overflow:hidden; border:1px solid var(--border); margin-top:8px;"></div>
 
         <!-- Account Summary Strip -->
         <div class="g4" style="margin-top:10px; margin-bottom:10px;">
@@ -1637,6 +1594,146 @@ drawBt();
   }
 
   initBtSymbol();
+</script>
+<script>
+  var btTvSymbolMap = {
+    XAUUSD: 'OANDA:XAUUSD',
+    EURUSD: 'FX:EURUSD',
+    GBPUSD: 'FX:GBPUSD',
+    BTCUSD: 'BINANCE:BTCUSDT',
+    NIFTY:  'NSE:NIFTY'
+  };
+
+  var btTvTfMap = {
+    '1m': '1', '3m': '3', '5m': '5', '15m': '15',
+    '30m': '30', '1H': '60', '4H': '240', '1D': 'D'
+  };
+
+  function mountBacktestTradingView() {
+    var container = document.getElementById('btTvContainer');
+    if (!container) return;
+
+    var symEl = document.getElementById('btSym');
+    var symKey = symEl ? symEl.value : 'XAUUSD';
+    var tvSym = btTvSymbolMap[symKey] || 'OANDA:XAUUSD';
+    var activeTf = typeof btActiveTf !== 'undefined' ? btActiveTf : '15m';
+    var tvTf = btTvTfMap[activeTf] || '15';
+
+    container.innerHTML = '';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'tradingview-widget-container';
+    wrap.style.cssText = 'height:100%; width:100%;';
+
+    var box = document.createElement('div');
+    box.className = 'tradingview-widget-container__widget';
+    box.style.cssText = 'height:100%; width:100%;';
+    wrap.appendChild(box);
+
+    var script = document.createElement('script');
+    script.type = 'text/javascript';
+    script.async = true;
+    script.src = 'https://' + 's3.' + 'tradingview' + '.com/external-embedding/embed-widget-advanced-chart.js';
+    script.text = JSON.stringify({
+      "autosize": true,
+      "symbol": tvSym,
+      "interval": tvTf,
+      "timezone": "Asia/Dubai",
+      "theme": document.body.classList.contains('light') ? "light" : "dark",
+      "style": "1",
+      "locale": "en",
+      "allow_symbol_change": true,
+      "hide_top_toolbar": false,
+      "hide_side_toolbar": false,
+      "hide_legend": false,
+      "save_image": true,
+      "calendar": false,
+      "studies": [
+        "STD;EMA",
+        "STD;RSI"
+      ],
+      "support_host": "https://" + "www." + "tradingview" + ".com"
+    });
+
+    wrap.appendChild(script);
+    container.appendChild(wrap);
+  }
+
+  // Sync live execution prices for Backtesting BUY/SELL orders (Coinbase + Binance + Open ER-API)
+  async function syncBacktestLivePrices() {
+    try {
+      var cbHost = 'api.' + 'coinbase' + '.com';
+      var bRes = await fetch('https://' + cbHost + '/v2/prices/BTC-USD/spot');
+      if (bRes.ok) {
+        var bJson = await bRes.json();
+        var btcP = bJson && bJson.data && parseFloat(bJson.data.amount);
+        if (btcP && symConfigs && symConfigs.BTCUSD) symConfigs.BTCUSD.base = +btcP.toFixed(1);
+      }
+    } catch (e) {}
+
+    try {
+      var bHost = 'api.' + 'binance' + '.com';
+      var gRes = await fetch('https://' + bHost + '/api/v3/ticker/bookTicker?symbol=PAXGUSDT');
+      if (gRes.ok) {
+        var gData = await gRes.json();
+        if (gData && gData.bidPrice && symConfigs && symConfigs.XAUUSD) {
+          symConfigs.XAUUSD.base = +parseFloat(gData.bidPrice).toFixed(2);
+        }
+      }
+    } catch (e) {}
+
+    try {
+      var fxHost = 'open.' + 'er-api' + '.com';
+      var fxRes = await fetch('https://' + fxHost + '/v6/latest/USD');
+      if (fxRes.ok) {
+        var fxJson = await fxRes.json();
+        var r = fxJson && fxJson.rates;
+        if (r && symConfigs) {
+          if (r.EUR && symConfigs.EURUSD) symConfigs.EURUSD.base = +(1 / r.EUR).toFixed(5);
+          if (r.GBP && symConfigs.GBPUSD) symConfigs.GBPUSD.base = +(1 / r.GBP).toFixed(5);
+        }
+      }
+    } catch (e) {}
+
+    var symEl = document.getElementById('btSym');
+    var curSym = symEl ? symEl.value : 'XAUUSD';
+    if (symConfigs && symConfigs[curSym] && Array.isArray(btBars) && btBars.length) {
+      btBars[btBars.length - 1].c = symConfigs[curSym].base;
+      if (typeof updateBtUi === 'function') updateBtUi();
+    }
+  }
+
+  (function hookBacktestTradingView() {
+    var origInitBt = window.initBtSymbol;
+    window.initBtSymbol = function() {
+      if (typeof origInitBt === 'function') origInitBt();
+      mountBacktestTradingView();
+      syncBacktestLivePrices();
+    };
+
+    var origSetTf = window.setBtTf;
+    window.setBtTf = function(tf, btn) {
+      if (typeof origSetTf === 'function') origSetTf(tf, btn);
+      mountBacktestTradingView();
+    };
+
+    var origGo = window.go;
+    window.go = function(id, btn) {
+      if (typeof origGo === 'function') origGo(id, btn);
+      if (id === 'backtest') {
+        setTimeout(function() {
+          mountBacktestTradingView();
+          syncBacktestLivePrices();
+        }, 60);
+      }
+    };
+
+    setTimeout(function() {
+      mountBacktestTradingView();
+      syncBacktestLivePrices();
+    }, 500);
+    setInterval(syncBacktestLivePrices, 4000);
+  })();
 </script>
 
     <!-- 8. TRADERS LOUNGE -->
