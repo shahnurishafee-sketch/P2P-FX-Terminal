@@ -2510,7 +2510,34 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
 </section>
 
 <script>
-           function mountExactTradingView(symbol) {
+             var tvCountdownInterval = null;
+
+  function startTvRightAxisCountdown(intervalStr) {
+    if (tvCountdownInterval) clearInterval(tvCountdownInterval);
+    var mapSec = {
+      '1': 60, '3': 180, '5': 300, '15': 900, '30': 1800,
+      '60': 3600, '120': 7200, '240': 14400, 'D': 86400, '1D': 86400
+    };
+    var period = mapSec[String(intervalStr)] || 900;
+
+    function updateTimer() {
+      var box = document.getElementById('tvRightAxisTimer');
+      if (!box) return;
+      var nowSec = Math.floor(Date.now() / 1000);
+      var rem = period - (nowSec % period);
+      var h = Math.floor(rem / 3600);
+      var m = Math.floor((rem % 3600) / 60);
+      var s = rem % 60;
+      var txt = (h > 0 ? (h < 10 ? '0' + h : h) + ':' : '') +
+                (m < 10 ? '0' + m : m) + ':' +
+                (s < 10 ? '0' + s : s);
+      box.textContent = '⏱ ' + txt;
+    }
+    updateTimer();
+    tvCountdownInterval = setInterval(updateTimer, 1000);
+  }
+
+  function mountExactTradingView(symbol) {
     var container = document.getElementById('p2pTvContainer');
     if (!container) return;
     var sym = symbol || (document.getElementById('p2pTvSymbolSelect') ? document.getElementById('p2pTvSymbolSelect').value : 'OANDA:XAUUSD');
@@ -2525,27 +2552,50 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
     chartDiv.style.cssText = 'width:100%; height:100%;';
     container.appendChild(chartDiv);
 
-    // Custom "P2PFB Chart" Terminal Brand Badge
+    // Live Candle Close Countdown Pill on Right Price Scale
+    var timerPill = document.createElement('div');
+    timerPill.id = 'tvRightAxisTimer';
+    timerPill.title = 'Current Candle Close Countdown';
+    timerPill.style.cssText = [
+      'position:absolute',
+      'right:4px',
+      'top:44px',
+      'z-index:25',
+      'background:#0b1511',
+      'border:1px solid #00ff88',
+      'color:#00ff88',
+      'font-family:monospace',
+      'font-weight:800',
+      'font-size:0.74rem',
+      'padding:3px 7px',
+      'border-radius:5px',
+      'box-shadow:0 3px 10px rgba(0,0,0,0.6)',
+      'pointer-events:none'
+    ].join(';');
+    timerPill.textContent = '⏱ --:--';
+    container.appendChild(timerPill);
+    startTvRightAxisCountdown('15');
+
+    // Clean "P2PFB Chart" Terminal Watermark Badge (Non-overlapping)
     var brandBadge = document.createElement('div');
     brandBadge.style.cssText = [
       'position:absolute',
-      'left:54px',
-      'bottom:42px',
+      'right:86px',
+      'top:44px',
       'z-index:25',
       'display:flex',
       'align-items:center',
-      'gap:6px',
-      'background:rgba(8,16,13,0.94)',
-      'border:1px solid #00ff88',
-      'border-radius:8px',
-      'padding:4px 10px',
-      'box-shadow:0 4px 14px rgba(0,0,0,0.65)',
+      'gap:5px',
+      'background:rgba(8,16,13,0.9)',
+      'border:1px solid #172b23',
+      'border-radius:6px',
+      'padding:3px 8px',
       'pointer-events:none',
       'user-select:none'
     ].join(';');
     brandBadge.innerHTML =
-      '<span style="background:linear-gradient(135deg,#00ff88,#ff2a5f);color:#040706;padding:2px 6px;border-radius:4px;font-weight:900;font-size:0.72rem;">P2PFB</span>' +
-      '<span style="color:#f8fafc;font-weight:800;font-size:0.76rem;letter-spacing:0.3px;">P2PFB <span style="color:#00ff88;">Chart</span></span>';
+      '<span style="background:linear-gradient(135deg,#00ff88,#ff2a5f);color:#040706;padding:1px 5px;border-radius:4px;font-weight:900;font-size:0.68rem;">P2PFB</span>' +
+      '<span style="color:#f8fafc;font-weight:700;font-size:0.72rem;">P2PFB <span style="color:#00ff88;">Chart</span></span>';
     container.appendChild(brandBadge);
 
     function createTvWidget() {
@@ -2573,10 +2623,6 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
           "MASimple@tv-basicstudies",
           "RSI@tv-basicstudies"
         ],
-        "overrides": {
-          "scalesProperties.showSeriesLastValue": true,
-          "scalesProperties.showBarCountdown": true
-        },
         "container_id": boxId
       });
     }
@@ -2591,7 +2637,6 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
       document.head.appendChild(tvScript);
     }
   }
-
 
   function loadP2PChart() {
     mountExactTradingView();
