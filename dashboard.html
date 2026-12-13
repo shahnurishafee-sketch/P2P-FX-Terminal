@@ -2548,7 +2548,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
     tvCountdownInterval = setInterval(updateTimer, 1000);
   }
 
-      function mountExactTradingView(symbol) {
+        function mountExactTradingView(symbol) {
     var container = document.getElementById('p2pTvContainer');
     if (!container) return;
     var sym = symbol || (document.getElementById('p2pTvSymbolSelect') ? document.getElementById('p2pTvSymbolSelect').value : 'OANDA:XAUUSD');
@@ -2563,30 +2563,6 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
     chartDiv.id = boxId;
     chartDiv.style.cssText = 'width:100%; height:100%;';
     container.appendChild(chartDiv);
-
-    // Synced Candle Close Countdown Pill
-    var timerPill = document.createElement('div');
-    timerPill.id = 'tvRightAxisTimer';
-    timerPill.title = 'Candle Close Countdown';
-    timerPill.style.cssText = [
-      'position:absolute',
-      'right:4px',
-      'top:44px',
-      'z-index:25',
-      'background:#0b1511',
-      'border:1px solid #00ff88',
-      'color:#00ff88',
-      'font-family:monospace',
-      'font-weight:800',
-      'font-size:0.74rem',
-      'padding:3px 7px',
-      'border-radius:5px',
-      'box-shadow:0 3px 10px rgba(0,0,0,0.6)',
-      'pointer-events:none'
-    ].join(';');
-    timerPill.textContent = '⏱ --:--';
-    container.appendChild(timerPill);
-    startTvRightAxisCountdown(tf);
 
     function createTvWidget() {
       if (typeof TradingView === 'undefined') return;
@@ -2627,6 +2603,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
       document.head.appendChild(tvScript);
     }
   }
+
 
   function loadP2PChart() {
     mountExactTradingView();
