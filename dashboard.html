@@ -1826,56 +1826,60 @@ drawBt();
 
 
 
-        <!-- Step C: Market Watch (All Forex, Metals & Crypto Pairs) + Order Ticket -->
-        <div class="g2" style="gap:12px; margin-bottom:12px;">
-          <div class="card" style="overflow-x:auto; margin:0;">
-            <div class="card-h">
-              <span>📡 Live Market Watch (Forex, Metals & Crypto)</span>
-              <span id="dmFeedStatus" class="tag-g">● LIVE</span>
-            </div>
-            <table>
-              <thead>
-                <tr><th>PAIR</th><th>CATEGORY</th><th>BID (SELL)</th><th>ASK (BUY)</th><th>ACTION</th></tr>
-              </thead>
-              <tbody id="dmWatchBody"></tbody>
-            </table>
-          </div>
-
-          <div class="card" style="margin:0;">
-            <div class="card-h">
+               <!-- Step C: Full-Width Instant Market Execution -->
+        <div class="card" style="margin-bottom:12px;">
+          <div class="card-h">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span>⚡ Instant Market Execution</span>
               <span id="dmSelPairTag" class="tag-g">XAUUSD</span>
+              <span id="dmFeedStatus" class="tag-g" style="font-size:0.68rem;">● LIVE</span>
             </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-              <div class="mini" style="border-color:var(--red); text-align:center;">
-                <small>BID (SELL PRICE)</small>
-                <strong id="dmTicketBid" class="loss" style="font-family:monospace;">—</strong>
-              </div>
-              <div class="mini" style="border-color:var(--green); text-align:center;">
-                <small>ASK (BUY PRICE)</small>
-                <strong id="dmTicketAsk" class="win" style="font-family:monospace;">—</strong>
-              </div>
-            </div>
-            <div class="g3" style="gap:8px; margin-bottom:10px;">
-              <div>
-                <small>LOT SIZE</small>
-                <input type="number" id="dmLots" value="0.10" step="0.01" min="0.01">
-              </div>
-              <div>
-                <small>STOP LOSS (PRICE)</small>
-                <input type="number" id="dmSl" step="any" placeholder="Optional">
-              </div>
-              <div>
-                <small>TAKE PROFIT (PRICE)</small>
-                <input type="number" id="dmTp" step="any" placeholder="Optional">
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-              <button type="button" class="btn-r" style="padding:10px;" onclick="placeDemoOrder('SELL')">SELL BY MARKET</button>
-              <button type="button" class="btn-g" style="padding:10px;" onclick="placeDemoOrder('BUY')">BUY BY MARKET</button>
-            </div>
-            <small style="color:var(--muted);">Closed demo trades automatically sync into your <strong>Trades</strong> & <strong>Analytics</strong> journal tagged as <code>Demo</code>.</small>
+            <select id="dmPairDropdown" onchange="selectDemoPair(this.value)" style="width:auto; margin:0; padding:5px 10px; font-weight:700;">
+              <option value="XAUUSD" selected>XAUUSD (Gold)</option>
+              <option value="EURUSD">EURUSD</option>
+              <option value="GBPUSD">GBPUSD</option>
+              <option value="USDJPY">USDJPY</option>
+              <option value="GBPJPY">GBPJPY</option>
+              <option value="AUDUSD">AUDUSD</option>
+              <option value="USDCAD">USDCAD</option>
+              <option value="BTCUSD">BTCUSD (Bitcoin)</option>
+              <option value="ETHUSD">ETHUSD (Ethereum)</option>
+              <option value="SOLUSD">SOLUSD (Solana)</option>
+              <option value="XRPUSD">XRPUSD (Ripple)</option>
+            </select>
           </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div class="mini" style="border-color:var(--red); text-align:center;">
+              <small>BID (SELL PRICE)</small>
+              <strong id="dmTicketBid" class="loss" style="font-family:monospace; font-size:1.05rem;">—</strong>
+            </div>
+            <div class="mini" style="border-color:var(--green); text-align:center;">
+              <small>ASK (BUY PRICE)</small>
+              <strong id="dmTicketAsk" class="win" style="font-family:monospace; font-size:1.05rem;">—</strong>
+            </div>
+          </div>
+
+          <div class="g3" style="gap:8px; margin-bottom:10px;">
+            <div>
+              <small>LOT SIZE</small>
+              <input type="number" id="dmLots" value="0.10" step="0.01" min="0.01">
+            </div>
+            <div>
+              <small>STOP LOSS (PRICE)</small>
+              <input type="number" id="dmSl" step="any" placeholder="Optional">
+            </div>
+            <div>
+              <small>TAKE PROFIT (PRICE)</small>
+              <input type="number" id="dmTp" step="any" placeholder="Optional">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+            <button type="button" class="btn-r" style="padding:11px;" onclick="placeDemoOrder('SELL')">SELL BY MARKET</button>
+            <button type="button" class="btn-g" style="padding:11px;" onclick="placeDemoOrder('BUY')">BUY BY MARKET</button>
+          </div>
+          <small style="color:var(--muted);">Closed demo trades automatically sync into your <strong>Trades</strong> & <strong>Analytics</strong> journal tagged as <code>Demo</code>.</small>
         </div>
 
         <!-- Step D: Open Demo Positions & Closed Demo History -->
