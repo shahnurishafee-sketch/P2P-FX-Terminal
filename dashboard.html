@@ -247,7 +247,7 @@
         <!-- 1. Zella Score 5-Axis Radar -->
         <div class="card" style="margin-bottom:0;">
           <div class="card-h">
-            <span>🎯 Zella Score</span>
+            <span>🎯 P2P Score</span>
             <strong id="tzScoreBadge" class="tag-g" style="font-size:0.86rem;">0 / 100</strong>
           </div>
           <canvas id="tzRadarCanvas" width="320" height="210" style="width:100%; height:210px; background:var(--bg); border:1px solid var(--border); border-radius:8px; display:block;"></canvas>
@@ -5391,11 +5391,11 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
   mountQR('qrTrcCvs', 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW');
   mountQR('qrBepCvs', '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB');
 })();
-  <script>
+<script>
   function renderTradeZellaGraphs() {
     var liveTrades = (typeof trades !== 'undefined' && Array.isArray(trades) && trades.length)
       ? trades
-      : (JSON.parse(localStorage.getItem('p2p_fx_terminal_trades') || 'null') || []);
+      : (JSON.parse(localStorage.getItem('p2p_fx_terminal_trades') || 'null') || new Array());
 
     var closed = liveTrades.filter(function(t) { return !t.open; });
     var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
@@ -5425,32 +5425,31 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
     var greenDays = dailyVals.filter(function(v) { return v > 0; }).length;
     var consistScore = dailyVals.length ? (greenDays / dailyVals.length) * 100 : 0;
 
-    // 5 Zella Axes (0 to 100)
-    var axes = [
+    // 5 P2P Score Axes (0 to 100)
+    var axes = new Array(
       { label: 'Win %', val: Math.min(100, winRate) },
       { label: 'Profit Factor', val: Math.min(100, (pf / 2.5) * 100) },
       { label: 'Avg W/L', val: rrScore },
       { label: 'Consistency', val: consistScore },
       { label: 'Discipline', val: discScore }
-    ];
-    var zellaScore = closed.length
+    );
+    var p2pScore = closed.length
       ? Math.round(axes.reduce(function(s, a) { return s + a.val; }, 0) / axes.length)
       : 0;
 
     var scoreBadge = document.getElementById('tzScoreBadge');
     if (scoreBadge) {
-      scoreBadge.textContent = zellaScore + ' / 100';
-      scoreBadge.className = zellaScore >= 50 ? 'tag-g' : 'tag-r';
+      scoreBadge.textContent = p2pScore + ' / 100';
+      scoreBadge.className = p2pScore >= 50 ? 'tag-g' : 'tag-r';
     }
 
-    // 1. Draw Zella Score Radar Polygon
+    // 1. Draw P2P Score Radar Polygon
     var rCvs = document.getElementById('tzRadarCanvas');
     if (rCvs) {
       var rCtx = rCvs.getContext('2d');
       rCtx.clearRect(0, 0, rCvs.width, rCvs.height);
       var cx = rCvs.width / 2, cy = rCvs.height / 2 + 6, maxR = 68;
 
-      // Web Rings
       for (var ring = 1; ring <= 4; ring++) {
         var r = (ring / 4) * maxR;
         rCtx.beginPath();
@@ -5466,7 +5465,6 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
         rCtx.stroke();
       }
 
-      // Axis Spokes & Labels
       rCtx.font = '10px sans-serif';
       rCtx.fillStyle = '#94a3b8';
       for (var s = 0; s < 5; s++) {
@@ -5481,7 +5479,6 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
         rCtx.fillText(axes[s].label, lx, ly + 3);
       }
 
-      // Filled Score Polygon
       if (closed.length) {
         rCtx.beginPath();
         for (var p = 0; p < 5; p++) {
@@ -5519,7 +5516,7 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
         cCtx.font = '12px sans-serif';
         cCtx.fillText('Log closed trades to see Cumulative P&L', 65, 108);
       } else {
-        var cumPts =;
+        var cumPts = new Array();
         var run = 0;
         for (var j = 0; j < dailyVals.length; j++) { run = +(run + dailyVals[j]).toFixed(2); cumPts.push(run); }
         var minC = Math.min(0, Math.min.apply(null, cumPts));
@@ -5537,9 +5534,8 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
         }
 
         var zY = yC(0);
-        cCtx.strokeStyle = 'rgba(148,163,184,0.35)'; cCtx.setLineDash([3, 3]);
+        cCtx.strokeStyle = 'rgba(148,163,184,0.35)';
         cCtx.beginPath(); cCtx.moveTo(padL, zY); cCtx.lineTo(cumCvs.width - padR, zY); cCtx.stroke();
-        cCtx.setLineDash([]);
 
         var step = w / Math.max(1, cumPts.length - 1);
         var grad = cCtx.createLinearGradient(0, padT, 0, padT + h);
@@ -5623,7 +5619,8 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
     if (typeof prevRenderForTz === 'function') prevRenderForTz();
     renderTradeZellaGraphs();
   };
- setTimeout(renderTradeZellaGraphs, 500);
+
+  setTimeout(renderTradeZellaGraphs, 500);
 </script>
 </body>
 </html>
