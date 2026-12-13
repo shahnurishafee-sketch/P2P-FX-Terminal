@@ -2510,45 +2510,40 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
 </section>
 
 <script>
-  function mountExactTradingView(symbol) {
+    function mountExactTradingView(symbol) {
     var container = document.getElementById('p2pTvContainer');
     if (!container) return;
     var sym = symbol || (document.getElementById('p2pTvSymbolSelect') ? document.getElementById('p2pTvSymbolSelect').value : 'OANDA:XAUUSD');
     container.innerHTML = '';
 
-    var widgetDiv = document.createElement('div');
-    widgetDiv.className = 'tradingview-widget-container';
-    widgetDiv.style.cssText = 'height:100%;width:100%;';
+    var theme = document.body.classList.contains('light') ? 'light' : 'dark';
+    var iframe = document.createElement('iframe');
+    iframe.style.cssText = 'width:100%; height:100%; border:none; display:block;';
+    iframe.setAttribute('allowtransparency', 'true');
+    iframe.setAttribute('frameborder', '0');
+    iframe.setAttribute('scrolling', 'no');
 
-    var innerDiv = document.createElement('div');
-    innerDiv.id = 'tv_exact_chart_box';
-    innerDiv.style.cssText = 'height:100%;width:100%;';
-    widgetDiv.appendChild(innerDiv);
+    var host = 'https://tradingview.com';
+    var base = 'https://' + host + '/widgetembed/';
+    var params = [
+      'frameElementId=tv_exact_chart_box',
+      'symbol=' + encodeURIComponent(sym),
+      'interval=15',
+      'hidesidetoolbar=0',
+      'symboledit=1',
+      'saveimage=1',
+      'toolbarbg=f1f3f6',
+      'studies=' + encodeURIComponent('EMA@tv-basicstudies\x1fRSI@tv-basicstudies'),
+      'theme=' + theme,
+      'style=1',
+      'timezone=' + encodeURIComponent('Asia/Dubai'),
+      'withdateranges=1',
+      'showpopupbutton=1',
+      'locale=en'
+    ].join('&');
 
-    var script = document.createElement('script');
-    script.type = 'text/javascript';
-    script.src = 'https://tradingview.com';
-    script.async = true;
-    script.text = JSON.stringify({
-      "autosize": true,
-      "symbol": sym,
-      "interval": "15",
-      "timezone": "Asia/Kolkata",
-      "theme": document.body.classList.contains('light') ? "light" : "dark",
-      "style": "1",
-      "locale": "en",
-      "allow_symbol_change": true,
-      "calendar": false,
-      "hide_side_toolbar": false,
-      "withdateranges": true,
-      "details": false,
-      "hotlist": false,
-      "studies": ["STD;EMA", "STD;RSI"],
-      "support_host": "https://tradingview.com"
-    });
-
-    widgetDiv.appendChild(script);
-    container.appendChild(widgetDiv);
+    iframe.src = base + '?' + params;
+    container.appendChild(iframe);
   }
 
   function loadP2PChart() {
