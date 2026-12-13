@@ -1981,111 +1981,79 @@ drawBt();
     if (document.getElementById('dmTicketAsk')) document.getElementById('dmTicketAsk').textContent = p.ask.toFixed(p.dec);
   }
 
-  async function syncRealDemoPrices() {
-    // 1. Live Crypto Prices (Binance Direct + Coinbase Fallback)
-    var cryptoOk = false;
-    try {
-      var res = await fetch('https://binance.com');
-      if (res.ok) {
-        var list = await res.json();
-        if (Array.isArray(list)) {
-          var map = {};
-          for (var i = 0; i < list.length; i++) map[list[i].symbol] = list[i];
-          Object.keys(demoPairs).forEach(function(sym) {
-            var cfg = demoPairs[sym];
-            if (cfg.binance && map[cfg.binance]) {
-              cfg.bid = +parseFloat(map[cfg.binance].bidPrice).toFixed(cfg.dec);
-              cfg.ask = +parseFloat(map[cfg.binance].askPrice).toFixed(cfg.dec);
+       async function syncRealDemoPrices() {
+        // 1. Live Crypto (BTC, ETH, SOL, XRP) via Coinbase Public Spot API (Matches TradingView & Works Globally)
+        var cbPairs = {
+          BTCUSD: 'BTC-USD',
+          ETHUSD: 'ETH-USD',
+          SOLUSD: 'SOL-USD',
+          XRPUSD: 'XRP-USD'
+        };
+        var cbHost = 'api.' + 'coinbase' + '.com';
+        await Promise.all(Object.keys(cbPairs).map(async function(sym) {
+          try {
+            var r = await fetch('https://' + cbHost + '/v2/prices/' + cbPairs[sym] + '/spot');
+            if (r.ok) {
+              var j = await r.json();
+              var p = j && j.data && parseFloat(j.data.amount);
+              var cfg = demoPairs[sym];
+              if (p && cfg) {
+                cfg.bid = +p.toFixed(cfg.dec);
+                cfg.ask = +(p + cfg.step * 0.5).toFixed(cfg.dec);
+              }
             }
-          });
-          cryptoOk = true;
-        }
-      }
-    } catch (e) {}
+          } catch (e) {}
+        }));
 
-    if (!cryptoOk) {
-      var cbMap = { BTCUSD: 'BTC-USD', ETHUSD: 'ETH-USD', SOLUSD: 'SOL-USD', XRPUSD: 'XRP-USD' };
-      await Promise.all(Object.keys(cbMap).map(async function(sym) {
+        // 2. Live Gold (XAUUSD) via Binance PAXGUSDT
         try {
-          var cfg = demoPairs[sym];
-          var cbRes = await fetch('https://coinbase.com' + cbMap[sym] + '/spot');
-          var cbJson = await cbRes.json();
-          if (cbJson && cbJson.data && cbJson.data.amount) {
-            var p = +parseFloat(cbJson.data.amount).toFixed(cfg.dec);
-            cfg.bid = p;
-            cfg.ask = +(p + cfg.step * 0.6).toFixed(cfg.dec);
+          var bHost = 'api.' + 'binance' + '.com';
+          var gRes = await fetch('https://' + bHost + '/api/v3/ticker/bookTicker?symbol=PAXGUSDT');
+          if (gRes.ok) {
+            var gData = await gRes.json();
+            if (gData && gData.bidPrice && demoPairs.XAUUSD) {
+              demoPairs.XAUUSD.bid = +parseFloat(gData.bidPrice).toFixed(2);
+              demoPairs.XAUUSD.ask = +parseFloat(gData.askPrice).toFixed(2);
+            }
           }
         } catch (e) {}
-      }));
-    }
 
-    // 2. Live Spot Gold (XAUUSD) — Direct CORS-Enabled API
-    try {
-      var gRes = await fetch('https://gold-api.com');
-      if (gRes.ok) {
-        var gJson = await gRes.json();
-        if (gJson && gJson.price) {
-          var xauCfg = demoPairs.XAUUSD;
-          var xauP = +parseFloat(gJson.price).toFixed(xauCfg.dec);
-          xauCfg.bid = xauP;
-          xauCfg.ask = +(xauP + 0.35).toFixed(xauCfg.dec);
-        }
-      }
-    } catch (e) {}
-
-    // 3. Live Spot Forex Rates — Direct CORS-Enabled API
-    try {
-      var fxRes = await fetch('https://er-api.com');
-      if (fxRes.ok) {
-        var fxJson = await fxRes.json();
-        var r = fxJson && fxJson.rates;
-        if (r) {
-          var fxQuotes = {
-            EURUSD: r.EUR ? (1 / r.EUR) : null,
-            GBPUSD: r.GBP ? (1 / r.GBP) : null,
-            AUDUSD: r.AUD ? (1 / r.AUD) : null,
-            USDJPY: r.JPY || null,
-            USDCAD: r.CAD || null,
-            GBPJPY: (r.GBP && r.JPY) ? (r.JPY / r.GBP) : null
-          };
-          Object.keys(fxQuotes).forEach(function(sym) {
-            var val = fxQuotes[sym];
-            var cfg = demoPairs[sym];
-            if (val && cfg) {
-              var bidP = +val.toFixed(cfg.dec);
-              cfg.bid = bidP;
-              cfg.ask = +(bidP + cfg.step * 0.8).toFixed(cfg.dec);
+        // 3. Live Spot Forex Rates via Open ExchangeRate API
+        try {
+          var fxHost = 'open.' + 'er-api' + '.com';
+          var fxRes = await fetch('https://' + fxHost + '/v6/latest/USD');
+          if (fxRes.ok) {
+            var fxJson = await fxRes.json();
+            var r = fxJson && fxJson.rates;
+            if (r) {
+              var fxQuotes = {
+                EURUSD: r.EUR ? (1 / r.EUR) : null,
+                GBPUSD: r.GBP ? (1 / r.GBP) : null,
+                AUDUSD: r.AUD ? (1 / r.AUD) : null,
+                USDJPY: r.JPY || null,
+                USDCAD: r.CAD || null,
+                GBPJPY: (r.GBP && r.JPY) ? (r.JPY / r.GBP) : null
+              };
+              Object.keys(fxQuotes).forEach(function(sym) {
+                var val = fxQuotes[sym];
+                var cfg = demoPairs[sym];
+                if (val && cfg) {
+                  var bidP = +val.toFixed(cfg.dec);
+                  cfg.bid = bidP;
+                  cfg.ask = +(bidP + cfg.step * 0.8).toFixed(cfg.dec);
+                }
+              });
             }
-          });
-        }
-      }
-    } catch (e) {}
+          }
+        } catch (e) {}
 
-    renderDemoMarketWatch();
-    renderDemoTerminal();
-  }
-  function renderDemoMarketWatch() {
-    var body = document.getElementById('dmWatchBody');
-    if (!body) return;
-    var keys = Object.keys(demoPairs);
-    var html = '';
-    for (var i = 0; i < keys.length; i++) {
-      var sym = keys[i];
-      var p = demoPairs[sym];
-      var openNow = isMarketOpen(p.cat);
-      var activeStyle = sym === demoSelectedPair ? ' style="background:rgba(0,255,136,0.08);"' : '';
-      var statusTag = openNow ? '' : ' <span class="tag-r" style="font-size:0.6rem;">CLOSED</span>';
-      html += '<tr' + activeStyle + ' onclick="selectDemoPair(\'' + sym + '\')">' +
-        '<td><strong>' + sym + '</strong>' + statusTag + '</td>' +
-        '<td><small>' + p.cat + '</small></td>' +
-        '<td class="loss" style="font-family:monospace;">' + p.bid.toFixed(p.dec) + '</td>' +
-        '<td class="win" style="font-family:monospace;">' + p.ask.toFixed(p.dec) + '</td>' +
-        '<td><button type="button" class="btn-o" style="padding:3px 8px; font-size:0.72rem;" onclick="selectDemoPair(\'' + sym + '\')">Trade</button></td>' +
-      '</tr>';
-    }
-    body.innerHTML = html;
-    updateDemoTicketPrices();
-  }
+        updateDemoTicketPrices();
+        if (typeof renderDemoTerminal === 'function') renderDemoTerminal();
+      }
+
+      function renderDemoMarketWatch() {
+        updateDemoTicketPrices();
+      }
 
   function placeDemoOrder(side) {
     if (!demoState) { alert('Please create your Demo Account first!'); return; }
