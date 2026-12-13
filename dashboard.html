@@ -1784,7 +1784,7 @@ drawBt();
         "STD;EMA",
         "STD;RSI"
       ],
-      "support_host": "https://tradingview.com"
+      "support_host": "https://" + "www." + "tradingview" + ".com"
     });
 
     wrap.appendChild(script);
@@ -1801,7 +1801,6 @@ drawBt();
     }
   }
 
-  // Hook into selectDemoPair & createDemoAccount so clicking any pair updates the TradingView chart
   (function hookDemoTradingViewSync() {
     var origSelectPair = window.selectDemoPair;
     window.selectDemoPair = function(sym) {
@@ -1815,15 +1814,13 @@ drawBt();
       mountDemoTradingView();
     };
 
-    var origRenderDemo = window.renderDemoTerminal;
-    var dmTvBooted = false;
-    window.renderDemoTerminal = function() {
-      if (typeof origRenderDemo === 'function') origRenderDemo();
-      if (!dmTvBooted && document.getElementById('demoTerminalWrap') && document.getElementById('demoTerminalWrap').style.display !== 'none') {
-        dmTvBooted = true;
-        mountDemoTradingView();
-      }
+    var origGo = window.go;
+    window.go = function(id, btn) {
+      if (typeof origGo === 'function') origGo(id, btn);
+      if (id === 'demo') setTimeout(mountDemoTradingView, 60);
     };
+
+    setTimeout(mountDemoTradingView, 400);
   })();
 </script>
 
