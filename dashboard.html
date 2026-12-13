@@ -2510,40 +2510,88 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
 </section>
 
 <script>
-       function mountExactTradingView(symbol) {
+         function mountExactTradingView(symbol) {
     var container = document.getElementById('p2pTvContainer');
     if (!container) return;
     var sym = symbol || (document.getElementById('p2pTvSymbolSelect') ? document.getElementById('p2pTvSymbolSelect').value : 'OANDA:XAUUSD');
+
+    container.style.position = 'relative';
+    container.style.height = '620px';
     container.innerHTML = '';
 
-    var theme = document.body.classList.contains('light') ? 'light' : 'dark';
-    var iframe = document.createElement('iframe');
-    iframe.style.cssText = 'width:100%; height:100%; border:none; display:block;';
-    iframe.setAttribute('allowtransparency', 'true');
-    iframe.setAttribute('frameborder', '0');
-    iframe.setAttribute('scrolling', 'no');
+    var boxId = 'tv_advanced_widget_' + Date.now();
+    var chartDiv = document.createElement('div');
+    chartDiv.id = boxId;
+    chartDiv.style.cssText = 'width:100%; height:100%;';
+    container.appendChild(chartDiv);
 
-    var embedHost = 's.' + 'tradingview' + '.com';
-    var params = [
-      'frameElementId=tv_exact_chart_box',
-      'symbol=' + encodeURIComponent(sym),
-      'interval=15',
-      'hidesidetoolbar=0',
-      'symboledit=1',
-      'saveimage=1',
-      'toolbarbg=f1f3f6',
-      'studies=' + encodeURIComponent('EMA@tv-basicstudies\x1fRSI@tv-basicstudies'),
-      'theme=' + theme,
-      'style=1',
-      'timezone=' + encodeURIComponent('Asia/Dubai'),
-      'withdateranges=1',
-      'showpopupbutton=1',
-      'locale=en'
-    ].join('&');
+    // Custom P2PFB Brand Badge Overlay (Covers bottom-left corner cleanly)
+    var brandBadge = document.createElement('div');
+    brandBadge.style.cssText = [
+      'position:absolute',
+      'left:10px',
+      'bottom:42px',
+      'z-index:25',
+      'display:flex',
+      'align-items:center',
+      'gap:6px',
+      'background:#08100d',
+      'border:1px solid #00ff88',
+      'border-radius:8px',
+      'padding:5px 10px',
+      'box-shadow:0 4px 14px rgba(0,0,0,0.65)',
+      'pointer-events:none',
+      'user-select:none'
+    ].join(';');
+    brandBadge.innerHTML =
+      '<span style="background:linear-gradient(135deg,#00ff88,#ff2a5f);color:#040706;padding:2px 6px;border-radius:4px;font-weight:900;font-size:0.72rem;">P2PFB</span>' +
+      '<span style="color:#f8fafc;font-weight:800;font-size:0.76rem;letter-spacing:0.3px;">P2P <span style="color:#00ff88;">FX</span></span>';
+    container.appendChild(brandBadge);
 
-    iframe.src = 'https://' + embedHost + '/widgetembed/?' + params;
-    container.appendChild(iframe);
+    function createTvWidget() {
+      if (typeof TradingView === 'undefined') return;
+      new TradingView.widget({
+        "autosize": true,
+        "symbol": sym,
+        "interval": "15",
+        "timezone": "Asia/Dubai",
+        "theme": document.body.classList.contains('light') ? "light" : "dark",
+        "style": "1",
+        "locale": "en",
+        "toolbar_bg": "#0b1511",
+        "enable_publishing": false,
+        "hide_top_toolbar": false,
+        "hide_side_toolbar": false,
+        "hide_legend": false,
+        "allow_symbol_change": true,
+        "save_image": true,
+        "withdateranges": true,
+        "details": false,
+        "hotlist": false,
+        "calendar": false,
+        "studies": [
+          "MASimple@tv-basicstudies",
+          "RSI@tv-basicstudies"
+        ],
+        "overrides": {
+          "scalesProperties.showSeriesLastValue": true,
+          "scalesProperties.showBarCountdown": true
+        },
+        "container_id": boxId
+      });
+    }
+
+    if (typeof TradingView !== 'undefined') {
+      createTvWidget();
+    } else {
+      var tvScript = document.createElement('script');
+      tvScript.type = 'text/javascript';
+      tvScript.src = 'https://' + 's3.' + 'tradingview' + '.com/tv.js';
+      tvScript.onload = createTvWidget;
+      document.head.appendChild(tvScript);
+    }
   }
+
 
   function loadP2PChart() {
     mountExactTradingView();
