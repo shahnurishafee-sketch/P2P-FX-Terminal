@@ -367,54 +367,58 @@
         </div>
       </div>
     </section>
-              <!-- 5. DIRECT FOREX FACTORY DAILY ECONOMIC CALENDAR & LIVE NEWS -->
+                  <!-- 5. DIRECT LIVE ECONOMIC CALENDAR & FOREX NEWS -->
     <section id="v-market" class="view">
-      <div class="card" style="overflow-x:auto;">
+      <div class="card" style="padding:12px;">
         <div class="card-h">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span>📅 Forex Factory Daily Economic Calendar</span>
-            <span id="ffFeedBadge" class="tag-g">● LIVE • IST (Asia/Kolkata)</span>
+            <span>📅 Live Economic Calendar & High-Impact Releases</span>
+            <span class="tag-g">● LIVE • IST (Asia/Kolkata)</span>
           </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <select id="ffDayFilter" onchange="renderDirectForexFactory()" style="width:auto; margin:0; padding:5px 8px; font-size:0.78rem; font-weight:700;">
-              <option value="TODAY" selected>Today's Releases</option>
-              <option value="WEEK">This Full Week</option>
-            </select>
-            <select id="calImpact" onchange="renderDirectForexFactory()" style="width:auto; margin:0; padding:5px 8px; font-size:0.78rem; font-weight:700;">
-              <option value="ALL" selected>All Impacts</option>
-              <option value="HIGH">🔴 High Impact Only</option>
-              <option value="MED">🟠 Medium + High</option>
-            </select>
-            <select id="ffCurrFilter" onchange="renderDirectForexFactory()" style="width:auto; margin:0; padding:5px 8px; font-size:0.78rem; font-weight:700;">
-              <option value="ALL" selected>All Currencies</option>
-              <option value="USD">🇺🇸 USD (Gold/Majors)</option>
-              <option value="EUR">🇪🇺 EUR</option>
-              <option value="GBP">🇬🇧 GBP</option>
-              <option value="JPY">🇯🇵 JPY</option>
-              <option value="AUD">🇦🇺 AUD</option>
-              <option value="CAD">🇨🇦 CAD</option>
-            </select>
-            <button type="button" class="btn-g" style="padding:5px 10px; font-size:0.76rem;" onclick="ffCache=null; renderDirectForexFactory()">↻ Refresh</button>
-          </div>
+          <a href="https://forexfactory.com" target="_blank" rel="noopener" class="btn-o" style="padding:5px 10px; font-size:0.76rem;">Open Forex Factory ↗</a>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>DATE & TIME (IST)</th>
-              <th>CURRENCY</th>
-              <th>IMPACT</th>
-              <th>FOREX FACTORY EVENT</th>
-              <th>ACTUAL</th>
-              <th>FORECAST</th>
-              <th>PREVIOUS</th>
-            </tr>
-          </thead>
-          <tbody id="econBody">
-            <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Connecting to Forex Factory feed...</td></tr>
-          </tbody>
-        </table>
+
+        <div id="p2pEconCalendarBox" style="width:100%; height:620px; border-radius:10px; overflow:hidden; border:1px solid var(--border);"></div>
       </div>
     </section>
+
+    <script>
+      function mountLiveEconomicCalendar() {
+        var box = document.getElementById('p2pEconCalendarBox');
+        if (!box) return;
+        box.innerHTML = '';
+
+        var wrap = document.createElement('div');
+        wrap.className = 'tradingview-widget-container';
+        wrap.style.cssText = 'height:100%; width:100%;';
+
+        var inner = document.createElement('div');
+        inner.className = 'tradingview-widget-container__widget';
+        inner.style.cssText = 'height:100%; width:100%;';
+        wrap.appendChild(inner);
+
+        var script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.async = true;
+        script.src = 'https://' + 's3.' + 'tradingview' + '.com/external-embedding/embed-widget-events.js';
+        script.text = JSON.stringify({
+          "colorTheme": document.body.classList.contains('light') ? "light" : "dark",
+          "isTransparent": true,
+          "width": "100%",
+          "height": "100%",
+          "locale": "en",
+          "importanceFilter": "0,1",
+          "countryFilter": "us,eu,gb,jp,au,ca,ch,nz"
+        });
+
+        wrap.appendChild(script);
+        box.appendChild(wrap);
+      }
+
+      function renderCalEvents() { mountLiveEconomicCalendar(); }
+      function loadLiveFxNews() { mountLiveEconomicCalendar(); }
+      setTimeout(mountLiveEconomicCalendar, 300);
+    </script>
 
 
     <!-- 6. AI REPORT (FREE FOR 7 DAYS) -->
