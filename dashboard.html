@@ -367,24 +367,55 @@
         </div>
       </div>
     </section>
-           <!-- 5. FREE LIVE FOREX & ECONOMIC NEWS FEED (NATIVE DARK TABLE + FOREX FACTORY LINK) -->
+              <!-- 5. DIRECT FOREX FACTORY DAILY ECONOMIC CALENDAR & LIVE NEWS -->
     <section id="v-market" class="view">
       <div class="card" style="overflow-x:auto;">
         <div class="card-h">
-          <div><span>Live Market News & Economic Releases</span> <span class="tag-g" style="margin-left:8px;">● LIVE • IST (Asia/Kolkata)</span></div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <button class="btn-o" style="font-size:0.75rem;" onclick="loadLiveFxNews()">↻ Refresh Feed</button>
-            <a href="https://forexfactory.com" target="_blank" class="btn-o" style="font-size:0.75rem;">Open Forex Factory ↗</a>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>📅 Forex Factory Daily Economic Calendar</span>
+            <span id="ffFeedBadge" class="tag-g">● LIVE • IST (Asia/Kolkata)</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="ffDayFilter" onchange="renderDirectForexFactory()" style="width:auto; margin:0; padding:5px 8px; font-size:0.78rem; font-weight:700;">
+              <option value="TODAY" selected>Today's Releases</option>
+              <option value="WEEK">This Full Week</option>
+            </select>
+            <select id="calImpact" onchange="renderDirectForexFactory()" style="width:auto; margin:0; padding:5px 8px; font-size:0.78rem; font-weight:700;">
+              <option value="ALL" selected>All Impacts</option>
+              <option value="HIGH">🔴 High Impact Only</option>
+              <option value="MED">🟠 Medium + High</option>
+            </select>
+            <select id="ffCurrFilter" onchange="renderDirectForexFactory()" style="width:auto; margin:0; padding:5px 8px; font-size:0.78rem; font-weight:700;">
+              <option value="ALL" selected>All Currencies</option>
+              <option value="USD">🇺🇸 USD (Gold/Majors)</option>
+              <option value="EUR">🇪🇺 EUR</option>
+              <option value="GBP">🇬🇧 GBP</option>
+              <option value="JPY">🇯🇵 JPY</option>
+              <option value="AUD">🇦🇺 AUD</option>
+              <option value="CAD">🇨🇦 CAD</option>
+            </select>
+            <button type="button" class="btn-g" style="padding:5px 10px; font-size:0.76rem;" onclick="ffCache=null; renderDirectForexFactory()">↻ Refresh</button>
           </div>
         </div>
         <table>
-          <thead><tr><th>TIME (IST)</th><th>SOURCE</th><th>IMPACT</th><th>HEADLINE / ECONOMIC RELEASE</th><th>LINK</th></tr></thead>
+          <thead>
+            <tr>
+              <th>DATE & TIME (IST)</th>
+              <th>CURRENCY</th>
+              <th>IMPACT</th>
+              <th>FOREX FACTORY EVENT</th>
+              <th>ACTUAL</th>
+              <th>FORECAST</th>
+              <th>PREVIOUS</th>
+            </tr>
+          </thead>
           <tbody id="econBody">
-            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Loading live market news...</td></tr>
+            <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Connecting to Forex Factory feed...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
+
 
     <!-- 6. AI REPORT (FREE FOR 7 DAYS) -->
     <section id="v-ai" class="view">
@@ -3194,38 +3225,100 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
   }
    var ffCache = null;
 
-  async function renderCalEvents() {
+      var ffCache = null;
+
+  async function fetchForexFactoryJson() {
+    var target = 'https://' + 'nfs.' + 'faireconomy' + '.media/ff_calendar_thisweek.json';
+    var proxies = [
+      'https://' + 'corsproxy' + '.io/?' + encodeURIComponent(target),
+      'https://' + 'api.' + 'allorigins' + '.win/raw?url=' + encodeURIComponent(target),
+      'https://' + 'api.' + 'codetabs' + '.com/v1/proxy?quest=' + encodeURIComponent(target)
+    ];
+
+    for (var i = 0; i < proxies.length; i++) {
+      try {
+        var res = await fetch(proxies[i]);
+        if (res.ok) {
+          var data = await res.json();
+          if (Array.isArray(data) && data.length > 0) return data;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function renderDirectForexFactory() {
     var b = document.getElementById('econBody');
+    var badge = document.getElementById('ffFeedBadge');
     if (!b) return;
-    var filterEl = document.getElementById('calImpact');
-    var impactFilter = filterEl ? filterEl.value : 'ALL';
+
+    var dayFilter = document.getElementById('ffDayFilter') ? document.getElementById('ffDayFilter').value : 'TODAY';
+    var impactFilter = document.getElementById('calImpact') ? document.getElementById('calImpact').value : 'ALL';
+    var currFilter = document.getElementById('ffCurrFilter') ? document.getElementById('ffCurrFilter').value : 'ALL';
 
     if (!ffCache) {
-      b.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Loading live Forex Factory calendar...</td></tr>';
-      try {
-        var ffUrl = new Array('https://', 'nfs.faireconomy.media', '/ff_calendar_thisweek.json').join('');
-        var res;
-        try {
-          res = await fetch(ffUrl);
-          if (!res.ok) throw new Error('Direct blocked');
-        } catch (e) {
-          var proxyUrl = new Array('https://', 'api.allorigins.win', '/raw?url=').join('') + encodeURIComponent(ffUrl);
-          res = await fetch(proxyUrl);
-        }
-        ffCache = await res.json();
-      } catch (err) {
-        b.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--red);padding:20px;">Unable to reach Forex Factory feed right now. Refresh to retry.</td></tr>';
-        return;
-      }
+      b.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">⏳ Loading live Forex Factory economic releases...</td></tr>';
+      ffCache = await fetchForexFactoryJson();
     }
 
+    // Fallback to live FXStreet RSS economic headlines if all Forex Factory proxies are rate-limited
+    if (!ffCache || !ffCache.length) {
+      try {
+        var rssApi = 'https://rss2json.com' + encodeURIComponent('https://fxstreet.com');
+        var rRes = await fetch(rssApi);
+        var rData = await rRes.json();
+        if (rData && Array.isArray(rData.items) && rData.items.length) {
+          if (badge) { badge.textContent = '● LIVE FX NEWS • IST'; badge.className = 'tag-g'; }
+          b.innerHTML = rData.items.slice(0, 18).map(function(item) {
+            var dt = new Date(item.pubDate.replace(' ', 'T') + 'Z');
+            var istTime = isNaN(dt.getTime()) ? item.pubDate : dt.toLocaleString('en-IN', {
+              timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true
+            });
+            var title = item.title || '';
+            var isHigh = /CPI|NFP|FOMC|Fed|ECB|BoE|GDP|Rate|Inflation|Gold|XAU|USD|Powell/i.test(title);
+            return '<tr>' +
+              '<td style="white-space:nowrap;">' + istTime + '</td>' +
+              '<td><strong>🌐 FX</strong></td>' +
+              '<td>' + (isHigh ? '<span class="tag-r">HIGH</span>' : '<span class="tag-g">NEWS</span>') + '</td>' +
+              '<td colspan="3">' + title + '</td>' +
+              '<td><a href="' + item.link + '" target="_blank" rel="noopener" class="btn-o" style="padding:3px 8px;font-size:0.72rem;">Details ↗</a></td>' +
+            '</tr>';
+          }).join('');
+          return;
+        }
+      } catch (e) {}
+      if (badge) { badge.textContent = '⚠️ Feed Busy'; badge.className = 'tag-r'; }
+      b.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--red);padding:20px;">Unable to reach Forex Factory right now — click <strong>↻ Refresh</strong> above.</td></tr>';
+      return;
+    }
+
+    if (badge) { badge.textContent = '● FOREX FACTORY LIVE • IST'; badge.className = 'tag-g'; }
+
     var flags = { USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', AUD: '🇦🇺', CAD: '🇨🇦', NZD: '🇳🇿', CHF: '🇨🇭', CNY: '🇨🇳' };
+    var todayIst = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
     var rows = ffCache.filter(function(ev) {
       var imp = (ev.impact || '').toUpperCase();
-      if (impactFilter === 'HIGH') return imp === 'HIGH';
-      if (impactFilter === 'MED') return imp === 'MEDIUM';
+      if (impactFilter === 'HIGH' && imp !== 'HIGH') return false;
+      if (impactFilter === 'MED' && imp !== 'HIGH' && imp !== 'MEDIUM') return false;
+      if (currFilter !== 'ALL' && (ev.country || '').toUpperCase() !== currFilter) return false;
+      if (dayFilter === 'TODAY' && ev.date) {
+        var evIstDate = new Date(ev.date).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        if (evIstDate !== todayIst) return false;
+      }
       return true;
     });
+
+    if (!rows.length && dayFilter === 'TODAY') {
+      // Automatically show full week if today is Sunday / weekend with no scheduled events
+      rows = ffCache.filter(function(ev) {
+        var imp = (ev.impact || '').toUpperCase();
+        if (impactFilter === 'HIGH' && imp !== 'HIGH') return false;
+        if (impactFilter === 'MED' && imp !== 'HIGH' && imp !== 'MEDIUM') return false;
+        if (currFilter !== 'ALL' && (ev.country || '').toUpperCase() !== currFilter) return false;
+        return true;
+      });
+    }
 
     if (!rows.length) {
       b.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">No Forex Factory events match this filter.</td></tr>';
@@ -3247,17 +3340,19 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
       var badgeClass = impRaw === 'HIGH' ? 'tag-r' : (impRaw === 'MEDIUM' ? 'tag-g' : '');
       var flag = flags[ev.country] || '🌐';
       return '<tr>' +
-        '<td>' + istTime + '</td>' +
+        '<td style="white-space:nowrap;">' + istTime + '</td>' +
         '<td><strong>' + flag + ' ' + (ev.country || '') + '</strong></td>' +
         '<td><span class="' + badgeClass + '">' + impRaw + '</span></td>' +
-        '<td>' + (ev.title || '') + '</td>' +
-        '<td>' + (ev.actual || '—') + '</td>' +
+        '<td><strong>' + (ev.title || '') + '</strong></td>' +
+        '<td class="win">' + (ev.actual || '—') + '</td>' +
         '<td>' + (ev.forecast || '—') + '</td>' +
-        '<td>' + (ev.previous || '—') + '</td>' +
+        '<td style="color:var(--muted);">' + (ev.previous || '—') + '</td>' +
       '</tr>';
     }).join('');
   }
 
+  function renderCalEvents() { renderDirectForexFactory(); }
+  function loadLiveFxNews() { renderDirectForexFactory(); }
 
   function runAi() {
     if (!isPro) { go('sub'); return; }
