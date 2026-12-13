@@ -3104,14 +3104,26 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
     ctx.stroke();
   }
 
+    var calAutoInitDone = false;
+
   function renderCal() {
     var grid = document.getElementById('calGrid');
     if (!grid) return;
+
+    var now = new Date();
+    var curYm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var todayStr = curYm + '-' + String(now.getDate()).padStart(2, '0');
+
     var picker = document.getElementById('calPicker');
-    var ym = (picker && picker.value) ? picker.value : '2026-11';
-        var parts = ym.split('-');
+    if (picker && !calAutoInitDone) {
+      picker.value = curYm;
+      calAutoInitDone = true;
+    }
+    var ym = (picker && picker.value) ? picker.value : curYm;
+    var parts = ym.split('-');
     var year = parseInt(parts[0], 10);
     var month = parseInt(parts[1], 10);
+
 
     var totalDays = new Date(year, month, 0).getDate();
     var startOffset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
@@ -3155,9 +3167,13 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
         wkSum += val;
         wkDays++;
       }
-      var style = val === undefined ? '' : (val >= 0 ? 'border-color:var(--green);background:rgba(0,255,136,0.12);' : 'border-color:var(--red);background:rgba(255,42,95,0.14);');
+          var isToday = (ds === todayStr);
+      var style = val === undefined
+        ? (isToday ? 'border-color:var(--green);box-shadow:0 0 8px rgba(0,255,136,0.35);' : '')
+        : (val >= 0 ? 'border-color:var(--green);background:rgba(0,255,136,0.12);' : 'border-color:var(--red);background:rgba(255,42,95,0.14);');
+      var todayTag = isToday ? '<span class="tag-g" style="font-size:0.58rem;padding:1px 4px;">TODAY</span>' : '';
       var pnlHtml = val === undefined ? '' : '<strong class="' + (val >= 0 ? 'win' : 'loss') + '">' + (val >= 0 ? '+$' : '-$') + Math.abs(val).toFixed(0) + '</strong>';
-      cells += '<div class="c-cell" style="' + style + '"><span style="text-align:left;color:var(--muted);">' + d + '</span>' + pnlHtml + '</div>';
+      cells += '<div class="c-cell" style="' + style + '"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="color:var(--muted);">' + d + '</span>' + todayTag + '</div>' + pnlHtml + '</div>';
       col++;
 
       if (col === 7 || d === totalDays) {
