@@ -2548,7 +2548,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
     tvCountdownInterval = setInterval(updateTimer, 1000);
   }
 
-        function mountExactTradingView(symbol) {
+          function mountExactTradingView(symbol) {
     var container = document.getElementById('p2pTvContainer');
     if (!container) return;
     var sym = symbol || (document.getElementById('p2pTvSymbolSelect') ? document.getElementById('p2pTvSymbolSelect').value : 'OANDA:XAUUSD');
@@ -2589,6 +2589,10 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
           "MASimple@tv-basicstudies",
           "RSI@tv-basicstudies"
         ],
+        "overrides": {
+          "scalesProperties.showSeriesLastValue": true,
+          "scalesProperties.showBarCountdown": true
+        },
         "container_id": boxId
       });
     }
@@ -2603,7 +2607,6 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
       document.head.appendChild(tvScript);
     }
   }
-
 
   function loadP2PChart() {
     mountExactTradingView();
