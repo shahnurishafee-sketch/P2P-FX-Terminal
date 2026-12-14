@@ -5094,7 +5094,6 @@ function handleUpiPayClick() {
         method: 'POST',
         headers: {
           'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY,
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates'
         },
@@ -5232,7 +5231,6 @@ function handleUpiPayClick() {
       var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email,trades_json,updated_at', {
         headers: {
           'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY
         }
       });
 
