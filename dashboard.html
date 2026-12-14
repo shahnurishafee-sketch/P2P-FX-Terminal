@@ -1799,9 +1799,18 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
                 <div><strong>Bank / A/C No:</strong> <code id="payBankText">3647678816</code> <button type="button" class="btn-o" style="padding:2px 7px; font-size:0.7rem;" onclick="copyPayText('payBankText', this)">Copy</button></div>
                 <div><strong>IFSC Code:</strong> <code>KKBK0001353</code></div>
               </div>
-              <div style="margin-top:8px;">
-                <a href="upi://pay?pa=yourname@upi&pn=P2P%20FX%20Terminal&cu=INR" class="btn-g" style="display:inline-block; text-decoration:none; padding:6px 12px; font-size:0.78rem;">📲 Pay via UPI App (GPay / PhonePe / Paytm)</a>
-              </div>
+                      <div style="margin-top:8px;">
+          <button type="button" id="upiPayBtn" class="btn-g" style="width:100%; padding:10px 14px; font-weight:800; cursor:pointer;" onclick="handleUpiPayClick()">
+            📱 Pay via UPI App (GPay / PhonePe / Paytm)
+          </button>
+          <div id="upiDesktopQrBox" style="display:none; margin-top:12px; padding:12px; background:#060c09; border:1px solid var(--green); border-radius:10px; text-align:center;">
+            <div id="upiQrCanvasWrap" style="background:#fff; padding:8px; border-radius:8px; display:inline-block;"></div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
+              Scan with <strong>GPay / PhonePe / Paytm</strong><br>
+              <span style="color:var(--green);">UPI ID copied: 7506532473@kotak</span>
+            </div>
+          </div>
+        </div>
             </div>
 
             <!-- Option 2: Trust Wallet Crypto (USDT TRC20 / BEP20) -->
@@ -4945,8 +4954,52 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
   syncLiveBottomTicker();
   setInterval(syncLiveBottomTicker, 300000);
   </script>
+  <script>
+function handleUpiPayClick() {
+  var upiId = '7506532473@kotak';
+  var payeeName = 'MohammadShafee';
+  var upiUri = 'upi://pay?pa=' + encodeURIComponent(upiId) + '&pn=' + encodeURIComponent(payeeName) + '&cu=INR';
+
+  // Copy UPI ID to clipboard automatically
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(upiId).catch(function() {});
+  }
+
+  // Show scannable UPI QR box (works on both Desktop & Mobile)
+  var qrBox = document.getElementById('upiDesktopQrBox');
+  var qrWrap = document.getElementById('upiQrCanvasWrap');
+  if (qrBox && qrWrap) {
+    qrBox.style.display = 'block';
+    if (!qrWrap.getAttribute('data-done')) {
+      qrWrap.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrWrap, {
+          text: upiUri,
+          width: 140,
+          height: 140,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        qrWrap.setAttribute('data-done', '1');
+      } else {
+        var img = document.createElement('img');
+        img.style.cssText = 'width:140px;height:140px;display:block;';
+        img.src = 'https://' + 'api.' + 'qrserver' + '.com/v1/create-qr-code/?size=140x140&data=' + encodeURIComponent(upiUri);
+        qrWrap.appendChild(img);
+        qrWrap.setAttribute('data-done', '1');
+      }
+    }
+  }
+
+  // Trigger mobile UPI deep link (GPay / PhonePe / Paytm)
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isMobile) {
+    window.location.href = upiUri;
+  }
+}
+</script>
 </body>
 </html>
-</body>
-</html>
+
 
