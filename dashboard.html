@@ -5116,32 +5116,32 @@ function handleUpiPayClick() {
 (function initAdminUserStatsFilter() {
   var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
   var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkwB';
+ var ADMIN_EMAIL = 'shahnurishafee@gmail.com';
   var cloudUsersCache = {};
 
-function getAdminEmail() {
+  function isCurrentUserAdmin() {
+    var pageTxt = (document.body.innerText || '').toLowerCase();
+    if (pageTxt.indexOf(ADMIN_EMAIL) !== -1 || pageTxt.indexOf('elite admin') !== -1) return true;
     var keys = Object.keys(localStorage);
     for (var i = 0; i < keys.length; i++) {
-      var val = localStorage.getItem(keys[i]) || '';
-      var match = val.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      if (match) return match[0].toLowerCase();
+      var val = (localStorage.getItem(keys[i]) || '').toLowerCase();
+      if (val.indexOf(ADMIN_EMAIL) !== -1) return true;
     }
-    return '';
+    return false;
   }
 
   function ensureAdminSidebarAndSection() {
-    // Only show Admin Panel if user has ELITE ADMIN badge or is in ADMIN_EMAILS
-    var sidebarText = document.body.innerText || '';
-    var hasAdminBadge = sidebarText.indexOf('ELITE ADMIN') !== -1 || (typeof isAdmin !== 'undefined' && isAdmin);
-    if (!hasAdminBadge) return;
+    if (!isCurrentUserAdmin()) return;
 
-    // 1. Add "🛡️ Admin Panel" button to the left sidebar if missing
+    // 1. Add "🛡️ Admin Panel" button right above Sign Out in the left sidebar
     if (!document.getElementById('navAdminBtn')) {
-      var sb = document.querySelector('.sidebar');
-      var signOutBtn = sb ? sb.querySelector('button[onclick*="logout"]') : null;
+      var signOutBtn = document.querySelector('button[onclick*="logout"]');
+      var sb = signOutBtn ? signOutBtn.parentNode : (document.querySelector('aside') || document.querySelector('.sidebar'));
       if (sb) {
         var btn = document.createElement('button');
         btn.id = 'navAdminBtn';
-        btn.className = 'nav-btn';
+        btn.className = signOutBtn ? signOutBtn.className : 'nav-btn';
+        btn.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;';
         btn.innerHTML = '<span>🛡️ Admin Panel</span> <span class="tag-g">ADMIN</span>';
         btn.onclick = function() {
           if (typeof go === 'function') go('admin', btn);
@@ -5220,7 +5220,6 @@ function getAdminEmail() {
     var sel = document.getElementById('adminUserFilter');
     if (!sel) return;
 
-    var myEmail = getAdminEmail();
     sel.innerHTML = '<option value="">⏳ Fetching users...</option>';
     try {
       var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email,trades_json,updated_at', {
@@ -5233,7 +5232,7 @@ function getAdminEmail() {
       var opts = '<option value="">-- Select a User (Hidden by Default) --</option>';
       for (var i = 0; i < rows.length; i++) {
         var uEmail = (rows[i].user_email || '').toLowerCase();
-        if (!uEmail || uEmail === myEmail) continue;
+        if (!uEmail || uEmail === ADMIN_EMAIL) continue;
         cloudUsersCache[uEmail] = Array.isArray(rows[i].trades_json) ? rows[i].trades_json : [];
         opts += '<option value="' + uEmail + '">' + uEmail + ' (' + cloudUsersCache[uEmail].length + ' trades)</option>';
       }
