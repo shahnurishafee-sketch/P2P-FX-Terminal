@@ -3744,9 +3744,9 @@ setTimeout(function() { renderAnalysisViews(); }, 400);
     var dashSec = document.getElementById('v-dash') || document.getElementById('v-dashboard') || document.querySelector('.view');
     if (!dashSec) return;
 
-    var liveTrades = (typeof trades !== 'undefined' && Array.isArray(trades) && trades.length)
-      ? trades
-      : (JSON.parse(localStorage.getItem('p2p_fx_terminal_trades') || 'null') || []);
+      var liveTrades = (typeof trades !== 'undefined' && Array.isArray(trades))
+    ? trades
+    : (JSON.parse(localStorage.getItem('p2p_fx_terminal_trades') || 'null') || new Array());
 
     // 1. Inject Curve / Bar toggle buttons into the Dashboard Performance card header
     var dashCards = dashSec.querySelectorAll('.card');
