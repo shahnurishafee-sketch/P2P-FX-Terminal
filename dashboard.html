@@ -2843,8 +2843,10 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
 </div>
 
 <div class="ticker">
-  <span class="tag-r">NEWS</span>
-  <marquee scrollamount="5">🔴 USD Core CPI (MoM) 0.3% &nbsp;•&nbsp; 🟡 EUR ECB Policy Statement &nbsp;•&nbsp; 🔴 XAUUSD Gold breaks London high &nbsp;•&nbsp; 🟢 GBP UK CPI 2.6% YoY</marquee>
+  <span class="tag-r">LIVE NEWS</span>
+  <marquee id="liveNewsTicker" scrollamount="5" onmouseover="this.stop();" onmouseout="this.start();">
+    ⏳ Loading live economic calendar & Forex headlines...
+  </marquee>
 </div>
 
   <dialog id="tradeDlg">
@@ -5635,7 +5637,60 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
   renderTradeZellaGraphs();
   setTimeout(renderTradeZellaGraphs, 300);
   setTimeout(renderTradeZellaGraphs, 1000);
-  </script>    
+  </script>
+   <script>
+  async function syncLiveBottomTicker() {
+    var tickerEl = document.getElementById('liveNewsTicker');
+    if (!tickerEl) return;
+
+    try {
+      var ffUrl = 'https://' + 'nfs.' + 'faireconomy' + '.media/ff_calendar_thisweek.json';
+      var proxyUrl = 'https://' + 'corsproxy' + '.io/?' + encodeURIComponent(ffUrl);
+      var res = await fetch(proxyUrl);
+      if (res.ok) {
+        var events = await res.json();
+        if (Array.isArray(events) && events.length) {
+          var important = events.filter(function(ev) {
+            var imp = (ev.impact || '').toUpperCase();
+            return imp === 'HIGH' || imp === 'MEDIUM';
+          }).slice(0, 15);
+
+          if (important.length) {
+            tickerEl.innerHTML = important.map(function(ev) {
+              var imp = (ev.impact || '').toUpperCase();
+              var dot = imp === 'HIGH' ? '🔴' : '🟡';
+              var dt = new Date(ev.date);
+              var timeStr = isNaN(dt.getTime()) ? '' : dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              var actual = ev.actual ? ' [Actual: ' + ev.actual + ']' : (ev.forecast ? ' (Fcst: ' + ev.forecast + ')' : '');
+              return dot + ' <strong>' + (ev.country || '') + '</strong> ' + (ev.title || '') + actual + (timeStr ? ' • ' + timeStr : '');
+            }).join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
+            return;
+          }
+        }
+      }
+    } catch (e) {}
+
+    try {
+      var rssUrl = 'https://' + 'www.' + 'fxstreet' + '.com/rss/news';
+      var api = 'https://' + 'api.' + 'rss2json' + '.com/v1/api.json?rss_url=' + encodeURIComponent(rssUrl);
+      var rRes = await fetch(api);
+      if (rRes.ok) {
+        var rData = await rRes.json();
+        if (rData && Array.isArray(rData.items) && rData.items.length) {
+          tickerEl.innerHTML = rData.items.slice(0, 12).map(function(item) {
+            var isHigh = /CPI|NFP|FOMC|Fed|ECB|BoE|GDP|Rate|Inflation|Gold|XAU|USD|Powell/i.test(item.title || '');
+            return (isHigh ? '🔴 ' : '🟢 ') + (item.title || '');
+          }).join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
+        }
+      }
+    } catch (e) {}
+  }
+
+  syncLiveBottomTicker();
+  setInterval(syncLiveBottomTicker, 300000);
+  </script>
+</body>
+</html>
 </body>
 </html>
 
