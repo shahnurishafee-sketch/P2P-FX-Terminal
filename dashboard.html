@@ -5029,7 +5029,14 @@ function handleUpiPayClick() {
   };
   localStorage.setItem = function(k, v) {
     return origSetItem(k === BASE_KEY ? scopedKey : k, v);
-  };
+  };  try {
+    var isolatedList = JSON.parse(localStorage.getItem(BASE_KEY) || '[]');
+    if (typeof trades !== 'undefined' && Array.isArray(trades)) {
+      trades.length = 0;
+      for (var j = 0; j < isolatedList.length; j++) trades.push(isolatedList[j]);
+      if (typeof renderAll === 'function') renderAll();
+    }
+  } catch (e) {}
 })();
 </script>
   <script>
@@ -5216,32 +5223,48 @@ function handleUpiPayClick() {
     }
   }
 
-  window.refreshAdminUserDropdown = async function() {
+   window.refreshAdminUserDropdown = async function() {
     var sel = document.getElementById('adminUserFilter');
     if (!sel) return;
 
     sel.innerHTML = '<option value="">⏳ Fetching users...</option>';
     try {
       var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email,trades_json,updated_at', {
-        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY
+        }
       });
-      if (!res.ok) return;
-      var rows = await res.json();
-      cloudUsersCache = {};
 
-      var opts = '<option value="">-- Select a User (Hidden by Default) --</option>';
+      if (!res.ok) {
+        var errTxt = await res.text();
+        sel.innerHTML = '<option value="">⚠️ Run user_trades SQL in Supabase (' + res.status + ')</option>';
+        console.warn('Supabase user_trades error:', errTxt);
+        return;
+      }
+
+      var rows = await res.json();
+      cloudUsersCache = new Object();
+
+      var count = 0;
+      var opts = '<option value="">-- Select a User (' + Math.max(0, rows.length - 1) + ' available) --</option>';
       for (var i = 0; i < rows.length; i++) {
         var uEmail = (rows[i].user_email || '').toLowerCase();
         if (!uEmail || uEmail === ADMIN_EMAIL) continue;
-        cloudUsersCache[uEmail] = Array.isArray(rows[i].trades_json) ? rows[i].trades_json : [];
+        cloudUsersCache[uEmail] = Array.isArray(rows[i].trades_json) ? rows[i].trades_json : new Array();
         opts += '<option value="' + uEmail + '">' + uEmail + ' (' + cloudUsersCache[uEmail].length + ' trades)</option>';
+        count++;
       }
-      sel.innerHTML = opts;
+
+      if (count === 0) {
+        sel.innerHTML = '<option value="">No other users synced yet (0 users)</option>';
+      } else {
+        sel.innerHTML = opts;
+      }
     } catch (e) {
-      sel.innerHTML = '<option value="">-- Select a User (Hidden by Default) --</option>';
+      sel.innerHTML = '<option value="">⚠️ Network error — click ↻ Load Users</option>';
     }
   };
-
   window.loadSelectedUserStats = function() {
     var sel = document.getElementById('adminUserFilter');
     var box = document.getElementById('adminSelectedUserBox');
