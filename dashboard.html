@@ -5393,21 +5393,21 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
   })();
   </script>
 
-  <script>
+    <script>
   function renderTradeZellaGraphs() {
     var rCvs = document.getElementById('tzRadarCanvas');
     var cumCvs = document.getElementById('tzCumCanvas');
     var barCvs = document.getElementById('tzDailyBarCanvas');
     if (!rCvs || !cumCvs || !barCvs) return;
 
-    var liveTrades = [];
+    var liveTrades = new Array();
     try {
       if (typeof trades !== 'undefined' && Array.isArray(trades) && trades.length) {
         liveTrades = trades;
       } else {
         liveTrades = JSON.parse(localStorage.getItem('p2p_fx_terminal_trades') || '[]');
       }
-    } catch (e) { liveTrades = []; }
+    } catch (e) { liveTrades = new Array(); }
 
     var closed = liveTrades.filter(function(t) { return !t.open; });
     var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
@@ -5428,14 +5428,13 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
     }
     var discScore = closed.length ? (discCount / closed.length) * 100 : 0;
 
-    // Group P&L by Date
     var dailyMap = {};
     for (var j = 0; j < closed.length; j++) {
       var dKey = closed[j].dat || new Date().toISOString().slice(0, 10);
       dailyMap[dKey] = (dailyMap[dKey] || 0) + (parseFloat(closed[j].pnl) || 0);
     }
     var sortedDates = Object.keys(dailyMap).sort();
-    var dailyVals = [];
+    var dailyVals = new Array();
     var greenDays = 0;
     for (var k = 0; k < sortedDates.length; k++) {
       var dv = +dailyMap[sortedDates[k]].toFixed(2);
@@ -5444,14 +5443,14 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
     }
     var consistScore = dailyVals.length ? (greenDays / dailyVals.length) * 100 : 0;
 
-    var axLabels = ['Win %', 'Profit Factor', 'Avg W/L', 'Consistency', 'Discipline'];
-    var axVals = [
+    var axLabels = new Array('Win %', 'Profit Factor', 'Avg W/L', 'Consistency', 'Discipline');
+    var axVals = new Array(
       Math.min(100, winRate),
       Math.min(100, (pf / 2.5) * 100),
       rrScore,
       consistScore,
       discScore
-    ];
+    );
     var p2pScore = closed.length
       ? Math.round((axVals[0] + axVals[1] + axVals[2] + axVals[3] + axVals[4]) / 5)
       : 0;
@@ -5477,7 +5476,7 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
         if (a === 0) rCtx.moveTo(px, py); else rCtx.lineTo(px, py);
       }
       rCtx.closePath();
-      rCtx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      rCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
       rCtx.lineWidth = 1;
       rCtx.stroke();
     }
@@ -5490,7 +5489,6 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
       rCtx.moveTo(cx, cy);
       rCtx.lineTo(cx + Math.cos(sAng) * maxR, cy + Math.sin(sAng) * maxR);
       rCtx.stroke();
-
       rCtx.textAlign = 'center';
       rCtx.fillText(axLabels[s], cx + Math.cos(sAng) * (maxR + 18), cy + Math.sin(sAng) * (maxR + 14) + 3);
     }
@@ -5530,7 +5528,7 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
       cCtx.font = '12px sans-serif';
       cCtx.fillText('Log closed trades to see Cumulative P&L', 65, 108);
     } else {
-      var cumPts =;
+      var cumPts = new Array(0);
       var run = 0;
       for (var cIdx = 0; cIdx < dailyVals.length; cIdx++) {
         run = +(run + dailyVals[cIdx]).toFixed(2);
@@ -5615,26 +5613,28 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
       var slot = bwArea / dailyVals.length;
       var barW = Math.min(28, slot * 0.62);
       for (var d = 0; d < dailyVals.length; d++) {
-var val = dailyVals[d];
-var bx = bPadL + (d + 0.5) * slot - barW / 2;
-var by = yB(val);
-bCtx.fillStyle = val >= 0 ? '#00ff88' : '#ff2a5f';
-bCtx.fillRect(bx, Math.min(by, bZero), barW, Math.max(3, Math.abs(by - bZero)));
-if (dailyVals.length <= 10) {
-bCtx.fillStyle = '#94a3b8';
-bCtx.fillText(sortedDates[d].slice(5), bx - 2, barCvs.height - 7);
-}
-}
-}
-}
-var prevRenderForTz = window.renderAll;
-window.renderAll = function() {
-if (typeof prevRenderForTz === 'function') prevRenderForTz();
-renderTradeZellaGraphs();
-};
-renderTradeZellaGraphs();
-setTimeout(renderTradeZellaGraphs, 300);
-setTimeout(renderTradeZellaGraphs, 1000);
+        var val = dailyVals[d];
+        var bx = bPadL + (d + 0.5) * slot - barW / 2;
+        var by = yB(val);
+        bCtx.fillStyle = val >= 0 ? '#00ff88' : '#ff2a5f';
+        bCtx.fillRect(bx, Math.min(by, bZero), barW, Math.max(3, Math.abs(by - bZero)));
+        if (dailyVals.length <= 10) {
+          bCtx.fillStyle = '#94a3b8';
+          bCtx.fillText(sortedDates[d].slice(5), bx - 2, barCvs.height - 7);
+        }
+      }
+    }
+  }
+
+  var prevRenderForTz = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRenderForTz === 'function') prevRenderForTz();
+    renderTradeZellaGraphs();
+  };
+
+  renderTradeZellaGraphs();
+  setTimeout(renderTradeZellaGraphs, 300);
+  setTimeout(renderTradeZellaGraphs, 1000);
   </script>    
 </body>
 </html>
