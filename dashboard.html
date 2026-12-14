@@ -4577,36 +4577,47 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
   bindFullTouchGestures('dmCvs', 'dm');
 })();
 </script>
-    <script src="https://cloudflare.com"></script>
+      <script src="https://cloudflare.com"></script>
   <script>
-  (function renderAllPaymentQRs() {
-    function mountQR(canvasId, text) {
-      var oldCvs = document.getElementById(canvasId);
-      if (!oldCvs || !oldCvs.parentNode) return;
-      var box = oldCvs.parentNode;
-      box.innerHTML = '';
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(box, {
-          text: text,
-          width: 124,
-          height: 124,
-          colorDark: '#000000',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      } else {
-        var img = document.createElement('img');
-        img.style.cssText = 'width:124px;height:124px;display:block;';
-        img.src = 'https://quickchart.io' + encodeURIComponent(text);
-        box.appendChild(img);
+  (function fixCryptoPaymentQRs() {
+    var wallets = [
+      { id: 'qrTrcCvs', addr: 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW' },
+      { id: 'qrBepCvs', addr: '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB' }
+    ];
+
+    function drawAll() {
+      for (var i = 0; i < wallets.length; i++) {
+        var el = document.getElementById(wallets[i].id);
+        if (!el || !el.parentNode) continue;
+        var box = el.parentNode;
+        box.innerHTML = '';
+        box.style.background = '#ffffff';
+        box.style.padding = '8px';
+        box.style.borderRadius = '8px';
+        box.style.display = 'inline-block';
+
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(box, {
+            text: wallets[i].addr,
+            width: 124,
+            height: 124,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          var img = document.createElement('img');
+          img.style.cssText = 'width:124px;height:124px;display:block;';
+          img.src = 'https://quickchart.io' + encodeURIComponent(wallets[i].addr);
+          box.appendChild(img);
+        }
       }
     }
 
-    mountQR('qrTrcCvs', 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW');
-    mountQR('qrBepCvs', '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB');
+    drawAll();
+    setTimeout(drawAll, 500);
   })();
   </script>
-
     <script>
   function renderTradeZellaGraphs() {
     var rCvs = document.getElementById('tzRadarCanvas');
