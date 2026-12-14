@@ -2293,13 +2293,23 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
         '</div>' +
         '<small>JOURNAL NOTES & TRADE REVIEW</small>' +
         '<textarea id="jNoteEditor" rows="5" style="margin-top:6px; margin-bottom:10px;" placeholder="Write your setup confluence, SL/TP reasoning, and lessons learned...">' + (t.not || '') + '</textarea>' +
-        '<button type="button" class="btn-g" onclick="saveJournalNoteEntry(' + idx + ')">💾 Save Journal Notes</button>';
-    };
+             '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+        '<button type="button" class="btn-g" onclick="saveJournalNoteEntry(' + idx + ')">💾 Save Journal Notes</button>' +
+        '<button type="button" class="btn-r" onclick="deleteJournalTradeEntry(' + idx + ')">🗑️ Delete Trade</button>' +
+      '</div>';
 
     window.saveJournalNoteEntry = function(idx) {
       if (!trades[idx]) return;
       trades[idx].not = document.getElementById('jNoteEditor').value;
       localStorage.setItem('p2p_fx_terminal_trades', JSON.stringify(trades));
+        window.deleteJournalTradeEntry = function(idx) {
+    if (!trades[idx]) return;
+    if (!confirm('Delete this trade permanently?')) return;
+    trades.splice(idx, 1);
+    localStorage.setItem('p2p_fx_terminal_trades', JSON.stringify(trades));
+    renderAll();
+    renderEnhancedJournal(0);
+  };
       renderAll();
       renderEnhancedJournal(idx);
     };
