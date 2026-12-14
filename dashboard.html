@@ -5118,7 +5118,7 @@ function handleUpiPayClick() {
   var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkwB';
   var cloudUsersCache = {};
 
- function getAdminEmail() {
+function getAdminEmail() {
     var keys = Object.keys(localStorage);
     for (var i = 0; i < keys.length; i++) {
       var val = localStorage.getItem(keys[i]) || '';
@@ -5128,58 +5128,92 @@ function handleUpiPayClick() {
     return '';
   }
 
-  function injectFilterCardIntoAdmin() {
-    var adminSec = document.getElementById('v-admin');
-    if (!adminSec) return;
+  function ensureAdminSidebarAndSection() {
+    // Only show Admin Panel if user has ELITE ADMIN badge or is in ADMIN_EMAILS
+    var sidebarText = document.body.innerText || '';
+    var hasAdminBadge = sidebarText.indexOf('ELITE ADMIN') !== -1 || (typeof isAdmin !== 'undefined' && isAdmin);
+    if (!hasAdminBadge) return;
 
-    // 1. Hide any existing tables/lists in Admin that expose all user accounts by default
-    var oldTables = adminSec.querySelectorAll('table');
-    for (var t = 0; t < oldTables.length; t++) {
-      if (oldTables[t].id !== 'admUsrTradesTable') {
-        var wrap = oldTables[t].closest('.card') || oldTables[t].parentElement;
-        if (wrap && wrap.id !== 'adminInspectorCard') {
-          wrap.style.display = 'none';
+    // 1. Add "🛡️ Admin Panel" button to the left sidebar if missing
+    if (!document.getElementById('navAdminBtn')) {
+      var sb = document.querySelector('.sidebar');
+      var signOutBtn = sb ? sb.querySelector('button[onclick*="logout"]') : null;
+      if (sb) {
+        var btn = document.createElement('button');
+        btn.id = 'navAdminBtn';
+        btn.className = 'nav-btn';
+        btn.innerHTML = '<span>🛡️ Admin Panel</span> <span class="tag-g">ADMIN</span>';
+        btn.onclick = function() {
+          if (typeof go === 'function') go('admin', btn);
+        };
+        if (signOutBtn && signOutBtn.parentNode) {
+          signOutBtn.parentNode.insertBefore(btn, signOutBtn);
+        } else {
+          sb.appendChild(btn);
         }
       }
     }
 
-    // 2. Inject the User Stats Filter card if not already added
-    if (document.getElementById('adminInspectorCard')) return;
+    // 2. Create <section id="v-admin" class="view"> inside main content area if missing
+    var adminSec = document.getElementById('v-admin');
+    if (!adminSec) {
+      var refView = document.querySelector('section.view');
+      if (refView && refView.parentNode) {
+        adminSec = document.createElement('section');
+        adminSec.id = 'v-admin';
+        adminSec.className = 'view';
+        refView.parentNode.appendChild(adminSec);
+      }
+    }
 
-    var card = document.createElement('div');
-    card.id = 'adminInspectorCard';
-    card.className = 'card';
-    card.style.cssText = 'margin-top:14px; border:1px solid var(--border);';
-    card.innerHTML =
-      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">' +
-        '<div>' +
-          '<strong>🔍 Inspect Individual User Stats</strong>' +
-          '<small style="display:block; color:var(--muted);">All user accounts are hidden by default & your personal trades stay separate. Pick a user to inspect:</small>' +
-        '</div>' +
-        '<div style="display:flex; gap:8px; align-items:center;">' +
-          '<select id="adminUserFilter" onchange="loadSelectedUserStats()" style="width:auto; min-width:230px; margin:0; padding:6px 10px;">' +
-            '<option value="">-- Select a User (Hidden by Default) --</option>' +
-          '</select>' +
-          '<button type="button" class="btn-o" style="padding:6px 10px; font-size:0.78rem;" onclick="refreshAdminUserDropdown()">↻ Refresh</button>' +
-        '</div>' +
-      '</div>' +
-      '<div id="adminSelectedUserBox" style="display:none; padding-top:10px; border-top:1px solid var(--border);">' +
-        '<div class="g4" style="margin-bottom:10px;">' +
-          '<div class="mini"><small>SELECTED USER</small><strong id="admUsrEmail">—</strong></div>' +
-          '<div class="mini"><small>TOTAL TRADES</small><strong id="admUsrTrades">0</strong></div>' +
-          '<div class="mini"><small>WIN RATE</small><strong id="admUsrWinRate">0%</strong></div>' +
-          '<div class="mini"><small>NET P&L</small><strong id="admUsrPnl">$0.00</strong></div>' +
-        '</div>' +
-        '<div style="overflow-x:auto;">' +
-          '<table id="admUsrTradesTable">' +
-            '<thead><tr><th>DATE</th><th>PAIR</th><th>SIDE</th><th>LOTS</th><th>STATUS</th><th>P&L</th></tr></thead>' +
-            '<tbody id="admUsrTradesBody"></tbody>' +
-          '</table>' +
-        '</div>' +
-      '</div>';
+    if (!adminSec) return;
 
-    adminSec.appendChild(card);
-    refreshAdminUserDropdown();
+    // 3. Hide any old tables that expose all user accounts by default
+    var oldTables = adminSec.querySelectorAll('table');
+    for (var t = 0; t < oldTables.length; t++) {
+      if (oldTables[t].id !== 'admUsrTradesTable') {
+        var wrap = oldTables[t].closest('.card') || oldTables[t].parentElement;
+        if (wrap && wrap.id !== 'adminInspectorCard') wrap.style.display = 'none';
+      }
+    }
+
+    // 4. Inject the User Stats Filter card
+    if (!document.getElementById('adminInspectorCard')) {
+      var card = document.createElement('div');
+      card.id = 'adminInspectorCard';
+      card.className = 'card';
+      card.style.cssText = 'border:1px solid var(--green);';
+      card.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">' +
+          '<div>' +
+            '<h3 style="margin:0 0 4px 0;">🛡️ Admin User Stats Filter</h3>' +
+            '<small style="color:var(--muted);">All user accounts are hidden by default & your personal trades stay strictly separate. Choose a user below to inspect:</small>' +
+          '</div>' +
+          '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+            '<select id="adminUserFilter" onchange="loadSelectedUserStats()" style="width:auto; min-width:240px; margin:0; padding:7px 10px;">' +
+              '<option value="">-- Select a User (Hidden by Default) --</option>' +
+            '</select>' +
+            '<button type="button" class="btn-g" style="padding:7px 12px; font-size:0.78rem;" onclick="refreshAdminUserDropdown()">↻ Load Users</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="adminSelectedUserBox" style="display:none; padding-top:12px; border-top:1px solid var(--border);">' +
+          '<div class="g4" style="margin-bottom:12px;">' +
+            '<div class="mini"><small>SELECTED USER</small><strong id="admUsrEmail">—</strong></div>' +
+            '<div class="mini"><small>TOTAL TRADES</small><strong id="admUsrTrades">0</strong></div>' +
+            '<div class="mini"><small>WIN RATE</small><strong id="admUsrWinRate">0%</strong></div>' +
+            '<div class="mini"><small>NET P&L</small><strong id="admUsrPnl">$0.00</strong></div>' +
+          '</div>' +
+          '<div style="overflow-x:auto;">' +
+            '<table id="admUsrTradesTable">' +
+              '<thead><tr><th>DATE</th><th>PAIR</th><th>SIDE</th><th>LOTS</th><th>STATUS</th><th>P&L</th></tr></thead>' +
+              '<tbody id="admUsrTradesBody"></tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>';
+
+      adminSec.appendChild(card);
+      refreshAdminUserDropdown();
+    }
   }
 
   window.refreshAdminUserDropdown = async function() {
@@ -5187,6 +5221,7 @@ function handleUpiPayClick() {
     if (!sel) return;
 
     var myEmail = getAdminEmail();
+    sel.innerHTML = '<option value="">⏳ Fetching users...</option>';
     try {
       var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email,trades_json,updated_at', {
         headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
@@ -5203,7 +5238,9 @@ function handleUpiPayClick() {
         opts += '<option value="' + uEmail + '">' + uEmail + ' (' + cloudUsersCache[uEmail].length + ' trades)</option>';
       }
       sel.innerHTML = opts;
-    } catch (e) {}
+    } catch (e) {
+      sel.innerHTML = '<option value="">-- Select a User (Hidden by Default) --</option>';
+    }
   };
 
   window.loadSelectedUserStats = function() {
@@ -5249,7 +5286,8 @@ function handleUpiPayClick() {
     box.style.display = 'block';
   };
 
-  setInterval(injectFilterCardIntoAdmin, 600);
+  ensureAdminSidebarAndSection();
+  setInterval(ensureAdminSidebarAndSection, 700);
 })();
 </script>
 </body>
