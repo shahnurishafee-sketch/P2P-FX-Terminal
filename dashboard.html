@@ -154,6 +154,13 @@
   }
 </style>
 <script src="lightweight-charts.standalone.production.js"></script>
+<script>
+if (typeof LightweightCharts === 'undefined') {
+  var s = document.createElement('script');
+  s.src = 'https://' + 'unpkg' + '.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js';
+  document.head.appendChild(s);
+}
+</script>
 </head>
 <body>
 <div class="app">
@@ -573,12 +580,97 @@
   var btClosedList = new Array();
   var priceLines = new Array();
 
-    var symCfg = {
+  var symCfg = {
     XAUUSD: { source: 'yahoo',   ticker: 'XAUUSD=X', alt: 'GC=F', dec: 2, mult: 100,    base: 2650.00, step: 2.5 },
     BTCUSD: { source: 'binance', ticker: 'BTCUSDT',  dec: 1, mult: 1,      base: 95000.0, step: 140.0 },
     ETHUSD: { source: 'binance', ticker: 'ETHUSDT',  dec: 2, mult: 10,     base: 3400.00, step: 12.0 },
     EURUSD: { source: 'yahoo',   ticker: 'EURUSD=X', dec: 5, mult: 100000, base: 1.08500, step: 0.0008 },
     GBPUSD: { source: 'yahoo',   ticker: 'GBPUSD=X', dec: 5, mult: 100000, base: 1.27500, step: 0.0010 }
+  };
+
+  function updateStatus(html) {
+    var el = document.getElementById('btReplayStatus');
+    if (el) el.innerHTML = html;
+  }
+
+  function createChartInstance() {
+    var box = document.getElementById('btLwcContainer');
+    if (!box) return false;
+    if (typeof LightweightCharts === 'undefined') {
+      updateStatus('⏳ Loading chart engine... please wait 1 second.');
+      return false;
+    }
+    box.innerHTML = '';
+
+    var isLight = document.body.classList.contains('light');
+    lwcChart = LightweightCharts.createChart(box, {
+      width: box.clientWidth || 900,
+      height: 480,
+      layout: {
+        background: { type: 'solid', color: isLight ? '#ffffff' : '#060c09' },
+        textColor: isLight ? '#0f172a' : '#94a3b8'
+      },
+      grid: {
+        vertLines: { color: isLight ? '#e2e8f0' : '#112019' },
+        horzLines: { color: isLight ? '#e2e8f0' : '#112019' }
+      },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      rightPriceScale: { borderColor: '#172b23' },
+      timeScale: { borderColor: '#172b23', timeVisible: true, secondsVisible: false }
+    });
+
+    var seriesOpts = {
+      upColor: '#00ff88',
+      downColor: '#ff2a5f',
+      borderVisible: false,
+      wickUpColor: '#00ff88',
+      wickDownColor: '#ff2a5f'
+    };
+
+    lwcSeries = typeof lwcChart.addCandlestickSeries === 'function'
+      ? lwcChart.addCandlestickSeries(seriesOpts)
+      : lwcChart.addSeries(LightweightCharts.CandlestickSeries, seriesOpts);
+
+    lwcChart.subscribeClick(function(param) {
+      if (!scissorArmed || !param || !param.time) return;
+      var clickedIdx = -1;
+      for (var i = 0; i < fullCandles.length; i++) {
+        if (fullCandles[i].time === param.time) { clickedIdx = i; break; }
+      }
+      if (clickedIdx >= 10) {
+        scissorArmed = false;
+        isReplayActive = true;
+        replayCursor = clickedIdx;
+        visibleCandles = fullCandles.slice(0, replayCursor + 1);
+        lwcSeries.setData(visibleCandles);
+
+        var sBtn = document.getElementById('btScissorBtn');
+        if (sBtn) sBtn.className = 'btn-o';
+        var exitBtn = document.getElementById('btExitReplayBtn');
+        if (exitBtn) exitBtn.style.display = 'inline-block';
+        box.style.cursor = 'default';
+
+        updateStatus('⏪ Bar Replay Active — Bar ' + (replayCursor + 1) + ' of ' + fullCandles.length + '. Press ▶ Play or ⏭ +1 Bar.');
+        updateBtMetrics();
+      }
+    });
+
+    return true;
+  }
+
+  window.addEventListener('resize', function() {
+    var btBox = document.getElementById('btLwcContainer');
+    if (lwcChart && btBox && btBox.clientWidth > 0) {
+      lwcChart.applyOptions({ width: btBox.clientWidth });
+    }
+  });
+
+  window.setFreeBtTf = function(tf, btn) {
+    activeTf = tf;
+    var btns = document.querySelectorAll('#btTfBar button');
+    for (var i = 0; i < btns.length; i++) btns[i].className = 'btn-o';
+    if (btn) btn.className = 'btn-g';
+    loadFreeReplayChart();
   };
 
   async function fetchYahooSpotCandles(ticker, tf, dec) {
@@ -587,11 +679,11 @@
     var yInt = yIntMap[tf] || '15m';
     var yRng = yRngMap[tf] || '1mo';
 
-       var target = 'https://' + 'query1.' + 'finance.' + 'yahoo' + '.com/v8/finance/chart/' + encodeURIComponent(ticker) + '?interval=' + yInt + '&range=' + yRng;
-    var proxies = [
+    var target = 'https://' + 'query1.' + 'finance.' + 'yahoo' + '.com/v8/finance/chart/' + encodeURIComponent(ticker) + '?interval=' + yInt + '&range=' + yRng;
+    var proxies = new Array(
       'https://' + 'corsproxy' + '.io/?' + encodeURIComponent(target),
       'https://' + 'api.' + 'allorigins' + '.win/raw?url=' + encodeURIComponent(target)
-    ];
+    );
 
     for (var p = 0; p < proxies.length; p++) {
       try {
@@ -630,7 +722,10 @@
     var exitBtn = document.getElementById('btExitReplayBtn');
     if (exitBtn) exitBtn.style.display = 'none';
 
-    if (!lwcChart) createChartInstance();
+    if (!lwcChart && !createChartInstance()) {
+      setTimeout(loadFreeReplayChart, 400);
+      return;
+    }
 
     var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
     var cfg = symCfg[sym] || symCfg.XAUUSD;
@@ -665,7 +760,6 @@
       }
     }
 
-    // Fallback anchored to live spot price if offline
     if (fullCandles.length < 20) {
       var liveSpot = cfg.base;
       try {
@@ -707,96 +801,26 @@
     updateBtMetrics();
   };
 
+  window.toggleTvScissorMode = function() {
+    scissorArmed = !scissorArmed;
+    var btn = document.getElementById('btScissorBtn');
+    var box = document.getElementById('btLwcContainer');
+    if (btn) btn.className = scissorArmed ? 'btn-g' : 'btn-o';
+    if (box) box.style.cursor = scissorArmed ? 'crosshair' : 'default';
+    if (scissorArmed) {
+      stopReplayTimer();
+      if (isReplayActive && lwcSeries) {
+        visibleCandles = fullCandles.slice();
+        lwcSeries.setData(visibleCandles);
+      }
+      updateStatus('✂️ <strong>Select Start Bar:</strong> Click any historical candle on the chart to slice future price action!');
+    }
+  };
 
-    window.addEventListener('resize', function() {
-      if (lwcChart && box.clientWidth > 0) lwcChart.applyOptions({ width: box.clientWidth });
-    });
-  }
-
-  function updateStatus(html) {
-    var el = document.getElementById('btReplayStatus');
-    if (el) el.innerHTML = html;
-  }
-
-  window.setFreeBtTf = function(tf, btn) {
-    activeTf = tf;
-    var btns = document.querySelectorAll('#btTfBar button');
-    for (var i = 0; i < btns.length; i++) btns[i].className = 'btn-o';
-    if (btn) btn.className = 'btn-g';
-    loadFreeReplayChart();
-};
-window.loadFreeReplayChart = async function() {
-stopReplayTimer();
-isReplayActive = false;
-scissorArmed = false;
-btPos = null;
-clearOrderLines();
-var exitBtn = document.getElementById('btExitReplayBtn');
-if (exitBtn) exitBtn.style.display = 'none';
-if (!lwcChart) createChartInstance();
-var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
-var cfg = symCfg[sym] || symCfg.XAUUSD;
-updateStatus('📡 Loading 500 historical candles for ' + sym + ' (' + activeTf + ')...');
-fullCandles = new Array();
-try {
-var bUrl = 'binance.com' + cfg.binance + '&interval=' + activeTf + '&limit=500';
-var res = await fetch(bUrl);
-if (res.ok) {
-var raw = await res.json();
-if (Array.isArray(raw) && raw.length > 20) {
-for (var i = 0; i < raw.length; i++) {
-var row = raw[i];
-fullCandles.push({
-time: Math.floor(row.at(0) / 1000),
-open: +parseFloat(row.at(1)).toFixed(cfg.dec),
-high: +parseFloat(row.at(2)).toFixed(cfg.dec),
-low:  +parseFloat(row.at(3)).toFixed(cfg.dec),
-close:+parseFloat(row.at(4)).toFixed(cfg.dec)
-});
-}
-}
-}
-} catch (e) {}
-if (fullCandles.length < 20) {
-var nowSec = Math.floor(Date.now() / 1000) - 500 * 900;
-var p = cfg.base;
-for (var k = 0; k < 500; k++) {
-var o = p;
-var c = +(o + (Math.random() - 0.49) * cfg.step * 2).toFixed(cfg.dec);
-var h = +(Math.max(o, c) + Math.random() * cfg.step).toFixed(cfg.dec);
-var l = +(Math.min(o, c) - Math.random() * cfg.step).toFixed(cfg.dec);
-fullCandles.push({ time: nowSec + k * 900, open: o, high: h, low: l, close: c });
-p = c;
-}
-}
-replayCursor = fullCandles.length - 1;
-visibleCandles = fullCandles.slice();
-if (lwcSeries) {
-lwcSeries.setData(visibleCandles);
-lwcChart.timeScale().fitContent();
-}
-updateStatus('✅ Loaded ' + fullCandles.length + ' candles. Click ✂️ Replay and click any candle on the chart to start Bar Replay.');
-updateBtMetrics();
-};
-window.toggleTvScissorMode = function() {
-scissorArmed = !scissorArmed;
-var btn = document.getElementById('btScissorBtn');
-var box = document.getElementById('btLwcContainer');
-if (btn) btn.className = scissorArmed ? 'btn-g' : 'btn-o';
-if (box) box.style.cursor = scissorArmed ? 'crosshair' : 'default';
-if (scissorArmed) {
-stopReplayTimer();
-if (isReplayActive && lwcSeries) {
-visibleCandles = fullCandles.slice();
-lwcSeries.setData(visibleCandles);
-}
-updateStatus('✂️ Select Start Bar: Click any historical candle on the chart to slice future price action!');
-}
-};
-window.stepTvReplayBar = function() {
-if (!fullCandles.length) return;
-if (!isReplayActive) {
-isReplayActive = true;
+  window.stepTvReplayBar = function() {
+    if (!fullCandles.length) return;
+    if (!isReplayActive) {
+      isReplayActive = true;
 replayCursor = Math.max(20, fullCandles.length - 60);
 visibleCandles = fullCandles.slice(0, replayCursor + 1);
 lwcSeries.setData(visibleCandles);
@@ -976,7 +1000,6 @@ return '' +
 }).join('') || 'No backtest trades yet. Click ✂️ Replay, pick a candle, and test your strategy!';
 }
 }
-// Safely hook into go() without disturbing any other view
 var prevGo = window.go;
 window.go = function(id, btn) {
 if (typeof prevGo === 'function') prevGo(id, btn);
