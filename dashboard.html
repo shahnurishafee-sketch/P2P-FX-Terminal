@@ -5363,35 +5363,37 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
   bindFullTouchGestures('dmCvs', 'dm');
 })();
 </script>
-  <script src="https://cloudflare.com"></script>
-<script>
-(function renderAllPaymentQRs() {
-  function mountQR(canvasId, text) {
-    var oldCvs = document.getElementById(canvasId);
-    if (!oldCvs || !oldCvs.parentNode) return;
-    var box = oldCvs.parentNode;
-    box.innerHTML = '';
-    if (typeof QRCode !== 'undefined') {
-      new QRCode(box, {
-        text: text,
-        width: 124,
-        height: 124,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    } else {
-      var img = document.createElement('img');
-      img.style.cssText = 'width:124px;height:124px;display:block;';
-      img.src = 'https://quickchart.io' + encodeURIComponent(text);
-      box.appendChild(img);
+    <script src="https://cloudflare.com"></script>
+  <script>
+  (function renderAllPaymentQRs() {
+    function mountQR(canvasId, text) {
+      var oldCvs = document.getElementById(canvasId);
+      if (!oldCvs || !oldCvs.parentNode) return;
+      var box = oldCvs.parentNode;
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(box, {
+          text: text,
+          width: 124,
+          height: 124,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        var img = document.createElement('img');
+        img.style.cssText = 'width:124px;height:124px;display:block;';
+        img.src = 'https://quickchart.io' + encodeURIComponent(text);
+        box.appendChild(img);
+      }
     }
-  }
 
-  mountQR('qrTrcCvs', 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW');
-  mountQR('qrBepCvs', '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB');
-})();
-<script>
+    mountQR('qrTrcCvs', 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW');
+    mountQR('qrBepCvs', '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB');
+  })();
+  </script>
+
+  <script>
   function renderTradeZellaGraphs() {
     var rCvs = document.getElementById('tzRadarCanvas');
     var cumCvs = document.getElementById('tzCumCanvas');
@@ -5613,29 +5615,27 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
       var slot = bwArea / dailyVals.length;
       var barW = Math.min(28, slot * 0.62);
       for (var d = 0; d < dailyVals.length; d++) {
-        var val = dailyVals[d];
-        var bx = bPadL + (d + 0.5) * slot - barW / 2;
-        var by = yB(val);
-        bCtx.fillStyle = val >= 0 ? '#00ff88' : '#ff2a5f';
-        bCtx.fillRect(bx, Math.min(by, bZero), barW, Math.max(3, Math.abs(by - bZero)));
-        if (dailyVals.length <= 10) {
-          bCtx.fillStyle = '#94a3b8';
-          bCtx.fillText(sortedDates[d].slice(5), bx - 2, barCvs.height - 7);
-        }
-      }
-    }
-  }
-
-  var prevRenderForTz = window.renderAll;
-  window.renderAll = function() {
-    if (typeof prevRenderForTz === 'function') prevRenderForTz();
-    renderTradeZellaGraphs();
-  };
-
-  renderTradeZellaGraphs();
-  setTimeout(renderTradeZellaGraphs, 300);
-  setTimeout(renderTradeZellaGraphs, 1000);
-</script>
+var val = dailyVals[d];
+var bx = bPadL + (d + 0.5) * slot - barW / 2;
+var by = yB(val);
+bCtx.fillStyle = val >= 0 ? '#00ff88' : '#ff2a5f';
+bCtx.fillRect(bx, Math.min(by, bZero), barW, Math.max(3, Math.abs(by - bZero)));
+if (dailyVals.length <= 10) {
+bCtx.fillStyle = '#94a3b8';
+bCtx.fillText(sortedDates[d].slice(5), bx - 2, barCvs.height - 7);
+}
+}
+}
+}
+var prevRenderForTz = window.renderAll;
+window.renderAll = function() {
+if (typeof prevRenderForTz === 'function') prevRenderForTz();
+renderTradeZellaGraphs();
+};
+renderTradeZellaGraphs();
+setTimeout(renderTradeZellaGraphs, 300);
+setTimeout(renderTradeZellaGraphs, 1000);
+  </script>    
 </body>
 </html>
 
