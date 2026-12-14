@@ -2302,7 +2302,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
       if (!trades[idx]) return;
       trades[idx].not = document.getElementById('jNoteEditor').value;
       localStorage.setItem('p2p_fx_terminal_trades', JSON.stringify(trades));
-        window.deleteJournalTradeEntry = function(idx) {
+       window.deleteJournalTradeEntry = function(idx) {
     if (!trades[idx]) return;
     if (!confirm('Delete this trade permanently?')) return;
     trades.splice(idx, 1);
@@ -2311,9 +2311,9 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
     renderEnhancedJournal(0);
   };
 
-    var jSearchInp = document.getElementById('jSearch');
-    if (jSearchInp) jSearchInp.onkeyup = function() { renderEnhancedJournal(); };
-  })();
+  var jSearchInp = document.getElementById('jSearch');
+  if (jSearchInp) jSearchInp.onkeyup = function() { renderEnhancedJournal(); };
+})();
   
   function renderAll() {
     var closed = trades.filter(function(t) { return !t.open; });
@@ -5120,7 +5120,10 @@ function handleUpiPayClick() {
       await fetch(SB_URL + '/rest/v1/user_trades', {
         method: 'POST',
         headers: {
-          'apikey': SB_KEY,
+         headers: {
+  'apikey': SB_KEY,
+  'Authorization': 'Bearer ' + SB_KEY
+}
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates'
         },
@@ -5264,7 +5267,10 @@ if (!sel) return;
 setDropdownMessage(sel, '⏳ Fetching users...');
 try {
 var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email,trades_json,updated_at', {
-headers: { 'apikey': SB_KEY }
+headers: {
+  'apikey': SB_KEY,
+  'Authorization': 'Bearer ' + SB_KEY
+}
 });
 if (!res.ok) {
 setDropdownMessage(sel, '⚠️ Error loading users (' + res.status + ')');
