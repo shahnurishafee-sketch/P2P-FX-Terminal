@@ -4676,9 +4676,9 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
     var barCvs = document.getElementById('tzDailyBarCanvas');
     if (!rCvs || !cumCvs || !barCvs) return;
 
-    var liveTrades = new Array();
+        var liveTrades = new Array();
     try {
-      if (typeof trades !== 'undefined' && Array.isArray(trades) && trades.length) {
+      if (typeof trades !== 'undefined' && Array.isArray(trades)) {
         liveTrades = trades;
       } else {
         liveTrades = JSON.parse(localStorage.getItem('p2p_fx_terminal_trades') || '[]');
