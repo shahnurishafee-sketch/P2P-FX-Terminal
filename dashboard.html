@@ -153,6 +153,7 @@
     }
   }
 </style>
+<script src="lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 <div class="app">
@@ -463,1343 +464,458 @@
       </div>
     </section>
 
-        <!-- 7. TRADINGVIEW BAR REPLAY & PRO CHARTING BACKTESTER -->
-            <!-- 7. P2P FX TERMINAL BAR REPLAY & PRO CHARTING BACKTESTER -->
-    <section id="v-backtest" class="view">
-      <div class="card" style="padding:12px;">
-        <!-- Row 1: Symbol, All Timeframes (1m to 1D), Live Price & Bar Replay -->
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:8px;">
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <select id="btSym" onchange="initBtSymbol()" style="width:auto; margin:0; padding:5px 10px; font-weight:800;">
-              <option value="XAUUSD">XAUUSD (Gold)</option>
-              <option value="EURUSD">EURUSD</option>
-              <option value="GBPUSD">GBPUSD</option>
-              <option value="BTCUSD">BTCUSD</option>
-              <option value="NIFTY">NIFTY 50</option>
-            </select>
-            <div id="btTfBar" style="display:flex; gap:3px; background:var(--bg); padding:3px; border-radius:7px; border:1px solid var(--border);">
-              <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setBtTf('1m', this)">1m</button>
-              <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setBtTf('3m', this)">3m</button>
-              <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setBtTf('5m', this)">5m</button>
-              <button type="button" class="btn-g" style="padding:3px 7px; font-size:0.74rem;" onclick="setBtTf('15m', this)">15m</button>
-              <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setBtTf('30m', this)">30m</button>
-              <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setBtTf('1H', this)">1H</button>
-              <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setBtTf('4H', this)">4H</button>
-              <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setBtTf('1D', this)">1D</button>
-            </div>
-            <span id="btLivePrice" class="tag-g" style="font-family:monospace; font-size:0.86rem; padding:5px 10px;">2648.90</span>
-            <span id="btBadge" class="tag-r">7-Day Free Trial</span>
-          </div>
+        <!-- 7. FREE TRADINGVIEW BAR REPLAY & BACKTESTER -->
+<section id="v-backtest" class="view">
+  <div class="card" style="padding:12px;">
+    <!-- Row 1: Symbol, Timeframe & TradingView Bar Replay Controls -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <select id="btSym" onchange="loadFreeReplayChart()" style="width:auto; margin:0; padding:5px 10px; font-weight:800;">
+          <option value="XAUUSD">XAUUSD (Gold)</option>
+          <option value="BTCUSD">BTCUSD (Bitcoin)</option>
+          <option value="ETHUSD">ETHUSD (Ethereum)</option>
+          <option value="EURUSD">EURUSD</option>
+          <option value="GBPUSD">GBPUSD</option>
+        </select>
 
-          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap; background:var(--bg); padding:4px 8px; border-radius:8px; border:1px solid var(--border);">
-            <small style="color:var(--green); font-weight:800;">⏪ REPLAY</small>
-            <button type="button" id="btPlayBtn" class="btn-g" style="padding:4px 10px; font-size:0.76rem;" onclick="togglePlay()">▶ Play</button>
-            <button type="button" class="btn-o" style="padding:4px 9px; font-size:0.76rem;" onclick="stepBar()">⏭ +1 Bar</button>
-            <select id="btSpeed" onchange="updateBtSpeed()" style="width:auto; margin:0; padding:3px 6px; font-size:0.75rem;">
-              <option value="1000">1x</option>
-              <option value="500">2x</option>
-              <option value="250">4x</option>
-            </select>
-            <button type="button" class="btn-o" style="padding:4px 9px; font-size:0.76rem;" onclick="resetBt()">↺ Reset</button>
-          </div>
-        </div>
-                <!-- Row 2: Charting Tools, Indicators & BUY/SELL Execution -->
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; background:var(--bg); padding:7px 10px; border-radius:8px; border:1px solid var(--border);">
-          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-            <select id="btChartType" onchange="drawBt()" style="width:auto; margin:0; padding:4px 8px; font-size:0.74rem; font-weight:700;">
-              <option value="candles">🕯️ Candles</option>
-              <option value="hollow">▯ Hollow Candles</option>
-              <option value="line">📈 Line</option>
-              <option value="area">⛰️ Area</option>
-            </select>
-            <button type="button" id="btIndEma" class="btn-g" style="padding:4px 8px; font-size:0.74rem;" onclick="toggleBtInd('ema', this)">EMA 20/50</button>
-            <button type="button" id="btIndBb" class="btn-o" style="padding:4px 8px; font-size:0.74rem;" onclick="toggleBtInd('bb', this)">Bollinger</button>
-            <button type="button" id="btIndVol" class="btn-g" style="padding:4px 8px; font-size:0.74rem;" onclick="toggleBtInd('vol', this)">Volume</button>
-            <button type="button" id="btIndRsi" class="btn-g" style="padding:4px 8px; font-size:0.74rem;" onclick="toggleBtInd('rsi', this)">RSI (14)</button>
-            <button type="button" class="btn-o" style="padding:4px 8px; font-size:0.74rem;" onclick="resetBtZoom()">⟲ Auto</button>
-          </div>
-
-          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-            <small style="color:var(--muted);">Lots:</small>
-            <input type="number" id="btLots" value="0.10" step="0.01" min="0.01" style="width:60px; margin:0; padding:4px 6px; font-size:0.78rem;">
-            <small style="color:var(--muted);">SL:</small>
-            <input type="number" id="btSlPts" value="5" step="0.5" style="width:52px; margin:0; padding:4px 6px; font-size:0.78rem;">
-            <small style="color:var(--muted);">TP:</small>
-            <input type="number" id="btTpPts" value="12" step="0.5" style="width:52px; margin:0; padding:4px 6px; font-size:0.78rem;">
-            <button type="button" class="btn-g" style="padding:5px 12px; font-size:0.78rem;" onclick="btOrder('BUY')">BUY</button>
-            <button type="button" class="btn-r" style="padding:5px 12px; font-size:0.78rem;" onclick="btOrder('SELL')">SELL</button>
-          </div>
+        <div id="btTfBar" style="display:flex; gap:3px; background:var(--bg); padding:3px; border-radius:7px; border:1px solid var(--border);">
+          <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setFreeBtTf('1m', this)">1m</button>
+          <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setFreeBtTf('5m', this)">5m</button>
+          <button type="button" class="btn-g" style="padding:3px 7px; font-size:0.74rem;" onclick="setFreeBtTf('15m', this)">15m</button>
+          <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setFreeBtTf('1h', this)">1H</button>
+          <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setFreeBtTf('4h', this)">4H</button>
+          <button type="button" class="btn-o" style="padding:3px 7px; font-size:0.74rem;" onclick="setFreeBtTf('1d', this)">1D</button>
         </div>
 
-        <!-- Official TradingView Live Chart Container for Backtesting -->
-        <div id="btTvContainer" style="width:100%; height:490px; border-radius:10px; overflow:hidden; border:1px solid var(--border); margin-top:8px;"></div>
-
-        <!-- Account Summary Strip -->
-        <div class="g4" style="margin-top:10px; margin-bottom:10px;">
-          <div class="mini"><small>BACKTEST EQUITY</small><strong id="btBal">$10,000.00</strong></div>
-          <div class="mini"><small>OPEN POSITION P&L</small><strong id="btFloat">$0.00</strong></div>
-          <div class="mini"><small>REALIZED NET P&L</small><strong id="btPnl" class="win">+$0.00</strong></div>
-          <div class="mini"><small>WIN RATE / TRADES</small><strong id="btStats">0% (0 trades)</strong></div>
-        </div>
-
-        <!-- Active Position Strip -->
-        <div id="btOpenBox" style="display:none; background:rgba(0,255,136,0.08); border:1px solid var(--green); border-radius:8px; padding:9px 12px; margin-bottom:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div id="btOpenInfo" style="font-size:0.84rem;"></div>
-          <button type="button" class="btn-r" style="padding:5px 12px; font-size:0.76rem;" onclick="closeBtPos('Manual Close')">Close Position @ Market</button>
-        </div>
-
-        <!-- Detailed Backtest Trade History Table -->
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>SYMBOL / TF</th>
-                <th>SIDE</th>
-                <th>LOTS</th>
-                <th>ENTRY PRICE</th>
-                <th>EXIT PRICE</th>
-                <th>SL / TP</th>
-                <th>POINTS</th>
-                <th>EXIT REASON</th>
-                <th>NET PROFIT / LOSS</th>
-              </tr>
-            </thead>
-            <tbody id="btHistoryBody">
-              <tr><td colspan="10" style="text-align:center; color:var(--muted); padding:14px;">No backtest trades yet. Use Play or +1 Bar and click BUY or SELL.</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <span id="btLivePrice" class="tag-g" style="font-family:monospace; font-size:0.86rem; padding:5px 10px;">—</span>
+        <span class="tag-g">100% FREE REPLAY</span>
       </div>
-    </section>
-<script>
-  var btTimer = null;
-  var btSpeedMs = 1000;
-  var btActiveTf = '15m';
-  var btTool = 'cross';
-  var btShowEma = true;
-  var btDrawings = new Array();
-  var btPendingPt = null;
-  var btMouse = null;
 
-  var btBars = new Array();
-  var btFullHistory = new Array();
-  var btReplayIdx = 120;
+      <!-- TradingView Bar Replay Floating Bar -->
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:var(--bg); padding:5px 10px; border-radius:8px; border:1px solid var(--green);">
+        <button type="button" id="btScissorBtn" class="btn-o" style="padding:4px 10px; font-size:0.76rem; border-color:#38bdf8; color:#38bdf8;" onclick="toggleTvScissorMode()">✂️ Replay</button>
+        <button type="button" id="btPlayBtn" class="btn-g" style="padding:4px 10px; font-size:0.76rem;" onclick="toggleTvReplayPlay()">▶ Play</button>
+        <button type="button" class="btn-o" style="padding:4px 9px; font-size:0.76rem;" onclick="stepTvReplayBar()">⏭ +1 Bar</button>
+        <select id="btSpeed" onchange="updateTvReplaySpeed()" style="width:auto; margin:0; padding:3px 6px; font-size:0.75rem;">
+          <option value="1200">0.5x</option>
+          <option value="700" selected>1x</option>
+          <option value="300">2x</option>
+          <option value="120">5x</option>
+        </select>
+        <button type="button" id="btExitReplayBtn" class="btn-r" style="display:none; padding:4px 9px; font-size:0.75rem;" onclick="exitTvReplay()">✕ Exit Replay</button>
+      </div>
+    </div>
+
+    <!-- Row 2: Replay Status + BUY/SELL Paper Execution -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; background:var(--bg); padding:7px 10px; border-radius:8px; border:1px solid var(--border);">
+      <small id="btReplayStatus" style="color:var(--muted);">Click <strong>✂️ Replay</strong> and click any candle on the chart to jump back in time and replay bar-by-bar.</small>
+
+      <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+        <small style="color:var(--muted);">Lots:</small>
+        <input type="number" id="btLots" value="0.10" step="0.01" min="0.01" style="width:60px; margin:0; padding:4px 6px; font-size:0.78rem;">
+        <small style="color:var(--muted);">SL:</small>
+        <input type="number" id="btSlPts" value="5" step="0.5" style="width:52px; margin:0; padding:4px 6px; font-size:0.78rem;">
+        <small style="color:var(--muted);">TP:</small>
+        <input type="number" id="btTpPts" value="12" step="0.5" style="width:52px; margin:0; padding:4px 6px; font-size:0.78rem;">
+        <button type="button" class="btn-g" style="padding:5px 12px; font-size:0.78rem;" onclick="btOrder('BUY')">BUY</button>
+        <button type="button" class="btn-r" style="padding:5px 12px; font-size:0.78rem;" onclick="btOrder('SELL')">SELL</button>
+      </div>
+    </div>
+
+    <!-- Lightweight Charts Interactive Canvas -->
+    <div id="btLwcContainer" style="width:100%; height:480px; border-radius:10px; overflow:hidden; border:1px solid var(--border); position:relative;"></div>
+
+    <!-- Account Summary Strip -->
+    <div class="g4" style="margin-top:10px; margin-bottom:10px;">
+      <div class="mini"><small>BACKTEST EQUITY</small><strong id="btBal">$10,000.00</strong></div>
+      <div class="mini"><small>OPEN POSITION P&L</small><strong id="btFloat">$0.00</strong></div>
+      <div class="mini"><small>REALIZED NET P&L</small><strong id="btPnl" class="win">+$0.00</strong></div>
+      <div class="mini"><small>WIN RATE / TRADES</small><strong id="btStats">0% (0 trades)</strong></div>
+    </div>
+
+    <!-- Active Position Strip -->
+    <div id="btOpenBox" style="display:none; background:rgba(0,255,136,0.08); border:1px solid var(--green); border-radius:8px; padding:9px 12px; margin-bottom:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div id="btOpenInfo" style="font-size:0.84rem;"></div>
+      <button type="button" class="btn-r" style="padding:5px 12px; font-size:0.76rem;" onclick="closeBtPos('Manual Close')">Close Position @ Market</button>
+    </div>
+
+    <!-- Detailed Backtest Trade History Table -->
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>SYMBOL / TF</th><th>SIDE</th><th>LOTS</th><th>ENTRY PRICE</th><th>EXIT PRICE</th><th>SL / TP</th><th>POINTS</th><th>EXIT REASON</th><th>NET PROFIT / LOSS</th>
+          </tr>
+        </thead>
+        <tbody id="btHistoryBody">
+          <tr><td colspan="10" style="text-align:center; color:var(--muted); padding:14px;">No backtest trades yet. Click ✂️ Replay, pick a candle, and test your strategy!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+(function initFreeTradingViewReplay() {
+  var lwcChart = null;
+  var lwcSeries = null;
+  var fullCandles = new Array();
+  var visibleCandles = new Array();
+  var replayCursor = 0;
+  var isReplayActive = false;
+  var scissorArmed = false;
+  var playInterval = null;
+  var speedMs = 700;
+  var activeTf = '15m';
+
   var btPos = null;
   var btNet = 0;
   var btClosedList = new Array();
+  var priceLines = new Array();
 
-    var symConfigs = {
-    XAUUSD: { base: 3724.91, step: 3.4, dec: 2, mult: 100 },
-    EURUSD: { base: 1.09690, step: 0.0009, dec: 5, mult: 100000 },
-    GBPUSD: { base: 1.31490, step: 0.0011, dec: 5, mult: 100000 },
-    BTCUSD: { base: 62625.8, step: 165.0, dec: 1, mult: 1 },
-    NIFTY:  { base: 25354.3, step: 28.0, dec: 1, mult: 25 }
+  var symCfg = {
+    XAUUSD: { binance: 'PAXGUSDT', dec: 2, mult: 100,    base: 2650.00, step: 2.5 },
+    BTCUSD: { binance: 'BTCUSDT',  dec: 1, mult: 1,      base: 95000.0, step: 140.0 },
+    ETHUSD: { binance: 'ETHUSDT',  dec: 2, mult: 10,     base: 3400.00, step: 12.0 },
+    EURUSD: { binance: 'EURUSDT',  dec: 5, mult: 100000, base: 1.08500, step: 0.0008 },
+    GBPUSD: { binance: 'GBPUSDT',  dec: 5, mult: 100000, base: 1.27500, step: 0.0010 }
   };
 
-  var tfMultipliers = { '1m': 0.35, '3m': 0.55, '5m': 0.75, '15m': 1.0, '30m': 1.35, '1H': 1.8, '4H': 2.8, '1D': 4.5 };
-  var tfSeconds = { '1m': 60, '3m': 180, '5m': 300, '15m': 900, '30m': 1800, '1H': 3600, '4H': 14400, '1D': 86400 };
-  var btSecLeft = 900;
+  function createChartInstance() {
+    var box = document.getElementById('btLwcContainer');
+    if (!box || typeof LightweightCharts === 'undefined') return;
+    box.innerHTML = '';
 
-  var realFeedMap = {
-    XAUUSD: { type: 'binance', sym: 'PAXGUSDT' },
-    EURUSD: { type: 'binance', sym: 'EURUSDT' },
-    GBPUSD: { type: 'binance', sym: 'GBPUSDT' },
-    BTCUSD: { type: 'binance', sym: 'BTCUSDT' },
-    NIFTY:  { type: 'yahoo',   sym: '%5ENSEI' }
-  };
+    var isLight = document.body.classList.contains('light');
+    lwcChart = LightweightCharts.createChart(box, {
+      width: box.clientWidth || 900,
+      height: 480,
+      layout: {
+        background: { type: 'solid', color: isLight ? '#ffffff' : '#060c09' },
+        textColor: isLight ? '#0f172a' : '#94a3b8'
+      },
+      grid: {
+        vertLines: { color: isLight ? '#e2e8f0' : '#112019' },
+        horzLines: { color: isLight ? '#e2e8f0' : '#112019' }
+      },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      rightPriceScale: { borderColor: '#172b23' },
+      timeScale: { borderColor: '#172b23', timeVisible: true, secondsVisible: false }
+    });
 
-  var sessionWindows = {
-    ALL:     { label: 'All Sessions (24H)',           start: 0,  end: 24, color: 'rgba(0,255,136,0.04)' },
-    ASIA:    { label: 'Asia / Tokyo (05:30–13:30)',   start: 5,  end: 13, color: 'rgba(56,189,248,0.08)' },
-    LONDON:  { label: 'London Open (13:30–21:30)',    start: 13, end: 21, color: 'rgba(0,255,136,0.08)' },
-    NY:      { label: 'New York (18:30–02:30)',       start: 18, end: 2,  color: 'rgba(245,158,11,0.08)' },
-    OVERLAP: { label: 'LDN–NY Overlap (18:30–21:30)', start: 18, end: 21, color: 'rgba(255,42,95,0.09)' }
-  };
+    lwcSeries = lwcChart.addCandlestickSeries({
+      upColor: '#00ff88',
+      downColor: '#ff2a5f',
+      borderVisible: false,
+      wickUpColor: '#00ff88',
+      wickDownColor: '#ff2a5f'
+    });
 
-  function formatCountdown(sec) {
-    var h = Math.floor(sec / 3600);
-    var m = Math.floor((sec % 3600) / 60);
-    var s = sec % 60;
-    var mm = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
-    return h > 0 ? (h < 10 ? '0' + h : h) + ':' + mm : mm;
-  }
-
-  function makeNextCandle(prevClose, cfg, tfMult) {
-    var volRange = cfg.step * tfMult;
-    var o = prevClose;
-    var change = (Math.random() - 0.485) * volRange * 2;
-    var c = +(o + change).toFixed(cfg.dec);
-    var wickUp = Math.random() * volRange * 0.9;
-    var wickDn = Math.random() * volRange * 0.9;
-    var h = +(Math.max(o, c) + wickUp).toFixed(cfg.dec);
-    var l = +(Math.min(o, c) - wickDn).toFixed(cfg.dec);
-    var v = Math.floor(120 + Math.random() * 980 * tfMult);
-    return { o: o, h: h, l: l, c: c, v: v };
-  }
-  async function initBtSymbol() {
-    if (btTimer) { clearInterval(btTimer); btTimer = null; }
-    var playBtn = document.getElementById('btPlayBtn');
-    if (playBtn) playBtn.textContent = '▶ Play';
-
-    var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
-    var cfg = symConfigs[sym] || symConfigs.XAUUSD;
-    var tfMult = tfMultipliers[btActiveTf] || 1.0;
-    btSecLeft = tfSeconds[btActiveTf] || 60;
-
-    var statusEl = document.getElementById('btDataStatus');
-    if (statusEl) statusEl.textContent = '📡 Syncing Live 365-Day ' + sym + ' History...';
-
-    btFullHistory = new Array();
-    var feed = realFeedMap[sym];
-
-    try {
-      if (feed && feed.type === 'binance') {
-        var bMap = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1H': '1h', '4H': '4h', '1D': '1d' };
-        var bInt = bMap[btActiveTf] || '1d';
-        var bBase = 'https://binance.com';
-        var bUrl = bBase + feed.sym + '&interval=' + bInt + '&limit=365';
-        var bRes = await fetch(bUrl);
-        var bJson = await bRes.json();
-        if (Array.isArray(bJson) && bJson.length > 50) {
-          for (var i = 0; i < bJson.length; i++) {
-            var k = bJson[i];
-            var dt = new Date(k.at(0));
-            var lbl = btActiveTf === '1D'
-              ? dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
-              : dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
-            btFullHistory.push({
-              o: +parseFloat(k.at(1)).toFixed(cfg.dec),
-              h: +parseFloat(k.at(2)).toFixed(cfg.dec),
-              l: +parseFloat(k.at(3)).toFixed(cfg.dec),
-              c: +parseFloat(k.at(4)).toFixed(cfg.dec),
-              v: Math.round(parseFloat(k.at(5))),
-              t: lbl,
-              istHour: dt.getHours(),
-              fullDate: dt.toISOString().slice(0, 10)
-            });
-          }
-          cfg.base = btFullHistory[btFullHistory.length - 1].c;
-          if (statusEl) statusEl.textContent = '🟢 Live 365-Day Real ' + sym + ' (' + btFullHistory.at(0).fullDate + ' → ' + btFullHistory[btFullHistory.length - 1].fullDate + ')';
-        }
-      } else if (feed && feed.type === 'yahoo') {
-        var yRange = (btActiveTf === '1D' || btActiveTf === '4H') ? '1y' : '60d';
-        var yInt = btActiveTf === '1D' ? '1d' : (btActiveTf === '4H' || btActiveTf === '1H' ? '1h' : '15m');
-        var yBase = 'https://yahoo.com';
-        var yUrl = yBase + feed.sym + '?range=' + yRange + '&interval=' + yInt;
-        var proxy = new Array('https://', 'corsproxy.io', '/?').join('') + encodeURIComponent(yUrl);
-        var yRes = await fetch(proxy);
-        var yJson = await yRes.json();
-        var result = yJson.chart && yJson.chart.result ? yJson.chart.result.at(0) : null;
-        if (result && result.timestamp && result.indicators && result.indicators.quote) {
-          var ts = result.timestamp;
-          var q = result.indicators.quote.at(0);
-          for (var j = 0; j < ts.length; j++) {
-            if (q.open[j] == null || q.close[j] == null) continue;
-            var dty = new Date(ts[j] * 1000);
-            var lbly = btActiveTf === '1D'
-              ? dty.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
-              : dty.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
-            btFullHistory.push({
-              o: +q.open[j].toFixed(cfg.dec),
-              h: +q.high[j].toFixed(cfg.dec),
-              l: +q.low[j].toFixed(cfg.dec),
-              c: +q.close[j].toFixed(cfg.dec),
-              v: q.volume[j] || Math.floor(200 + Math.random() * 800),
-              t: lbly,
-              istHour: dty.getHours(),
-              fullDate: dty.toISOString().slice(0, 10)
-            });
-          }
-          cfg.base = btFullHistory[btFullHistory.length - 1].c;
-          if (statusEl) statusEl.textContent = '🟢 Live 365-Day Real ' + sym + ' (' + btFullHistory.at(0).fullDate + ' → ' + btFullHistory[btFullHistory.length - 1].fullDate + ')';
-        }
+    lwcChart.subscribeClick(function(param) {
+      if (!scissorArmed || !param || !param.time) return;
+      var clickedIdx = -1;
+      for (var i = 0; i < fullCandles.length; i++) {
+        if (fullCandles[i].time === param.time) { clickedIdx = i; break; }
       }
-    } catch (e) {}
+      if (clickedIdx >= 10) {
+        scissorArmed = false;
+        isReplayActive = true;
+        replayCursor = clickedIdx;
+        visibleCandles = fullCandles.slice(0, replayCursor + 1);
+        lwcSeries.setData(visibleCandles);
 
-    if (btFullHistory.length < 50) {
-      var price = cfg.base;
-      var nowMs = Date.now();
-      var barMs = btSecLeft * 1000;
-      for (var s = 364; s >= 0; s--) {
-        var bar = makeNextCandle(price, cfg, tfMult);
-        var dts = new Date(nowMs - s * barMs);
-        bar.t = btActiveTf === '1D'
-          ? dts.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
-          : dts.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
-        bar.istHour = dts.getHours();
-        bar.fullDate = dts.toISOString().slice(0, 10);
-        btFullHistory.push(bar);
-        price = bar.c;
+        var sBtn = document.getElementById('btScissorBtn');
+        if (sBtn) sBtn.className = 'btn-o';
+        var exitBtn = document.getElementById('btExitReplayBtn');
+        if (exitBtn) exitBtn.style.display = 'inline-block';
+        box.style.cursor = 'default';
+
+        updateStatus('⏪ Bar Replay Active — Bar ' + (replayCursor + 1) + ' of ' + fullCandles.length + '. Press ▶ Play or ⏭ +1 Bar.');
+        updateBtMetrics();
       }
-      if (statusEl) statusEl.textContent = '🟡 365-Day ' + sym + ' (' + btFullHistory.at(0).fullDate + ' → ' + btFullHistory[btFullHistory.length - 1].fullDate + ')';
-    }
+    });
 
-    var slider = document.getElementById('btReplaySlider');
-    if (slider) {
-      slider.min = 45;
-      slider.max = btFullHistory.length - 1;
-      slider.value = Math.min(120, btFullHistory.length - 1);
-    }
-    btDrawings = new Array();
-    btPendingPt = null;
-    btPos = null;
-    jumpBtReplay(slider ? slider.value : 120);
-  }
-  function jumpBtReplay(idxVal) {
-    btReplayIdx = parseInt(idxVal, 10) || 45;
-    var start = Math.max(0, btReplayIdx - btVisibleCount + 1);
-    btBars = btFullHistory.slice(start, btReplayIdx + 1).map(function(b) { return Object.assign({}, b); });
-    var dLbl = document.getElementById('btReplayDate');
-    var last = btBars[btBars.length - 1];
-    if (dLbl && last) dLbl.textContent = (last.fullDate || '') + ' (' + btReplayIdx + '/' + (btFullHistory.length - 1) + ')';
-    updateBtUi();
-    drawBt();
+    window.addEventListener('resize', function() {
+      if (lwcChart && box.clientWidth > 0) lwcChart.applyOptions({ width: box.clientWidth });
+    });
   }
 
-  function resetBtZoom() {
-    btVisibleCount = 48;
-    btYZoom = 1.0;
-    btYOffset = 0;
-    jumpBtReplay(btReplayIdx);
+  function updateStatus(html) {
+    var el = document.getElementById('btReplayStatus');
+    if (el) el.innerHTML = html;
   }
 
-  function isHourInSession(hr, sessKey) {
-    if (sessKey === 'ALL') return true;
-    var w = sessionWindows[sessKey] || sessionWindows.ALL;
-    if (w.start < w.end) return hr >= w.start && hr < w.end;
-    return hr >= w.start || hr < w.end;
-  }
-
-  function filterBySession() {
-    var sessEl = document.getElementById('btSession');
-    var sess = sessEl ? sessEl.value : 'ALL';
-    if (!btFullHistory.length) return;
-
-    if (sess === 'ALL') {
-      jumpBtReplay(btReplayIdx);
-      return;
-    }
-
-    var foundIdx = -1;
-    for (var i = Math.max(45, btReplayIdx); i < btFullHistory.length; i++) {
-      if (isHourInSession(btFullHistory[i].istHour, sess)) {
-        foundIdx = i;
-        break;
-      }
-    }
-    if (foundIdx === -1) {
-      for (var j = 45; j < btFullHistory.length; j++) {
-        if (isHourInSession(btFullHistory[j].istHour, sess)) {
-          foundIdx = j;
-          break;
-        }
-      }
-    }
-
-    if (foundIdx !== -1) {
-      var slider = document.getElementById('btReplaySlider');
-      if (slider) slider.value = foundIdx;
-      jumpBtReplay(foundIdx);
-      var hintEl = document.getElementById('btToolHint');
-      if (hintEl) hintEl.textContent = 'Session Ready: ' + sessionWindows[sess].label + ' — press ▶ Play or ⏭ +1 Bar to backtest this session!';
-    }
-  }
-
-  function setBtTf(tf, btn) {
-    btActiveTf = tf;
+  window.setFreeBtTf = function(tf, btn) {
+    activeTf = tf;
     var btns = document.querySelectorAll('#btTfBar button');
     for (var i = 0; i < btns.length; i++) btns[i].className = 'btn-o';
     if (btn) btn.className = 'btn-g';
-    initBtSymbol();
-  }
-var btVisibleCount = 48;
-var btYZoom = 1.0;
-var btYOffset = 0;
-var btDragMode = null;
-var btDragStart = null;
-
-  var btInds = { ema: true, bb: false, vol: true, rsi: true };
-
-  function toggleBtInd(key, btn) {
-    btInds[key] = !btInds[key];
-    if (btn) btn.className = btInds[key] ? 'btn-g' : 'btn-o';
-    drawBt();
-  }
-
-  function setBtTool(tool, btn) {
-    btTool = tool;
-    btPendingPt = null;
-    var btns = document.querySelectorAll('#btToolBar button');
-    for (var i = 0; i < btns.length; i++) btns[i].className = 'btn-o';
-    if (btn) btn.className = 'btn-g';
-    var hints = {
-      cross: 'Crosshair active — hover to inspect OHLCV, or drag price/time axis to zoom.',
-      trend: 'Trendline — click start point, then click end point.',
-      hline: 'Horizontal Line — click anywhere on the chart to place a price level.',
-      vline: 'Vertical Time Line — click anywhere on the chart to mark a candle/session.',
-      rect: 'Supply/Demand Zone Box — click top-left corner, then bottom-right corner.',
-      fib: 'Fib Retracement — click swing high/low, then click second swing point.',
-      vp: 'Fixed Range Volume Profile — click left bar, then click right bar for POC.',
-      long: 'Long R:R Tool — click Entry price, then click Target price.',
-      short: 'Short R:R Tool — click Entry price, then click Target price.',
-      measure: 'Ruler — click point 1, then point 2 to measure price & bar distance.'
-    };
-    var hEl = document.getElementById('btToolHint');
-    if (hEl) hEl.textContent = hints[tool] || '';
-    drawBt();
-  }
-
-  function clearBtDrawings() {
-    btDrawings = [];
-    btPendingPt = null;
-    drawBt();
-  }
-
-  function getBtScale(c) {
-    var padR = 76, padT = 18, padB = 26, padL = 12;
-    var rsiH = btInds.rsi ? 68 : 0;
-    var plotW = c.width - padL - padR;
-    var plotH = c.height - padT - padB - rsiH;
-
-    var minP = Infinity, maxP = -Infinity;
-    for (var i = 0; i < btBars.length; i++) {
-      if (btBars[i].l < minP) minP = btBars[i].l;
-      if (btBars[i].h > maxP) maxP = btBars[i].h;
-    }
-    if (btPos) {
-      minP = Math.min(minP, btPos.entry, btPos.sl, btPos.tp);
-      maxP = Math.max(maxP, btPos.entry, btPos.sl, btPos.tp);
-    }
-    var rawRange = (maxP - minP) || 1;
-    var midP = (maxP + minP) / 2 + btYOffset;
-    var halfRange = (rawRange * 0.58) / btYZoom;
-    minP = midP - halfRange;
-    maxP = midP + halfRange;
-
-    return {
-      padL: padL, padR: padR, padT: padT, padB: padB, rsiH: rsiH,
-      plotW: plotW, plotH: plotH, minP: minP, maxP: maxP,
-      priceToY: function(p) { return padT + ((maxP - p) / (maxP - minP)) * plotH; },
-      yToPrice: function(y) { return maxP - ((y - padT) / plotH) * (maxP - minP); },
-      idxToX: function(idx) { return padL + (idx + 0.5) * (plotW / btBars.length); },
-      xToIdx: function(x) { return Math.max(0, Math.min(btBars.length - 1, Math.floor((x - padL) / (plotW / btBars.length)))); }
-    };
-  }
-
-  function calcEmaSeries(period) {
-    var k = 2 / (period + 1);
-    var res = [];
-    var ema = btBars.length ? btBars[0].c : 0;
-    for (var i = 0; i < btBars.length; i++) {
-      ema = i === 0 ? btBars[i].c : btBars[i].c * k + ema * (1 - k);
-      res.push(ema);
-    }
-    return res;
-  }
-
-  function calcBtRsi(arr, period) {
-    var out = [];
-    for (var i = 0; i < arr.length; i++) {
-      if (i < period) { out.push(50); continue; }
-      var gains = 0, losses = 0;
-      for (var j = i - period + 1; j <= i; j++) {
-        var diff = arr[j].c - arr[j - 1].c;
-        if (diff >= 0) gains += diff; else losses -= diff;
-      }
-      var rs = losses === 0 ? 100 : (gains / losses);
-      out.push(100 - (100 / (1 + rs)));
-    }
-    return out;
-  }
-  var btSelectedDraw = null;
-
-  function hitTestBtDrawing(pt, sc) {
-    var tol = 10;
-    for (var d = btDrawings.length - 1; d >= 0; d--) {
-      var dr = btDrawings[d];
-      if (dr.type === 'hline') {
-        if (Math.abs(pt.y - sc.priceToY(dr.p1)) <= tol) return { idx: d, handle: 'move' };
-      } else if (dr.type === 'vline') {
-        if (Math.abs(pt.x - sc.idxToX(dr.i1)) <= tol) return { idx: d, handle: 'move' };
-      } else {
-        var x1 = sc.idxToX(dr.i1), y1 = sc.priceToY(dr.p1);
-        var x2 = sc.idxToX(dr.i2), y2 = sc.priceToY(dr.p2);
-        if (Math.hypot(pt.x - x1, pt.y - y1) <= tol) return { idx: d, handle: 'p1' };
-        if (Math.hypot(pt.x - x2, pt.y - y2) <= tol) return { idx: d, handle: 'p2' };
-        var minX = Math.min(x1, x2) - tol, maxX = Math.max(x1, x2) + tol;
-        var minY = Math.min(y1, y2) - tol, maxY = Math.max(y1, y2) + tol;
-        if (pt.x >= minX && pt.x <= maxX && pt.y >= minY && pt.y <= maxY) {
-          return { idx: d, handle: 'move' };
-        }
-      }
-    }
-    return null;
-  }
-
-  function drawBt() {
-    var c = document.getElementById('btCvs');
-    if (!c || !btBars.length) return;
-    var ctx = c.getContext('2d');
-    var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
-    var cfg = symConfigs[sym] || symConfigs.XAUUSD;
-    var sc = getBtScale(c);
-    var chartType = document.getElementById('btChartType') ? document.getElementById('btChartType').value : 'candles';
-
-    ctx.clearRect(0, 0, c.width, c.height);
-
-    // 1. Horizontal Price Grid & Right-Side Price Scale
-    ctx.strokeStyle = '#13221c';
-    ctx.lineWidth = 1;
-    ctx.font = '11px monospace';
-    for (var g = 0; g <= 6; g++) {
-      var gy = sc.padT + (g / 6) * sc.plotH;
-      var gp = sc.yToPrice(gy);
-      ctx.beginPath(); ctx.moveTo(sc.padL, gy); ctx.lineTo(c.width - sc.padR, gy); ctx.stroke();
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillText(gp.toFixed(cfg.dec), c.width - sc.padR + 6, gy + 4);
-    }
-
-    // 2. Vertical Time Grid & Bottom X-Axis Timestamps
-    var stepX = Math.max(1, Math.floor(btBars.length / 7));
-    for (var ti = 0; ti < btBars.length; ti += stepX) {
-      var tx = sc.idxToX(ti);
-      ctx.strokeStyle = '#0f1b16';
-      ctx.beginPath(); ctx.moveTo(tx, sc.padT); ctx.lineTo(tx, sc.padT + sc.plotH); ctx.stroke();
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px monospace';
-      ctx.fillText(btBars[ti].t || '', tx - 16, c.height - 8);
-    }
-
-    // 3. Highlight Active Trading Session Candles
-    var activeSess = document.getElementById('btSession') ? document.getElementById('btSession').value : 'ALL';
-    if (activeSess !== 'ALL') {
-      var sWin = sessionWindows[activeSess];
-      var bW = sc.plotW / btBars.length;
-      ctx.fillStyle = sWin.color;
-      for (var si = 0; si < btBars.length; si++) {
-        if (isHourInSession(btBars[si].istHour, activeSess)) {
-          ctx.fillRect(sc.idxToX(si) - bW * 0.5, sc.padT, bW, sc.plotH);
-        }
-      }
-    }
-
-    // 4. Volume Histogram
-    var barW = sc.plotW / btBars.length;
-    if (btInds.vol) {
-      var maxVol = Math.max.apply(null, btBars.map(function(b) { return b.v || 1; })) || 1;
-      for (var vi = 0; vi < btBars.length; vi++) {
-        var vb = btBars[vi];
-        var vh = ((vb.v || 1) / maxVol) * 42;
-        ctx.fillStyle = vb.c >= vb.o ? 'rgba(0,255,136,0.16)' : 'rgba(255,42,95,0.16)';
-        ctx.fillRect(sc.idxToX(vi) - barW * 0.34, sc.padT + sc.plotH - vh, barW * 0.68, vh);
-      }
-    }
-
-    // 5. Bollinger Bands (20, 2)
-    if (btInds.bb) {
-      var upper = [], lower = [];
-      for (var bi = 0; bi < btBars.length; bi++) {
-        var slice = btBars.slice(Math.max(0, bi - 19), bi + 1);
-        var mean = slice.reduce(function(s, x) { return s + x.c; }, 0) / slice.length;
-        var std = Math.sqrt(slice.reduce(function(s, x) { return s + Math.pow(x.c - mean, 2); }, 0) / slice.length);
-        upper.push(mean + 2 * std);
-        lower.push(mean - 2 * std);
-      }
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-      ctx.lineWidth = 1.2;
-      [upper, lower].forEach(function(band) {
-        ctx.beginPath();
-        for (var q = 0; q < band.length; q++) {
-          var bx = sc.idxToX(q), by = sc.priceToY(band[q]);
-          if (q === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
-        }
-        ctx.stroke();
-      });
-    }
-
-    // 6. Chart Style: Candles, Hollow Candles, Line, or Area
-    if (chartType === 'line' || chartType === 'area') {
-      ctx.beginPath();
-      for (var li = 0; li < btBars.length; li++) {
-        var lx = sc.idxToX(li), ly = sc.priceToY(btBars[li].c);
-        if (li === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
-      }
-      ctx.strokeStyle = '#00ff88';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      if (chartType === 'area') {
-        ctx.lineTo(sc.idxToX(btBars.length - 1), sc.padT + sc.plotH);
-        ctx.lineTo(sc.idxToX(0), sc.padT + sc.plotH);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(0, 255, 136, 0.14)';
-        ctx.fill();
-      }
-    } else {
-      for (var i = 0; i < btBars.length; i++) {
-        var b = btBars[i];
-        var x = sc.idxToX(i);
-        var up = b.c >= b.o;
-        var col = up ? '#00ff88' : '#ff2a5f';
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(x, sc.priceToY(b.h)); ctx.lineTo(x, sc.priceToY(b.l)); ctx.stroke();
-
-        var yO = sc.priceToY(b.o), yC = sc.priceToY(b.c);
-        var topY = Math.min(yO, yC), hBody = Math.max(2, Math.abs(yC - yO));
-        var wBody = Math.max(3, barW * 0.64);
-        if (chartType === 'hollow' && up) {
-          ctx.strokeRect(x - wBody / 2, topY, wBody, hBody);
-        } else {
-          ctx.fillStyle = col;
-          ctx.fillRect(x - wBody / 2, topY, wBody, hBody);
-        }
-      }
-    }
-
-    // 7. EMA 20 & EMA 50 Overlays
-    if (btInds.ema) {
-      var e20 = calcEmaSeries(20), e50 = calcEmaSeries(50);
-      [{ arr: e20, color: '#38bdf8' }, { arr: e50, color: '#f59e0b' }].forEach(function(pair) {
-        ctx.strokeStyle = pair.color;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        for (var k = 0; k < pair.arr.length; k++) {
-          var ex = sc.idxToX(k), ey = sc.priceToY(pair.arr[k]);
-          if (k === 0) ctx.moveTo(ex, ey); else ctx.lineTo(ex, ey);
-        }
-        ctx.stroke();
-      });
-    }
-
-    // 8. Full Drawings Suite (H-Line, V-Line, Trendline, Zone Box, Fib, Vol Profile, Long/Short R:R, Ruler)
-    for (var d = 0; d < btDrawings.length; d++) {
-      var dr = btDrawings[d];
-      if (dr.type === 'hline') {
-        var hy = sc.priceToY(dr.p1);
-        ctx.strokeStyle = '#38bdf8';
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath(); ctx.moveTo(sc.padL, hy); ctx.lineTo(c.width - sc.padR, hy); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillText(dr.p1.toFixed(cfg.dec), sc.padL + 6, hy - 4);
-      } else if (dr.type === 'vline') {
-        var vx = sc.idxToX(dr.i1);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath(); ctx.moveTo(vx, sc.padT); ctx.lineTo(vx, sc.padT + sc.plotH); ctx.stroke();
-        ctx.setLineDash([]);
-      } else if (dr.type === 'trend') {
-        ctx.strokeStyle = '#a855f7';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(sc.idxToX(dr.i1), sc.priceToY(dr.p1)); ctx.lineTo(sc.idxToX(dr.i2), sc.priceToY(dr.p2)); ctx.stroke();
-} else if (dr.type === 'rect') {
-var rx1 = sc.idxToX(dr.i1), ry1 = sc.priceToY(dr.p1);
-var rx2 = sc.idxToX(dr.i2), ry2 = sc.priceToY(dr.p2);
-ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-ctx.strokeStyle = '#38bdf8';
-ctx.fillRect(Math.min(rx1, rx2), Math.min(ry1, ry2), Math.abs(rx2 - rx1), Math.abs(ry2 - ry1));
-ctx.strokeRect(Math.min(rx1, rx2), Math.min(ry1, ry2), Math.abs(rx2 - rx1), Math.abs(ry2 - ry1));
-} else if (dr.type === 'fib') {
-var fibLevels = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
-var fibColors = ['#94a3b8', '#ef4444', '#f59e0b', '#10b981', '#00ff88', '#38bdf8', '#94a3b8'];
-var xStart = Math.min(sc.idxToX(dr.i1), sc.idxToX(dr.i2));
-var xEnd = Math.max(sc.idxToX(dr.i1), sc.idxToX(dr.i2), xStart + 140);
-for (var f = 0; f < fibLevels.length; f++) {
-var lvl = fibLevels[f];
-var fp = dr.p1 + (dr.p2 - dr.p1) * lvl;
-var fy = sc.priceToY(fp);
-ctx.strokeStyle = fibColors[f];
-ctx.lineWidth = lvl === 0.618 || lvl === 0.5 ? 1.6 : 1;
-ctx.beginPath(); ctx.moveTo(xStart, fy); ctx.lineTo(xEnd, fy); ctx.stroke();
-ctx.fillStyle = fibColors[f];
-ctx.fillText(lvl + ' (' + fp.toFixed(cfg.dec) + ')', xStart + 4, fy - 3);
-}
-} else if (dr.type === 'vp') {
-var iMin = Math.min(dr.i1, dr.i2), iMax = Math.max(dr.i1, dr.i2);
-var lo = Infinity, hi = -Infinity;
-for (var vIdx = iMin; vIdx <= iMax; vIdx++) {
-if (btBars[vIdx].l < lo) lo = btBars[vIdx].l;
-if (btBars[vIdx].h > hi) hi = btBars[vIdx].h;
-}
-var rows = 14, stepP = ((hi - lo) || 1) / rows;
-var bins = new Array(rows).fill(0);
-for (var vj = iMin; vj <= iMax; vj++) {
-var mid = (btBars[vj].h + btBars[vj].l) / 2;
-var binIdx = Math.max(0, Math.min(rows - 1, Math.floor((mid - lo) / stepP)));
-bins[binIdx] += btBars[vj].v;
-}
-var maxBin = Math.max.apply(null, bins) || 1;
-var pocIdx = bins.indexOf(maxBin);
-var vpX = sc.idxToX(iMin);
-var vpMaxW = Math.max(60, sc.idxToX(iMax) - vpX);
-for (var br = 0; br < rows; br++) {
-var byTop = sc.priceToY(lo + (br + 1) * stepP);
-var byBot = sc.priceToY(lo + br * stepP);
-var bw = (bins[br] / maxBin) * vpMaxW;
-ctx.fillStyle = br === pocIdx ? 'rgba(255, 42, 95, 0.55)' : 'rgba(56, 189, 248, 0.28)';
-ctx.fillRect(vpX, byTop, bw, Math.max(2, byBot - byTop - 1));
-}
-var pocPrice = lo + (pocIdx + 0.5) * stepP;
-var pocY = sc.priceToY(pocPrice);
-ctx.strokeStyle = '#ff2a5f';
-ctx.lineWidth = 1.6;
-ctx.beginPath(); ctx.moveTo(vpX, pocY); ctx.lineTo(sc.idxToX(iMax), pocY); ctx.stroke();
-ctx.fillStyle = '#ff2a5f';
-ctx.fillText('POC ' + pocPrice.toFixed(cfg.dec), vpX + 4, pocY - 3);
-} else if (dr.type === 'long' || dr.type === 'short') {
-var px1 = Math.min(sc.idxToX(dr.i1), sc.idxToX(dr.i2));
-var px2 = Math.max(sc.idxToX(dr.i1), sc.idxToX(dr.i2), px1 + 110);
-var entY = sc.priceToY(dr.p1), tpY = sc.priceToY(dr.p2);
-var slPrice = dr.p1 - (dr.p2 - dr.p1) * 0.5;
-var slY = sc.priceToY(slPrice);
-ctx.fillStyle = 'rgba(0, 255, 136, 0.22)';
-ctx.fillRect(px1, Math.min(entY, tpY), px2 - px1, Math.abs(tpY - entY));
-ctx.fillStyle = 'rgba(255, 42, 95, 0.22)';
-ctx.fillRect(px1, Math.min(entY, slY), px2 - px1, Math.abs(slY - entY));
-ctx.fillStyle = '#f8fafc';
-ctx.fillText('R:R 1:2.0 • Target ' + dr.p2.toFixed(cfg.dec), px1 + 4, Math.min(entY, tpY) + 13);
-} else if (dr.type === 'measure') {
-var mx1 = sc.idxToX(dr.i1), my1 = sc.priceToY(dr.p1);
-var mx2 = sc.idxToX(dr.i2), my2 = sc.priceToY(dr.p2);
-ctx.strokeStyle = '#38bdf8';
-ctx.strokeRect(Math.min(mx1, mx2), Math.min(my1, my2), Math.abs(mx2 - mx1), Math.abs(my2 - my1));
-var diffP = (dr.p2 - dr.p1).toFixed(cfg.dec);
-var diffB = Math.abs(dr.i2 - dr.i1);
-ctx.fillStyle = '#38bdf8';
-ctx.fillText((dr.p2 >= dr.p1 ? '+' : '') + diffP + ' (' + diffB + ' bars)', Math.min(mx1, mx2) + 4, Math.min(my1, my2) - 4);
-}
-}
-        // Draw draggable anchor handles on all Backtesting drawings
-    for (var dh = 0; dh < btDrawings.length; dh++) {
-      var item = btDrawings[dh];
-      var ptsList = item.type === 'hline' ? [{ x: sc.padL + 40, y: sc.priceToY(item.p1) }]
-                  : item.type === 'vline' ? [{ x: sc.idxToX(item.i1), y: sc.padT + 30 }]
-                  : [{ x: sc.idxToX(item.i1), y: sc.priceToY(item.p1) }, { x: sc.idxToX(item.i2), y: sc.priceToY(item.p2) }];
-      ptsList.forEach(function(hp) {
-        ctx.fillStyle = '#040706';
-        ctx.strokeStyle = '#00ff88';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(hp.x, hp.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      });
-    }
-
-// 9. Active Position Entry, Stop-Loss & Take-Profit Lines
-if (btPos) {
-[
-{ p: btPos.entry, col: '#38bdf8', lbl: btPos.dir + ' ENTRY ' + btPos.entry.toFixed(cfg.dec) },
-{ p: btPos.sl, col: '#ff2a5f', lbl: 'SL ' + btPos.sl.toFixed(cfg.dec) },
-{ p: btPos.tp, col: '#00ff88', lbl: 'TP ' + btPos.tp.toFixed(cfg.dec) }
-].forEach(function(ln) {
-var ly = sc.priceToY(ln.p);
-ctx.strokeStyle = ln.col;
-ctx.lineWidth = 1.5;
-ctx.setLineDash([4, 4]);
-ctx.beginPath(); ctx.moveTo(sc.padL, ly); ctx.lineTo(c.width - sc.padR, ly); ctx.stroke();
-ctx.setLineDash([]);
-ctx.fillStyle = ln.col;
-ctx.fillText(ln.lbl, sc.padL + 8, ly - 4);
-});
-}
-// 10. RSI (14) Oscillator Sub-Pane
-if (btInds.rsi && sc.rsiH > 0) {
-var rsiTop = sc.padT + sc.plotH + 6;
-var rsiBot = c.height - sc.padB;
-var rsiH = rsiBot - rsiTop;
-ctx.strokeStyle = '#1e293b';
-ctx.beginPath(); ctx.moveTo(sc.padL, rsiTop); ctx.lineTo(c.width - sc.padR, rsiTop); ctx.stroke();
-var r70 = rsiTop + rsiH * 0.3, r30 = rsiTop + rsiH * 0.7;
-ctx.strokeStyle = 'rgba(148,163,184,0.25)';
-ctx.setLineDash([3, 3]);
-ctx.beginPath(); ctx.moveTo(sc.padL, r70); ctx.lineTo(c.width - sc.padR, r70); ctx.stroke();
-ctx.beginPath(); ctx.moveTo(sc.padL, r30); ctx.lineTo(c.width - sc.padR, r30); ctx.stroke();
-ctx.setLineDash([]);
-var rsiVals = calcBtRsi(btBars, 14);
-ctx.strokeStyle = '#a855f7';
-ctx.lineWidth = 1.5;
-ctx.beginPath();
-for (var ri = 0; ri < rsiVals.length; ri++) {
-var rx = sc.idxToX(ri);
-var ry = rsiTop + ((100 - rsiVals[ri]) / 100) * rsiH;
-if (ri === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
-}
-ctx.stroke();
-ctx.fillStyle = '#a855f7';
-ctx.fillText('RSI(14) ' + rsiVals[rsiVals.length - 1].toFixed(1), sc.padL + 6, rsiTop + 12);
-}
-// 11. Dotted Live Price Line + Stacked Price & Candle Countdown Tag
-var lastBar = btBars[btBars.length - 1];
-var lastY = sc.priceToY(lastBar.c);
-var isUp = lastBar.c >= lastBar.o;
-var tagCol = isUp ? '#00ff88' : '#ff2a5f';
-ctx.strokeStyle = tagCol;
-ctx.lineWidth = 1;
-ctx.setLineDash([2, 3]);
-ctx.beginPath(); ctx.moveTo(sc.padL, lastY); ctx.lineTo(c.width - sc.padR, lastY); ctx.stroke();
-ctx.setLineDash([]);
-ctx.fillStyle = tagCol;
-ctx.fillRect(c.width - sc.padR + 2, lastY - 14, sc.padR - 4, 29);
-ctx.fillStyle = '#040706';
-ctx.font = 'bold 11px monospace';
-ctx.fillText(lastBar.c.toFixed(cfg.dec), c.width - sc.padR + 6, lastY - 2);
-ctx.font = 'bold 10px monospace';
-ctx.fillText(formatCountdown(btSecLeft), c.width - sc.padR + 6, lastY + 11);
-// 12. Top-Left One-Click SELL / Spread / BUY Bid-Ask Box
-var spread = +(cfg.step * 0.14).toFixed(cfg.dec);
-var bid = (lastBar.c - spread / 2).toFixed(cfg.dec);
-var ask = (lastBar.c + spread / 2).toFixed(cfg.dec);
-ctx.fillStyle = 'rgba(13, 23, 19, 0.88)';
-ctx.strokeStyle = '#ff2a5f';
-ctx.lineWidth = 1;
-ctx.fillRect(16, 14, 78, 30);
-ctx.strokeRect(16, 14, 78, 30);
-ctx.fillStyle = '#ff2a5f';
-ctx.font = 'bold 11px monospace';
-ctx.fillText(bid, 22, 27);
-ctx.font = '9px sans-serif';
-ctx.fillText('SELL', 42, 39);
-ctx.fillStyle = '#94a3b8';
-ctx.font = '10px monospace';
-ctx.fillText(spread.toFixed(cfg.dec), 99, 32);
-ctx.fillStyle = 'rgba(13, 23, 19, 0.88)';
-ctx.strokeStyle = '#00ff88';
-ctx.fillRect(136, 14, 78, 30);
-ctx.strokeRect(136, 14, 78, 30);
-ctx.fillStyle = '#00ff88';
-ctx.font = 'bold 11px monospace';
-ctx.fillText(ask, 142, 27);
-ctx.font = '9px sans-serif';
-ctx.fillText('BUY', 164, 39);
-// 13. Watermark & Crosshair
-ctx.fillStyle = 'rgba(248, 250, 252, 0.6)';
-ctx.font = 'bold 13px sans-serif';
-ctx.fillText('⚡ P2P FX Terminal', 18, sc.padT + sc.plotH - 10);
-if (btMouse) {
-ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
-ctx.setLineDash([3, 3]);
-ctx.beginPath(); ctx.moveTo(btMouse.x, sc.padT); ctx.lineTo(btMouse.x, c.height - sc.padB); ctx.stroke();
-ctx.beginPath(); ctx.moveTo(sc.padL, btMouse.y); ctx.lineTo(c.width - sc.padR, btMouse.y); ctx.stroke();
-ctx.setLineDash([]);
-}
-}
-(function bindBtCanvasEvents() {
-var c = document.getElementById('btCvs');
-if (!c) return;
-function getCanvasCoords(e) {
-var rect = c.getBoundingClientRect();
-return {
-x: (e.clientX - rect.left) * (c.width / rect.width),
-y: (e.clientY - rect.top) * (c.height / rect.height)
+    loadFreeReplayChart();
 };
-}
-c.addEventListener('mousedown', function(e) {
-if (!btBars.length) return;
-var pt = getCanvasCoords(e);
-if (pt.x >= c.width - 76) {
-btDragMode = 'yAxis';
-btDragStart = { x: pt.x, y: pt.y, yZoom: btYZoom };
-} else if (pt.y >= c.height - 26) {
-btDragMode = 'xAxis';
-btDragStart = { x: pt.x, y: pt.y, vis: btVisibleCount };
-} else if (btTool === 'cross') {
-  var scHit = getBtScale(c);
-  var hit = hitTestBtDrawing(pt, scHit);
-  if (hit) {
-    btSelectedDraw = {
-      idx: hit.idx,
-      handle: hit.handle,
-      startIdx: scHit.xToIdx(pt.x),
-      startPrice: scHit.yToPrice(pt.y),
-      orig: Object.assign({}, btDrawings[hit.idx])
-    };
-    btDragMode = 'drawing';
-    return;
-  }
-  btDragMode = 'chart';
-  btDragStart = { x: pt.x, y: pt.y, idx: btReplayIdx, yOff: btYOffset };
-}
-});
-
-window.addEventListener('mouseup', function() {
-  btDragMode = null;
-  btDragStart = null;
-  btSelectedDraw = null;
-});
-c.addEventListener('dblclick', function(e) {
-var pt = getCanvasCoords(e);
-if (pt.x >= c.width - 76 || pt.y >= c.height - 26) resetBtZoom();
-});
-c.addEventListener('wheel', function(e) {
-if (!btBars.length) return;
-e.preventDefault();
-var pt = getCanvasCoords(e);
-if (pt.x >= c.width - 76) {
-btYZoom = Math.max(0.25, Math.min(5.0, btYZoom * (e.deltaY < 0 ? 1.12 : 0.88)));
-drawBt();
-} else {
-var deltaBars = e.deltaY < 0 ? -4 : 4;
-btVisibleCount = Math.max(14, Math.min(180, btVisibleCount + deltaBars));
-jumpBtReplay(btReplayIdx);
-}
-}, { passive: false });
-c.addEventListener('mousemove', function(e) {
-if (!btBars.length) return;
-var pt = getCanvasCoords(e);
-var x = pt.x, y = pt.y;
-btMouse = { x: x, y: y };
-if (x >= c.width - 76) c.style.cursor = 'ns-resize';
-else if (y >= c.height - 26) c.style.cursor = 'ew-resize';
-else c.style.cursor = btDragMode === 'chart' ? 'grabbing' : 'crosshair';
-if (btDragMode === 'yAxis' && btDragStart) {
-var dy = btDragStart.y - y;
-btYZoom = Math.max(0.25, Math.min(5.0, btDragStart.yZoom * Math.exp(dy * 0.008)));
-drawBt();
-return;
-}
-if (btDragMode === 'xAxis' && btDragStart) {
-var dx = x - btDragStart.x;
-btVisibleCount = Math.max(14, Math.min(180, Math.round(btDragStart.vis - dx * 0.22)));
-jumpBtReplay(btReplayIdx);
-return;
-}
-if (btDragMode === 'chart' && btDragStart && btFullHistory.length) {
-var pxPerBar = (c.width - 88) / btBars.length;
-var shiftBars = Math.round((x - btDragStart.x) / Math.max(4, pxPerBar));
-var targetIdx = Math.max(20, Math.min(btFullHistory.length - 1, btDragStart.idx - shiftBars));
-var scPan = getBtScale(c);
-var pricePerPx = (scPan.maxP - scPan.minP) / scPan.plotH;
-btYOffset = btDragStart.yOff + (y - btDragStart.y) * pricePerPx;
-if (targetIdx !== btReplayIdx) {
-var sl = document.getElementById('btReplaySlider');
-if (sl) sl.value = targetIdx;
-jumpBtReplay(targetIdx);
-} else {
-drawBt();
-}
-return;
-}
-        if (btDragMode === 'drawing' && btSelectedDraw) {
-        var scDr = getBtScale(c);
-        var curIdx = scDr.xToIdx(pt.x);
-        var curPrice = scDr.yToPrice(pt.y);
-        var target = btDrawings[btSelectedDraw.idx];
-        var dIdx = curIdx - btSelectedDraw.startIdx;
-        var dPrice = curPrice - btSelectedDraw.startPrice;
-
-        if (btSelectedDraw.handle === 'p1') {
-          target.i1 = curIdx;
-          target.p1 = curPrice;
-        } else if (btSelectedDraw.handle === 'p2') {
-          target.i2 = curIdx;
-          target.p2 = curPrice;
-        } else {
-          target.i1 = btSelectedDraw.orig.i1 + dIdx;
-          target.p1 = btSelectedDraw.orig.p1 + dPrice;
-          if (target.i2 !== undefined) target.i2 = btSelectedDraw.orig.i2 + dIdx;
-          if (target.p2 !== undefined) target.p2 = btSelectedDraw.orig.p2 + dPrice;
-        }
-        c.style.cursor = 'move';
-        drawBt();
-        return;
-      }
-
-var sc = getBtScale(c);
-var idx = sc.xToIdx(x);
-var b = btBars[idx];
+window.loadFreeReplayChart = async function() {
+stopReplayTimer();
+isReplayActive = false;
+scissorArmed = false;
+btPos = null;
+clearOrderLines();
+var exitBtn = document.getElementById('btExitReplayBtn');
+if (exitBtn) exitBtn.style.display = 'none';
+if (!lwcChart) createChartInstance();
 var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
-var cfg = symConfigs[sym] || symConfigs.XAUUSD;
-if (b) {
-if (document.getElementById('lgO')) document.getElementById('lgO').textContent = b.o.toFixed(cfg.dec);
-if (document.getElementById('lgH')) document.getElementById('lgH').textContent = b.h.toFixed(cfg.dec);
-if (document.getElementById('lgL')) document.getElementById('lgL').textContent = b.l.toFixed(cfg.dec);
-if (document.getElementById('lgC')) document.getElementById('lgC').textContent = b.c.toFixed(cfg.dec);
-if (document.getElementById('lgV')) document.getElementById('lgV').textContent = b.v;
-}
-drawBt();
+var cfg = symCfg[sym] || symCfg.XAUUSD;
+updateStatus('📡 Loading 500 historical candles for ' + sym + ' (' + activeTf + ')...');
+fullCandles = new Array();
+try {
+var bUrl = 'binance.com' + cfg.binance + '&interval=' + activeTf + '&limit=500';
+var res = await fetch(bUrl);
+if (res.ok) {
+var raw = await res.json();
+if (Array.isArray(raw) && raw.length > 20) {
+for (var i = 0; i < raw.length; i++) {
+var row = raw[i];
+fullCandles.push({
+time: Math.floor(row.at(0) / 1000),
+open: +parseFloat(row.at(1)).toFixed(cfg.dec),
+high: +parseFloat(row.at(2)).toFixed(cfg.dec),
+low:  +parseFloat(row.at(3)).toFixed(cfg.dec),
+close:+parseFloat(row.at(4)).toFixed(cfg.dec)
 });
-c.addEventListener('mouseleave', function() {
-btMouse = null;
-drawBt();
-});
-c.addEventListener('click', function(e) {
-if (!btBars.length) return;
-var pt = getCanvasCoords(e);
-var x = pt.x, y = pt.y;
-if (x >= c.width - 76 || y >= c.height - 26) return;
-if (y >= 14 && y <= 44) {
-if (x >= 16 && x <= 94) { btOrder('SELL'); return; }
-if (x >= 136 && x <= 214) { btOrder('BUY'); return; }
 }
-if (btTool === 'cross') return;
-var sc = getBtScale(c);
-var idx = sc.xToIdx(x);
-var price = sc.yToPrice(y);
-if (btTool === 'hline' || btTool === 'vline') {
-btDrawings.push({ type: btTool, i1: idx, p1: price });
-drawBt();
+}
+}
+} catch (e) {}
+if (fullCandles.length < 20) {
+var nowSec = Math.floor(Date.now() / 1000) - 500 * 900;
+var p = cfg.base;
+for (var k = 0; k < 500; k++) {
+var o = p;
+var c = +(o + (Math.random() - 0.49) * cfg.step * 2).toFixed(cfg.dec);
+var h = +(Math.max(o, c) + Math.random() * cfg.step).toFixed(cfg.dec);
+var l = +(Math.min(o, c) - Math.random() * cfg.step).toFixed(cfg.dec);
+fullCandles.push({ time: nowSec + k * 900, open: o, high: h, low: l, close: c });
+p = c;
+}
+}
+replayCursor = fullCandles.length - 1;
+visibleCandles = fullCandles.slice();
+if (lwcSeries) {
+lwcSeries.setData(visibleCandles);
+lwcChart.timeScale().fitContent();
+}
+updateStatus('✅ Loaded ' + fullCandles.length + ' candles. Click ✂️ Replay and click any candle on the chart to start Bar Replay.');
+updateBtMetrics();
+};
+window.toggleTvScissorMode = function() {
+scissorArmed = !scissorArmed;
+var btn = document.getElementById('btScissorBtn');
+var box = document.getElementById('btLwcContainer');
+if (btn) btn.className = scissorArmed ? 'btn-g' : 'btn-o';
+if (box) box.style.cursor = scissorArmed ? 'crosshair' : 'default';
+if (scissorArmed) {
+stopReplayTimer();
+if (isReplayActive && lwcSeries) {
+visibleCandles = fullCandles.slice();
+lwcSeries.setData(visibleCandles);
+}
+updateStatus('✂️ Select Start Bar: Click any historical candle on the chart to slice future price action!');
+}
+};
+window.stepTvReplayBar = function() {
+if (!fullCandles.length) return;
+if (!isReplayActive) {
+isReplayActive = true;
+replayCursor = Math.max(20, fullCandles.length - 60);
+visibleCandles = fullCandles.slice(0, replayCursor + 1);
+lwcSeries.setData(visibleCandles);
+var exitBtn = document.getElementById('btExitReplayBtn');
+if (exitBtn) exitBtn.style.display = 'inline-block';
+updateBtMetrics();
 return;
 }
-if (!btPendingPt) {
-btPendingPt = { i1: idx, p1: price };
-var hEl = document.getElementById('btToolHint');
-if (hEl) hEl.textContent = 'First point locked — now click the second point on the chart!';
-} else {
-btDrawings.push({
-type: btTool,
-i1: btPendingPt.i1,
-p1: btPendingPt.p1,
-i2: idx,
-p2: price
-});
-btPendingPt = null;
-setBtTool('cross', document.querySelector('#btToolBar button'));
-drawBt();
+if (replayCursor + 1 >= fullCandles.length) {
+stopReplayTimer();
+updateStatus('🏁 Reached the latest live candle! Click ✂️ Replay to pick a new starting bar.');
+return;
 }
+replayCursor++;
+var nextBar = fullCandles[replayCursor];
+visibleCandles.push(nextBar);
+lwcSeries.update(nextBar);
+if (btPos) {
+if (btPos.dir === 'BUY') {
+if (nextBar.low <= btPos.sl) closeBtPos('Stop Loss Hit', btPos.sl);
+else if (nextBar.high >= btPos.tp) closeBtPos('Take Profit Hit', btPos.tp);
+} else {
+if (nextBar.high >= btPos.sl) closeBtPos('Stop Loss Hit', btPos.sl);
+else if (nextBar.low <= btPos.tp) closeBtPos('Take Profit Hit', btPos.tp);
+}
+}
+updateStatus('⏪ Replaying Bar ' + (replayCursor + 1) + ' / ' + fullCandles.length + '');
+updateBtMetrics();
+};
+function stopReplayTimer() {
+if (playInterval) {
+clearInterval(playInterval);
+playInterval = null;
+}
+var pBtn = document.getElementById('btPlayBtn');
+if (pBtn) pBtn.textContent = '▶ Play';
+}
+window.toggleTvReplayPlay = function() {
+if (playInterval) {
+stopReplayTimer();
+} else {
+var pBtn = document.getElementById('btPlayBtn');
+if (pBtn) pBtn.textContent = '⏸ Pause';
+playInterval = setInterval(stepTvReplayBar, speedMs);
+}
+};
+window.updateTvReplaySpeed = function() {
+speedMs = parseInt(document.getElementById('btSpeed').value, 10) || 700;
+if (playInterval) {
+stopReplayTimer();
+toggleTvReplayPlay();
+}
+};
+window.exitTvReplay = function() {
+stopReplayTimer();
+isReplayActive = false;
+scissorArmed = false;
+replayCursor = fullCandles.length - 1;
+visibleCandles = fullCandles.slice();
+if (lwcSeries) {
+lwcSeries.setData(visibleCandles);
+lwcChart.timeScale().fitContent();
+}
+var exitBtn = document.getElementById('btExitReplayBtn');
+if (exitBtn) exitBtn.style.display = 'none';
+updateStatus('✅ Exited Bar Replay — showing full chart history.');
+updateBtMetrics();
+};
+function clearOrderLines() {
+if (!lwcSeries) return;
+for (var i = 0; i < priceLines.length; i++) {
+try { lwcSeries.removePriceLine(priceLines[i]); } catch (e) {}
+}
+priceLines = new Array();
+}
+function drawOrderLines() {
+clearOrderLines();
+if (!lwcSeries || !btPos) return;
+priceLines.push(lwcSeries.createPriceLine({ price: btPos.entry, color: '#38bdf8', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: btPos.dir + ' ENTRY' }));
+priceLines.push(lwcSeries.createPriceLine({ price: btPos.sl,    color: '#ff2a5f', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: 'SL' }));
+priceLines.push(lwcSeries.createPriceLine({ price: btPos.tp,    color: '#00ff88', lineWidth: 2, lineStyle: 2, axisLabelVisible: true, title: 'TP' }));
+}
+window.btOrder = function(dir) {
+if (btPos) { alert('Close your active backtest position first.'); return; }
+if (!visibleCandles.length) return;
+var sym = document.getElementById('btSym').value;
+var cfg = symCfg[sym] || symCfg.XAUUSD;
+var entry = visibleCandles[visibleCandles.length - 1].close;
+var lots = Math.max(0.01, parseFloat(document.getElementById('btLots').value) || 0.10);
+var slPts = Math.abs(parseFloat(document.getElementById('btSlPts').value) || 5);
+var tpPts = Math.abs(parseFloat(document.getElementById('btTpPts').value) || 12);
+var sl = dir === 'BUY' ? +(entry - slPts).toFixed(cfg.dec) : +(entry + slPts).toFixed(cfg.dec);
+var tp = dir === 'BUY' ? +(entry + tpPts).toFixed(cfg.dec) : +(entry - tpPts).toFixed(cfg.dec);
+btPos = { sym: sym, tf: activeTf, dir: dir, lots: lots, entry: entry, sl: sl, tp: tp };
+drawOrderLines();
+updateBtMetrics();
+};
+window.closeBtPos = function(reason, forcedExit) {
+if (!btPos) return;
+var cfg = symCfg[btPos.sym] || symCfg.XAUUSD;
+var exitPrice = forcedExit !== undefined ? forcedExit : visibleCandles[visibleCandles.length - 1].close;
+var diffPts = btPos.dir === 'BUY' ? (exitPrice - btPos.entry) : (btPos.entry - exitPrice);
+var pnl = +(diffPts * btPos.lots * cfg.mult).toFixed(2);
+btNet = +(btNet + pnl).toFixed(2);
+btClosedList.unshift({
+num: btClosedList.length + 1,
+sym: btPos.sym,
+tf: btPos.tf,
+dir: btPos.dir,
+lots: btPos.lots,
+entry: btPos.entry.toFixed(cfg.dec),
+exit: exitPrice.toFixed(cfg.dec),
+sltp: btPos.sl.toFixed(cfg.dec) + ' / ' + btPos.tp.toFixed(cfg.dec),
+pts: (diffPts >= 0 ? '+' : '') + diffPts.toFixed(cfg.dec),
+reason: reason,
+pnl: pnl
 });
+btPos = null;
+clearOrderLines();
+updateBtMetrics();
+};
+function updateBtMetrics() {
+if (!visibleCandles.length) return;
+var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
+var cfg = symCfg[sym] || symCfg.XAUUSD;
+var last = visibleCandles[visibleCandles.length - 1];
+var priceBadge = document.getElementById('btLivePrice');
+if (priceBadge) {
+priceBadge.textContent = last.close.toFixed(cfg.dec);
+priceBadge.className = last.close >= last.open ? 'tag-g' : 'tag-r';
+}
+var floatPnl = 0;
+var openBox = document.getElementById('btOpenBox');
+if (btPos) {
+var diff = btPos.dir === 'BUY' ? (last.close - btPos.entry) : (btPos.entry - last.close);
+floatPnl = +(diff * btPos.lots * cfg.mult).toFixed(2);
+if (openBox) {
+openBox.style.display = 'flex';
+document.getElementById('btOpenInfo').innerHTML =
+'OPEN ' + btPos.dir + ' ' + btPos.sym + ' (' + btPos.lots + ' Lots) • ' +
+'Entry: ' + btPos.entry.toFixed(cfg.dec) + ' • ' +
+'SL: ' + btPos.sl.toFixed(cfg.dec) + ' • ' +
+'TP: ' + btPos.tp.toFixed(cfg.dec) + ' • ' +
+'Floating P&L: ' + (floatPnl >= 0 ? '+$' : '-$') + Math.abs(floatPnl).toFixed(2) + '';
+}
+} else if (openBox) {
+openBox.style.display = 'none';
+}
+var equity = 10000 + btNet + floatPnl;
+var wins = btClosedList.filter(function(x) { return x.pnl > 0; }).length;
+var wr = btClosedList.length ? ((wins / btClosedList.length) * 100).toFixed(1) : '0';
+if (document.getElementById('btBal')) document.getElementById('btBal').textContent = '$' + equity.toFixed(2);
+if (document.getElementById('btFloat')) {
+document.getElementById('btFloat').textContent = (floatPnl >= 0 ? '+$' : '-$') + Math.abs(floatPnl).toFixed(2);
+document.getElementById('btFloat').className = floatPnl >= 0 ? 'win' : 'loss';
+}
+if (document.getElementById('btPnl')) {
+document.getElementById('btPnl').textContent = (btNet >= 0 ? '+$' : '-$') + Math.abs(btNet).toFixed(2);
+document.getElementById('btPnl').className = btNet >= 0 ? 'win' : 'loss';
+}
+if (document.getElementById('btStats')) document.getElementById('btStats').textContent = wr + '% (' + btClosedList.length + ' trades)';
+var hBody = document.getElementById('btHistoryBody');
+if (hBody) {
+hBody.innerHTML = btClosedList.map(function(t) {
+return '' +
+'' + t.num + '' +
+'' + t.sym + ' (' + t.tf + ')' +
+'' + t.dir + '' +
+'' + t.lots + '' +
+'' + t.entry + '' +
+'' + t.exit + '' +
+'' + t.sltp + '' +
+'' + t.pts + '' +
+'' + t.reason + '' +
+'' + (t.pnl >= 0 ? '+$' : '-$') + Math.abs(t.pnl).toFixed(2) + '' +
+'';
+}).join('') || 'No backtest trades yet. Click ✂️ Replay, pick a candle, and test your strategy!';
+}
+}
+// Safely hook into go() without disturbing any other view
+var prevGo = window.go;
+window.go = function(id, btn) {
+if (typeof prevGo === 'function') prevGo(id, btn);
+if (id === 'backtest') {
+setTimeout(function() {
+if (!lwcChart) loadFreeReplayChart();
+else lwcChart.applyOptions({ width: document.getElementById('btLwcContainer').clientWidth || 900 });
+}, 60);
+}
+};
 })();
-
-  function tickBtCandle() {
-    if (!isPro) { go('sub'); return; }
-    var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
-    var cfg = symConfigs[sym] || symConfigs.XAUUSD;
-    var tfMult = tfMultipliers[btActiveTf] || 1.0;
-    var curr = btBars[btBars.length - 1];
-
-    // Live intra-bar tick while candle timer counts down
-    var tickMove = (Math.random() - 0.49) * cfg.step * tfMult * 0.25;
-    curr.c = +(curr.c + tickMove).toFixed(cfg.dec);
-    if (curr.c > curr.h) curr.h = curr.c;
-    if (curr.c < curr.l) curr.l = curr.c;
-    curr.v += Math.floor(2 + Math.random() * 12);
-
-    if (btPos) {
-      if (btPos.dir === 'BUY') {
-        if (curr.l <= btPos.sl) closeBtPos('Stop Loss Hit', btPos.sl);
-        else if (curr.h >= btPos.tp) closeBtPos('Take Profit Hit', btPos.tp);
-      } else {
-        if (curr.h >= btPos.sl) closeBtPos('Stop Loss Hit', btPos.sl);
-        else if (curr.l <= btPos.tp) closeBtPos('Take Profit Hit', btPos.tp);
-      }
-    }
-
-    btSecLeft--;
-    if (btSecLeft <= 0) {
-      btSecLeft = tfSeconds[btActiveTf] || 60;
-      if (btReplayIdx + 1 < btFullHistory.length) {
-        btReplayIdx++;
-        var nextReal = Object.assign({}, btFullHistory[btReplayIdx]);
-        btBars.push(nextReal);
-        if (btBars.length > 52) {
-          btBars.shift();
-          for (var d = 0; d < btDrawings.length; d++) {
-            if (btDrawings[d].i1 !== undefined) btDrawings[d].i1 = Math.max(0, btDrawings[d].i1 - 1);
-            if (btDrawings[d].i2 !== undefined) btDrawings[d].i2 = Math.max(0, btDrawings[d].i2 - 1);
-          }
-        }
-        var slider = document.getElementById('btReplaySlider');
-        if (slider) slider.value = btReplayIdx;
-        var dLbl = document.getElementById('btReplayDate');
-        if (dLbl) dLbl.textContent = (nextReal.fullDate || '') + ' (' + btReplayIdx + '/' + (btFullHistory.length - 1) + ')';
-      } else {
-        togglePlay();
-      }
-    }
-
-    var badge = document.getElementById('btLivePrice');
-    if (badge) {
-      badge.textContent = curr.c.toFixed(cfg.dec) + '  ⏱ ' + formatCountdown(btSecLeft);
-      badge.className = curr.c >= curr.o ? 'tag-g' : 'tag-r';
-    }
-    updateBtUi();
-    drawBt();
-  }
-
-  function togglePlay() {
-    if (!isPro) { go('sub'); return; }
-    var btn = document.getElementById('btPlayBtn');
-    if (btTimer) {
-      clearInterval(btTimer);
-      btTimer = null;
-      if (btn) btn.textContent = '▶ Play';
-    } else {
-      btTimer = setInterval(tickBtCandle, btSpeedMs);
-      if (btn) btn.textContent = '⏸ Pause';
-    }
-  }
-
-  function updateBtSpeed() {
-    btSpeedMs = parseInt(document.getElementById('btSpeed').value, 10) || 1000;
-    if (btTimer) {
-      clearInterval(btTimer);
-      btTimer = setInterval(tickBtCandle, btSpeedMs);
-    }
-  }
-
-  function stepBar() {
-    btSecLeft = 1;
-    tickBtCandle();
-  }
-
-  function resetBt() {
-    btNet = 0;
-    btClosedList = new Array();
-    initBtSymbol();
-  }
-  function btOrder(dir) {
-    if (!isPro) { go('sub'); return; }
-    if (btPos) {
-      alert('Close your current open position first before opening a new trade.');
-      return;
-    }
-    var sym = document.getElementById('btSym').value;
-    var cfg = symConfigs[sym] || symConfigs.XAUUSD;
-    var lastBar = btBars[btBars.length - 1];
-    var entry = lastBar.c;
-    var lots = Math.max(0.01, parseFloat(document.getElementById('btLots').value) || 0.10);
-    var slPts = Math.abs(parseFloat(document.getElementById('btSlPts').value) || 5);
-    var tpPts = Math.abs(parseFloat(document.getElementById('btTpPts').value) || 12);
-
-    var sl = dir === 'BUY' ? +(entry - slPts).toFixed(cfg.dec) : +(entry + slPts).toFixed(cfg.dec);
-    var tp = dir === 'BUY' ? +(entry + tpPts).toFixed(cfg.dec) : +(entry - tpPts).toFixed(cfg.dec);
-
-    btPos = { sym: sym, tf: btActiveTf, dir: dir, lots: lots, entry: entry, sl: sl, tp: tp };
-    updateBtUi();
-    drawBt();
-  }
-
-  function closeBtPos(reason, forcedExit) {
-    if (!btPos) return;
-    var cfg = symConfigs[btPos.sym] || symConfigs.XAUUSD;
-    var exitPrice = forcedExit !== undefined ? forcedExit : btBars[btBars.length - 1].c;
-    var diffPts = btPos.dir === 'BUY' ? (exitPrice - btPos.entry) : (btPos.entry - exitPrice);
-    var pnl = +(diffPts * btPos.lots * cfg.mult).toFixed(2);
-
-    btNet = +(btNet + pnl).toFixed(2);
-    btClosedList.unshift({
-      num: btClosedList.length + 1,
-      sym: btPos.sym,
-      tf: btPos.tf,
-      dir: btPos.dir,
-      lots: btPos.lots,
-      entry: btPos.entry.toFixed(cfg.dec),
-      exit: exitPrice.toFixed(cfg.dec),
-      sltp: btPos.sl.toFixed(cfg.dec) + ' / ' + btPos.tp.toFixed(cfg.dec),
-      pts: (diffPts >= 0 ? '+' : '') + diffPts.toFixed(cfg.dec),
-      reason: reason,
-      pnl: pnl
-    });
-
-    btPos = null;
-    updateBtUi();
-    drawBt();
-  }
-
-  function updateBtUi() {
-    if (!btBars.length) return;
-    var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
-    var cfg = symConfigs[sym] || symConfigs.XAUUSD;
-    var lastBar = btBars[btBars.length - 1];
-
-    if (document.getElementById('btLivePrice')) {
-      document.getElementById('btLivePrice').textContent = lastBar.c.toFixed(cfg.dec) + '  ⏱ ' + formatCountdown(btSecLeft);
-      document.getElementById('btLivePrice').className = lastBar.c >= lastBar.o ? 'tag-g' : 'tag-r';
-    }
-
-    var floatPnl = 0;
-    var openBox = document.getElementById('btOpenBox');
-    if (btPos) {
-      var diff = btPos.dir === 'BUY' ? (lastBar.c - btPos.entry) : (btPos.entry - lastBar.c);
-      floatPnl = +(diff * btPos.lots * cfg.mult).toFixed(2);
-      if (openBox) {
-        openBox.style.display = 'flex';
-        document.getElementById('btOpenInfo').innerHTML =
-          '<strong>OPEN ' + btPos.dir + ' ' + btPos.sym + ' (' + btPos.lots + ' Lots)</strong> • ' +
-          'Entry: <strong>' + btPos.entry.toFixed(cfg.dec) + '</strong> • ' +
-          'SL: <span class="loss">' + btPos.sl.toFixed(cfg.dec) + '</span> • ' +
-          'TP: <span class="win">' + btPos.tp.toFixed(cfg.dec) + '</span> • ' +
-          'Floating P&L: <strong class="' + (floatPnl >= 0 ? 'win' : 'loss') + '">' + (floatPnl >= 0 ? '+$' : '-$') + Math.abs(floatPnl).toFixed(2) + '</strong>';
-      }
-    } else if (openBox) {
-      openBox.style.display = 'none';
-    }
-
-    var equity = 10000 + btNet + floatPnl;
-    var wins = btClosedList.filter(function(x) { return x.pnl > 0; }).length;
-    var wr = btClosedList.length ? ((wins / btClosedList.length) * 100).toFixed(1) : '0';
-
-    if (document.getElementById('btBal')) document.getElementById('btBal').textContent = '$' + equity.toFixed(2);
-    if (document.getElementById('btFloat')) {
-      document.getElementById('btFloat').textContent = (floatPnl >= 0 ? '+$' : '-$') + Math.abs(floatPnl).toFixed(2);
-      document.getElementById('btFloat').className = floatPnl >= 0 ? 'win' : 'loss';
-    }
-    if (document.getElementById('btPnl')) {
-      document.getElementById('btPnl').textContent = (btNet >= 0 ? '+$' : '-$') + Math.abs(btNet).toFixed(2);
-      document.getElementById('btPnl').className = btNet >= 0 ? 'win' : 'loss';
-    }
-    if (document.getElementById('btStats')) document.getElementById('btStats').textContent = wr + '% (' + btClosedList.length + ' trades)';
-
-    var hBody = document.getElementById('btHistoryBody');
-    if (hBody) {
-      hBody.innerHTML = btClosedList.map(function(t) {
-        return '<tr>' +
-          '<td>' + t.num + '</td>' +
-          '<td><strong>' + t.sym + '</strong> <small>(' + t.tf + ')</small></td>' +
-          '<td><span class="' + (t.dir === 'BUY' ? 'tag-g' : 'tag-r') + '">' + t.dir + '</span></td>' +
-          '<td>' + t.lots + '</td>' +
-          '<td>' + t.entry + '</td>' +
-          '<td>' + t.exit + '</td>' +
-          '<td>' + t.sltp + '</td>' +
-          '<td class="' + (t.pnl >= 0 ? 'win' : 'loss') + '">' + t.pts + '</td>' +
-          '<td>' + t.reason + '</td>' +
-          '<td class="' + (t.pnl >= 0 ? 'win' : 'loss') + '">' + (t.pnl >= 0 ? '+$' : '-$') + Math.abs(t.pnl).toFixed(2) + '</td>' +
-        '</tr>';
-      }).join('') || '<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:14px;">No backtest trades yet. Use Play or +1 Bar and click BUY or SELL.</td></tr>';
-    }
-  }
-
-  initBtSymbol();
 </script>
-<script>
-  var btTvSymbolMap = {
-    XAUUSD: 'OANDA:XAUUSD',
-    EURUSD: 'FX:EURUSD',
-    GBPUSD: 'FX:GBPUSD',
-    BTCUSD: 'BINANCE:BTCUSDT',
-    NIFTY:  'NSE:NIFTY'
-  };
-
-  var btTvTfMap = {
-    '1m': '1', '3m': '3', '5m': '5', '15m': '15',
-    '30m': '30', '1H': '60', '4H': '240', '1D': 'D'
-  };
-
-  function mountBacktestTradingView() {
-    var container = document.getElementById('btTvContainer');
-    if (!container) return;
-
-    var symEl = document.getElementById('btSym');
-    var symKey = symEl ? symEl.value : 'XAUUSD';
-    var tvSym = btTvSymbolMap[symKey] || 'OANDA:XAUUSD';
-    var activeTf = typeof btActiveTf !== 'undefined' ? btActiveTf : '15m';
-    var tvTf = btTvTfMap[activeTf] || '15';
-
-    container.innerHTML = '';
-
-    var wrap = document.createElement('div');
-    wrap.className = 'tradingview-widget-container';
-    wrap.style.cssText = 'height:100%; width:100%;';
-
-    var box = document.createElement('div');
-    box.className = 'tradingview-widget-container__widget';
-    box.style.cssText = 'height:100%; width:100%;';
-    wrap.appendChild(box);
-
-    var script = document.createElement('script');
-    script.type = 'text/javascript';
-    script.async = true;
-    script.src = 'https://' + 's3.' + 'tradingview' + '.com/external-embedding/embed-widget-advanced-chart.js';
-    script.text = JSON.stringify({
-      "autosize": true,
-      "symbol": tvSym,
-      "interval": tvTf,
-      "timezone": "Asia/Dubai",
-      "theme": document.body.classList.contains('light') ? "light" : "dark",
-      "style": "1",
-      "locale": "en",
-      "allow_symbol_change": true,
-      "hide_top_toolbar": false,
-      "hide_side_toolbar": false,
-      "hide_legend": false,
-      "save_image": true,
-      "calendar": false,
-      "studies": [
-        "STD;EMA",
-        "STD;RSI"
-      ],
-      "support_host": "https://" + "www." + "tradingview" + ".com"
-    });
-
-    wrap.appendChild(script);
-    container.appendChild(wrap);
-  }
-
-  // Sync live execution prices for Backtesting BUY/SELL orders (Coinbase + Binance + Open ER-API)
-  async function syncBacktestLivePrices() {
-    try {
-      var cbHost = 'api.' + 'coinbase' + '.com';
-      var bRes = await fetch('https://' + cbHost + '/v2/prices/BTC-USD/spot');
-      if (bRes.ok) {
-        var bJson = await bRes.json();
-        var btcP = bJson && bJson.data && parseFloat(bJson.data.amount);
-        if (btcP && symConfigs && symConfigs.BTCUSD) symConfigs.BTCUSD.base = +btcP.toFixed(1);
-      }
-    } catch (e) {}
-
-    try {
-      var bHost = 'api.' + 'binance' + '.com';
-      var gRes = await fetch('https://' + bHost + '/api/v3/ticker/bookTicker?symbol=PAXGUSDT');
-      if (gRes.ok) {
-        var gData = await gRes.json();
-        if (gData && gData.bidPrice && symConfigs && symConfigs.XAUUSD) {
-          symConfigs.XAUUSD.base = +parseFloat(gData.bidPrice).toFixed(2);
-        }
-      }
-    } catch (e) {}
-
-    try {
-      var fxHost = 'open.' + 'er-api' + '.com';
-      var fxRes = await fetch('https://' + fxHost + '/v6/latest/USD');
-      if (fxRes.ok) {
-        var fxJson = await fxRes.json();
-        var r = fxJson && fxJson.rates;
-        if (r && symConfigs) {
-          if (r.EUR && symConfigs.EURUSD) symConfigs.EURUSD.base = +(1 / r.EUR).toFixed(5);
-          if (r.GBP && symConfigs.GBPUSD) symConfigs.GBPUSD.base = +(1 / r.GBP).toFixed(5);
-        }
-      }
-    } catch (e) {}
-
-    var symEl = document.getElementById('btSym');
-    var curSym = symEl ? symEl.value : 'XAUUSD';
-    if (symConfigs && symConfigs[curSym] && Array.isArray(btBars) && btBars.length) {
-      btBars[btBars.length - 1].c = symConfigs[curSym].base;
-      if (typeof updateBtUi === 'function') updateBtUi();
-    }
-  }
-
-  (function hookBacktestTradingView() {
-    var origInitBt = window.initBtSymbol;
-    window.initBtSymbol = function() {
-      if (typeof origInitBt === 'function') origInitBt();
-      mountBacktestTradingView();
-      syncBacktestLivePrices();
-    };
-
-    var origSetTf = window.setBtTf;
-    window.setBtTf = function(tf, btn) {
-      if (typeof origSetTf === 'function') origSetTf(tf, btn);
-      mountBacktestTradingView();
-    };
-
-    var origGo = window.go;
-    window.go = function(id, btn) {
-      if (typeof origGo === 'function') origGo(id, btn);
-      if (id === 'backtest') {
-        setTimeout(function() {
-          mountBacktestTradingView();
-          syncBacktestLivePrices();
-        }, 60);
-      }
-    };
-
-    setTimeout(function() {
-      mountBacktestTradingView();
-      syncBacktestLivePrices();
-    }, 500);
-    setInterval(syncBacktestLivePrices, 4000);
-  })();
-</script>
-
     <!-- 8. TRADERS LOUNGE -->
     <section id="v-lounge" class="view">
       <div class="card">
