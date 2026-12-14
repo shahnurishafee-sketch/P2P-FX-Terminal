@@ -4999,6 +4999,86 @@ function handleUpiPayClick() {
   }
 }
 </script>
+  <script>
+(function initCrossDeviceTradeSync() {
+  var SB_URL = 'https://dpmducnzghdcpmaakvqg.supabase.co';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
+  var STORAGE_KEY = 'p2p_fx_terminal_trades';
+
+  function getLoggedUserEmail() {
+    var keys = Object.keys(localStorage);
+    for (var i = 0; i < keys.length; i++) {
+      var val = localStorage.getItem(keys[i]) || '';
+      var match = val.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      if (match) return match[0].toLowerCase();
+    }
+    return null;
+  }
+
+  async function pullTradesFromCloud() {
+    var email = getLoggedUserEmail();
+    if (!email || SB_URL.indexOf('http') !== 0) return;
+
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(email) + '&select=trades_json', {
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY
+        }
+      });
+      if (!res.ok) return;
+      var rows = await res.json();
+      if (Array.isArray(rows) && rows.length && Array.isArray(rows[0].trades_json)) {
+        var cloudTrades = rows[0].trades_json;
+        var localTrades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+        if (cloudTrades.length > 0 && cloudTrades.length !== localTrades.length) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudTrades));
+          if (typeof trades !== 'undefined') {
+            trades.length = 0;
+            for (var i = 0; i < cloudTrades.length; i++) trades.push(cloudTrades[i]);
+          }
+          if (typeof renderAll === 'function') renderAll();
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function pushTradesToCloud() {
+    var email = getLoggedUserEmail();
+    if (!email || SB_URL.indexOf('http') !== 0) return;
+
+    var localTrades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    try {
+      await fetch(SB_URL + '/rest/v1/user_trades', {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({
+          user_email: email,
+          trades_json: localTrades,
+          updated_at: new Date().toISOString()
+        })
+      });
+    } catch (e) {}
+  }
+
+  // Hook into renderAll so every new trade/edit on Laptop or Mobile saves to Cloud
+  var origRender = window.renderAll;
+  window.renderAll = function() {
+    if (typeof origRender === 'function') origRender();
+    pushTradesToCloud();
+  };
+
+  // Pull latest trades on page load
+  pullTradesFromCloud();
+  setTimeout(pullTradesFromCloud, 1200);
+})();
+</script>
 </body>
 </html>
 
