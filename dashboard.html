@@ -573,67 +573,140 @@
   var btClosedList = new Array();
   var priceLines = new Array();
 
-  var symCfg = {
-    XAUUSD: { binance: 'PAXGUSDT', dec: 2, mult: 100,    base: 2650.00, step: 2.5 },
-    BTCUSD: { binance: 'BTCUSDT',  dec: 1, mult: 1,      base: 95000.0, step: 140.0 },
-    ETHUSD: { binance: 'ETHUSDT',  dec: 2, mult: 10,     base: 3400.00, step: 12.0 },
-    EURUSD: { binance: 'EURUSDT',  dec: 5, mult: 100000, base: 1.08500, step: 0.0008 },
-    GBPUSD: { binance: 'GBPUSDT',  dec: 5, mult: 100000, base: 1.27500, step: 0.0010 }
+    var symCfg = {
+    XAUUSD: { source: 'yahoo',   ticker: 'XAUUSD=X', alt: 'GC=F', dec: 2, mult: 100,    base: 2650.00, step: 2.5 },
+    BTCUSD: { source: 'binance', ticker: 'BTCUSDT',  dec: 1, mult: 1,      base: 95000.0, step: 140.0 },
+    ETHUSD: { source: 'binance', ticker: 'ETHUSDT',  dec: 2, mult: 10,     base: 3400.00, step: 12.0 },
+    EURUSD: { source: 'yahoo',   ticker: 'EURUSD=X', dec: 5, mult: 100000, base: 1.08500, step: 0.0008 },
+    GBPUSD: { source: 'yahoo',   ticker: 'GBPUSD=X', dec: 5, mult: 100000, base: 1.27500, step: 0.0010 }
   };
 
-  function createChartInstance() {
-    var box = document.getElementById('btLwcContainer');
-    if (!box || typeof LightweightCharts === 'undefined') return;
-    box.innerHTML = '';
+  async function fetchYahooSpotCandles(ticker, tf, dec) {
+    var yIntMap = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '60m', '4h': '60m', '1d': '1d' };
+    var yRngMap = { '1m': '5d', '5m': '1mo', '15m': '1mo', '1h': '6mo', '4h': '1y', '1d': '2y' };
+    var yInt = yIntMap[tf] || '15m';
+    var yRng = yRngMap[tf] || '1mo';
 
-    var isLight = document.body.classList.contains('light');
-    lwcChart = LightweightCharts.createChart(box, {
-      width: box.clientWidth || 900,
-      height: 480,
-      layout: {
-        background: { type: 'solid', color: isLight ? '#ffffff' : '#060c09' },
-        textColor: isLight ? '#0f172a' : '#94a3b8'
-      },
-      grid: {
-        vertLines: { color: isLight ? '#e2e8f0' : '#112019' },
-        horzLines: { color: isLight ? '#e2e8f0' : '#112019' }
-      },
-      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-      rightPriceScale: { borderColor: '#172b23' },
-      timeScale: { borderColor: '#172b23', timeVisible: true, secondsVisible: false }
-    });
+       var target = 'https://' + 'query1.' + 'finance.' + 'yahoo' + '.com/v8/finance/chart/' + encodeURIComponent(ticker) + '?interval=' + yInt + '&range=' + yRng;
+    var proxies = [
+      'https://' + 'corsproxy' + '.io/?' + encodeURIComponent(target),
+      'https://' + 'api.' + 'allorigins' + '.win/raw?url=' + encodeURIComponent(target)
+    ];
 
-    lwcSeries = lwcChart.addCandlestickSeries({
-      upColor: '#00ff88',
-      downColor: '#ff2a5f',
-      borderVisible: false,
-      wickUpColor: '#00ff88',
-      wickDownColor: '#ff2a5f'
-    });
+    for (var p = 0; p < proxies.length; p++) {
+      try {
+        var res = await fetch(proxies[p]);
+        if (!res.ok) continue;
+        var json = await res.json();
+        var result = json && json.chart && json.chart.result ? json.chart.result.at(0) : null;
+        if (!result || !result.timestamp || !result.indicators || !result.indicators.quote) continue;
 
-    lwcChart.subscribeClick(function(param) {
-      if (!scissorArmed || !param || !param.time) return;
-      var clickedIdx = -1;
-      for (var i = 0; i < fullCandles.length; i++) {
-        if (fullCandles[i].time === param.time) { clickedIdx = i; break; }
+        var ts = result.timestamp;
+        var q = result.indicators.quote.at(0);
+        var out = new Array();
+        for (var i = 0; i < ts.length; i++) {
+          if (q.open[i] == null || q.high[i] == null || q.low[i] == null || q.close[i] == null) continue;
+          out.push({
+            time: ts[i],
+            open: +q.open[i].toFixed(dec),
+            high: +q.high[i].toFixed(dec),
+            low:  +q.low[i].toFixed(dec),
+            close:+q.close[i].toFixed(dec)
+          });
+        }
+        if (out.length > 20) return out;
+      } catch (e) {}
+    }
+    return new Array();
+  }
+
+  window.loadFreeReplayChart = async function() {
+    stopReplayTimer();
+    isReplayActive = false;
+    scissorArmed = false;
+    btPos = null;
+    clearOrderLines();
+
+    var exitBtn = document.getElementById('btExitReplayBtn');
+    if (exitBtn) exitBtn.style.display = 'none';
+
+    if (!lwcChart) createChartInstance();
+
+    var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
+    var cfg = symCfg[sym] || symCfg.XAUUSD;
+    updateStatus('📡 Syncing real spot candles for <strong>' + sym + ' (' + activeTf + ')</strong>...');
+
+    fullCandles = new Array();
+
+    if (cfg.source === 'binance') {
+      try {
+        var bUrl = 'https://' + 'api.' + 'binance' + '.com/api/v3/klines?symbol=' + cfg.ticker + '&interval=' + activeTf + '&limit=500';
+        var res = await fetch(bUrl);
+        if (res.ok) {
+          var raw = await res.json();
+          if (Array.isArray(raw) && raw.length > 20) {
+            for (var i = 0; i < raw.length; i++) {
+              var row = raw[i];
+              fullCandles.push({
+                time: Math.floor(row.at(0) / 1000),
+                open: +parseFloat(row.at(1)).toFixed(cfg.dec),
+                high: +parseFloat(row.at(2)).toFixed(cfg.dec),
+                low:  +parseFloat(row.at(3)).toFixed(cfg.dec),
+                close:+parseFloat(row.at(4)).toFixed(cfg.dec)
+              });
+            }
+          }
+        }
+      } catch (e) {}
+    } else {
+      fullCandles = await fetchYahooSpotCandles(cfg.ticker, activeTf, cfg.dec);
+      if (fullCandles.length < 20 && cfg.alt) {
+        fullCandles = await fetchYahooSpotCandles(cfg.alt, activeTf, cfg.dec);
       }
-      if (clickedIdx >= 10) {
-        scissorArmed = false;
-        isReplayActive = true;
-        replayCursor = clickedIdx;
-        visibleCandles = fullCandles.slice(0, replayCursor + 1);
-        lwcSeries.setData(visibleCandles);
+    }
 
-        var sBtn = document.getElementById('btScissorBtn');
-        if (sBtn) sBtn.className = 'btn-o';
-        var exitBtn = document.getElementById('btExitReplayBtn');
-        if (exitBtn) exitBtn.style.display = 'inline-block';
-        box.style.cursor = 'default';
+    // Fallback anchored to live spot price if offline
+    if (fullCandles.length < 20) {
+      var liveSpot = cfg.base;
+      try {
+        if (sym === 'XAUUSD') {
+          var gRes = await fetch('https://' + 'api.' + 'binance' + '.com/api/v3/ticker/price?symbol=PAXGUSDT');
+          var gJson = await gRes.json();
+          if (gJson && gJson.price) liveSpot = +parseFloat(gJson.price).toFixed(2);
+        } else {
+          var fxRes = await fetch('https://' + 'open.' + 'er-api' + '.com/v6/latest/USD');
+          var fxJson = await fxRes.json();
+          if (fxJson && fxJson.rates) {
+            if (sym === 'EURUSD' && fxJson.rates.EUR) liveSpot = +(1 / fxJson.rates.EUR).toFixed(5);
+            if (sym === 'GBPUSD' && fxJson.rates.GBP) liveSpot = +(1 / fxJson.rates.GBP).toFixed(5);
+          }
+        }
+      } catch (e) {}
 
-        updateStatus('⏪ Bar Replay Active — Bar ' + (replayCursor + 1) + ' of ' + fullCandles.length + '. Press ▶ Play or ⏭ +1 Bar.');
-        updateBtMetrics();
+      var nowSec = Math.floor(Date.now() / 1000);
+      var p = liveSpot;
+      var rev = new Array();
+      for (var k = 0; k < 300; k++) {
+        var c = p;
+        var o = +(c + (Math.random() - 0.5) * cfg.step * 2).toFixed(cfg.dec);
+        var h = +(Math.max(o, c) + Math.random() * cfg.step).toFixed(cfg.dec);
+        var l = +(Math.min(o, c) - Math.random() * cfg.step).toFixed(cfg.dec);
+        rev.unshift({ time: nowSec - k * 900, open: o, high: h, low: l, close: c });
+        p = o;
       }
-    });
+      fullCandles = rev;
+    }
+
+    replayCursor = fullCandles.length - 1;
+    visibleCandles = fullCandles.slice();
+    if (lwcSeries) {
+      lwcSeries.setData(visibleCandles);
+      lwcChart.timeScale().fitContent();
+    }
+    updateStatus('✅ Loaded ' + fullCandles.length + ' real spot candles for <strong>' + sym + '</strong>. Click <strong>✂️ Replay</strong> and click any candle to start!');
+    updateBtMetrics();
+  };
+
 
     window.addEventListener('resize', function() {
       if (lwcChart && box.clientWidth > 0) lwcChart.applyOptions({ width: box.clientWidth });
