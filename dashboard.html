@@ -4578,46 +4578,79 @@ ctx.fillText('⏰ ALERT ' + al.price + ' (' + al.note + ')', sc.padL + 8, ay - 4
 })();
 </script>
       <script src="https://cloudflare.com"></script>
-  <script>
-  (function fixCryptoPaymentQRs() {
-    var wallets = [
-      { id: 'qrTrcCvs', addr: 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW' },
-      { id: 'qrBepCvs', addr: '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB' }
-    ];
+ <script>
+(function autoFixAllPaymentQRs() {
+  var wallets = [
+    { id: 'qrTrcCvs', addr: 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW' },
+    { id: 'qrBepCvs', addr: '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB' }
+  ];
 
-    function drawAll() {
-      for (var i = 0; i < wallets.length; i++) {
-        var el = document.getElementById(wallets[i].id);
-        if (!el || !el.parentNode) continue;
-        var box = el.parentNode;
-        box.innerHTML = '';
-        box.style.background = '#ffffff';
-        box.style.padding = '8px';
-        box.style.borderRadius = '8px';
-        box.style.display = 'inline-block';
+  function paintQR(box, addr) {
+    if (!box || box.getAttribute('data-qr-ready') === '1') return;
+    box.innerHTML = '';
+    box.style.background = '#ffffff';
+    box.style.padding = '6px';
+    box.style.borderRadius = '8px';
+    box.style.width = '136px';
+    box.style.height = '136px';
+    box.style.margin = '6px auto';
+    box.style.display = 'flex';
+    box.style.alignItems = 'center';
+    box.style.justifyContent = 'center';
 
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(box, {
-            text: wallets[i].addr,
-            width: 124,
-            height: 124,
-            colorDark: '#000000',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } else {
-          var img = document.createElement('img');
-          img.style.cssText = 'width:124px;height:124px;display:block;';
-          img.src = 'https://quickchart.io' + encodeURIComponent(wallets[i].addr);
-          box.appendChild(img);
-        }
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(box, {
+        text: addr,
+        width: 124,
+        height: 124,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      box.setAttribute('data-qr-ready', '1');
+    } else {
+      var img = document.createElement('img');
+      img.style.cssText = 'width:124px;height:124px;display:block;';
+      img.src = 'https://' + 'api.' + 'qrserver' + '.com/v1/create-qr-code/?size=124x124&data=' + encodeURIComponent(addr);
+      img.onload = function() { box.setAttribute('data-qr-ready', '1'); };
+      box.appendChild(img);
+    }
+  }
+
+  function scanAndFixQRs() {
+    // 1. Fix by canvas ID (qrTrcCvs / qrBepCvs)
+    for (var i = 0; i < wallets.length; i++) {
+      var cvs = document.getElementById(wallets[i].id);
+      if (cvs && cvs.parentNode) {
+        paintQR(cvs.parentNode, wallets[i].addr);
       }
     }
 
-    drawAll();
-    setTimeout(drawAll, 500);
-  })();
-  </script>
+    // 2. Also fix any broken <img> inside payment cards next to TRC20 or BEP20 text
+    var imgs = document.querySelectorAll('img');
+    for (var j = 0; j < imgs.length; j++) {
+      var im = imgs[j];
+      var parentText = (im.parentNode && im.parentNode.parentNode) ? im.parentNode.parentNode.innerText : '';
+      if (parentText.indexOf('TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW') !== -1) {
+        paintQR(im.parentNode, 'TBzNDEXWkvxL2fyYSRiUnJC4fGSbBumJVW');
+      } else if (parentText.indexOf('0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB') !== -1) {
+        paintQR(im.parentNode, '0xC8220608ABB260DcB10B4CB84F6C7fc3Eb2087CB');
+      }
+    }
+  }
+
+  // Load QRCode library locally in browser
+  var s = document.createElement('script');
+  s.src = 'https://' + 'cdnjs.' + 'cloudflare' + '.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onload = scanAndFixQRs;
+  s.onerror = scanAndFixQRs;
+  document.body.appendChild(s);
+
+  // Re-run whenever any modal opens or DOM changes
+  scanAndFixQRs();
+  setInterval(scanAndFixQRs, 700);
+})();
+</script>
     <script>
   function renderTradeZellaGraphs() {
     var rCvs = document.getElementById('tzRadarCanvas');
