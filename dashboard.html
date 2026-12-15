@@ -5176,7 +5176,6 @@ window.forcePushTradesToCloud = pushTradesToCloud;
   var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
   var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
   var ADMIN_EMAIL = 'shahnurishafee@gmail.com';
-  var cloudUsersCache = {};
 
   function getLoggedInEmailStrict() {
     var keys = Object.keys(localStorage);
@@ -5201,22 +5200,14 @@ window.forcePushTradesToCloud = pushTradesToCloud;
     var loggedEmail = getLoggedInEmailStrict();
     var isStrictAdmin = (loggedEmail === ADMIN_EMAIL);
 
-    // Block all non-admin users from seeing or accessing Admin Panel
     if (!isStrictAdmin) {
       var navAdmin = document.getElementById('navAdminBtn');
       if (navAdmin) navAdmin.remove();
       var secAdmin = document.getElementById('v-admin');
       if (secAdmin) secAdmin.style.display = 'none';
-      var allBtns = document.querySelectorAll('.nav-btn, button');
-      for (var b = 0; b < allBtns.length; b++) {
-        if ((allBtns[b].textContent || '').indexOf('Admin Panel') !== -1) {
-          allBtns[b].style.display = 'none';
-        }
-      }
       return;
     }
 
-    // Admin ONLY: Add "🛡️ Admin Panel" button right above Sign Out
     if (!document.getElementById('navAdminBtn')) {
       var signOutBtn = document.querySelector('button[onclick*="logout"]');
       var sb = signOutBtn ? signOutBtn.parentNode : (document.querySelector('aside') || document.querySelector('.sidebar'));
@@ -5258,7 +5249,7 @@ window.forcePushTradesToCloud = pushTradesToCloud;
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">' +
           '<div>' +
             '<h3 style="margin:0 0 4px 0;">🛡️ Admin User Stats Filter</h3>' +
-            '<small style="color:var(--muted);">All user accounts are hidden by default & your personal trades stay strictly separate. Choose a user below to inspect:</small>' +
+            '<small style="color:var(--muted);">All user accounts are hidden by default. Select a user below to inspect:</small>' +
           '</div>' +
           '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
             '<select id="adminUserFilter" onchange="loadSelectedUserStats()" style="width:auto; min-width:240px; margin:0; padding:7px 10px;">' +
@@ -5279,25 +5270,23 @@ window.forcePushTradesToCloud = pushTradesToCloud;
               '<thead><tr><th>DATE</th><th>PAIR</th><th>SIDE</th><th>LOTS</th><th>STATUS</th><th>P&L</th></tr></thead>' +
               '<tbody id="admUsrTradesBody"></tbody>' +
             '</table>' +
-'' +
-'';
-adminSec.appendChild(card);
-refreshAdminUserDropdown();
-}
-}
+          '</div>' +
+        '</div>';
+      adminSec.appendChild(card);
+      refreshAdminUserDropdown();
+    }
+  }
+
   window.refreshAdminUserDropdown = async function() {
     var sel = document.getElementById('adminUserFilter');
     var box = document.getElementById('adminSelectedUserBox');
-    if (box) box.style.display = 'none'; // Always keep user stats hidden on load
+    if (box) box.style.display = 'none';
     if (!sel) return;
 
     setDropdownMessage(sel, '⏳ Fetching user list...');
     try {
-      // Only fetch user_email list (do NOT load any user trades yet)
       var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email', {
-        headers: {
-          'apikey': SB_KEY
-        }
+        headers: { 'apikey': SB_KEY }
       });
       if (!res.ok) {
         setDropdownMessage(sel, '⚠️ Error loading users (' + res.status + ')');
@@ -5337,7 +5326,6 @@ refreshAdminUserDropdown();
       return;
     }
 
-    // Fetch stats ONLY for the specific user you just selected
     box.style.display = 'block';
     document.getElementById('admUsrEmail').textContent = chosen + ' (Loading...)';
     document.getElementById('admUsrTrades').textContent = '—';
@@ -5346,9 +5334,7 @@ refreshAdminUserDropdown();
 
     try {
       var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(chosen) + '&select=trades_json', {
-        headers: {
-          'apikey': SB_KEY
-        }
+        headers: { 'apikey': SB_KEY }
       });
       if (!res.ok) return;
       var rows = await res.json();
@@ -5389,8 +5375,10 @@ refreshAdminUserDropdown();
         }
       }
     } catch (e) {}
-enforceAdminAccess();
-setInterval(enforceAdminAccess, 600);
+  };
+
+  enforceAdminAccess();
+  setInterval(enforceAdminAccess, 600);
 })();
 </script>
 </body>
