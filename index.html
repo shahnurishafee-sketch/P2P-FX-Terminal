@@ -129,6 +129,101 @@
     .win { color: #00ff88; font-weight: 700; }
     .loss { color: #ff2a5f; font-weight: 700; }
   </style>
+  <link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+
+<style id="pro-landing-theme">
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    letter-spacing: -0.015em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .price-amount, .win, .loss, .mock-kpi strong, .podium-card .win {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  header {
+    background: rgba(4, 9, 8, 0.78) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-bottom: 1px solid rgba(0, 255, 136, 0.16) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .logo-icon {
+    box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+  }
+
+  .btn-primary {
+    box-shadow: 0 6px 24px rgba(0, 255, 136, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 255, 136, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  }
+
+  .btn-red {
+    box-shadow: 0 6px 24px rgba(255, 42, 95, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  .btn-red:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(255, 42, 95, 0.48) !important;
+  }
+
+  .btn-outline {
+    transition: all 0.18s ease !important;
+  }
+  .btn-outline:hover {
+    transform: translateY(-1px);
+    background: rgba(0, 255, 136, 0.06) !important;
+  }
+
+  .mockup-frame, .info-card, .price-card, .contact-form-box, .contact-item {
+    background: linear-gradient(165deg, rgba(14, 26, 21, 0.92) 0%, rgba(7, 13, 11, 0.98) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .mockup-frame:hover, .info-card:hover, .price-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0, 255, 136, 0.38) !important;
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.68), 0 0 28px rgba(0, 255, 136, 0.12) !important;
+  }
+
+  .price-card.popular {
+    border: 1.5px solid rgba(0, 255, 136, 0.65) !important;
+    box-shadow: 0 22px 54px rgba(0, 255, 136, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .price-btn {
+    transition: all 0.18s ease !important;
+  }
+  .price-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 255, 136, 0.28);
+  }
+
+  .cta-banner {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(0, 255, 136, 0.22) !important;
+  }
+
+  .field-group input:focus, .field-group textarea:focus {
+    outline: none !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.16);
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 255, 136, 0.45); }
+</style>
 </head>
 <body>
   <header>
