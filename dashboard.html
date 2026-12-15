@@ -2318,13 +2318,17 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
       alert('Journal notes saved!');
     };
 
-    window.deleteJournalTradeEntry = function(idx) {
+        window.deleteJournalTradeEntry = async function(idx) {
       if (!trades[idx]) return;
       if (!confirm('Delete this trade permanently?')) return;
       trades.splice(idx, 1);
       localStorage.setItem('p2p_fx_terminal_trades', JSON.stringify(trades));
+      localStorage.setItem('p2p_fx_last_delete', String(Date.now()));
       renderAll();
       renderEnhancedJournal(0);
+      if (typeof window.forcePushTradesToCloud === 'function') {
+        await window.forcePushTradesToCloud();
+      }
     };
 
   var jSearchInp = document.getElementById('jSearch');
@@ -5099,9 +5103,13 @@ function handleUpiPayClick() {
     return null;
   }
 
-  async function pullTradesFromCloud() {
+    async function pullTradesFromCloud() {
+    var lastDel = parseInt(localStorage.getItem('p2p_fx_last_delete') || '0', 10);
+    if (Date.now() - lastDel < 5000) return;
+
     var email = getLoggedUserEmail();
     if (!email) return;
+
 
     try {
             var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(email) + '&select=trades_json', {
@@ -5152,7 +5160,7 @@ function handleUpiPayClick() {
       });
     } catch (e) {}
   }
-
+window.forcePushTradesToCloud = pushTradesToCloud;
   var origRender = window.renderAll;
   window.renderAll = function() {
     if (typeof origRender === 'function') origRender();
