@@ -72,7 +72,6 @@
     .ticker { position: fixed; bottom: 0; left: 0; right: 0; height: 32px; background: #070d0b; border-top: 1px solid var(--border); display: flex; align-items: center; padding: 0 12px; gap: 10px; font-size: 0.78rem; z-index: 40; }
     dialog { background: var(--card); color: var(--text); border: 1px solid var(--green); border-radius: 14px; padding: 20px; max-width: 500px; width: 92%; }
     dialog::backdrop { background: rgba(0,0,0,0.8); }
-  <style>
     /* === MOBILE & TABLET RESPONSIVE LAYOUT (<= 820px) === */
   #mobMenuBtn { display: none; }
   #mobOverlay {
@@ -149,7 +148,20 @@
     dialog {
       width: 94vw !important;
       max-width: 94vw !important;
-      padding: 14px !important;
+            padding: 14px !important;
+    }
+    #v-perf table, #v-dashboard table {
+      display: table !important;
+      width: 100% !important;
+      white-space: normal !important;
+    }
+    #v-perf td, #v-dashboard td {
+      padding: 8px 6px !important;
+      font-size: 0.8rem !important;
+    }
+    canvas#eqCanvas, canvas#tzRadarCanvas, canvas#tzCumCanvas, canvas#tzDailyBarCanvas {
+      width: 100% !important;
+      height: 190px !important;
     }
   }
 </style>
@@ -2296,20 +2308,24 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
              '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
         '<button type="button" class="btn-g" onclick="saveJournalNoteEntry(' + idx + ')">💾 Save Journal Notes</button>' +
         '<button type="button" class="btn-r" onclick="deleteJournalTradeEntry(' + idx + ')">🗑️ Delete Trade</button>' +
-      '</div>';
+           '</div>';
+    };
 
     window.saveJournalNoteEntry = function(idx) {
       if (!trades[idx]) return;
       trades[idx].not = document.getElementById('jNoteEditor').value;
       localStorage.setItem('p2p_fx_terminal_trades', JSON.stringify(trades));
-       window.deleteJournalTradeEntry = function(idx) {
-    if (!trades[idx]) return;
-    if (!confirm('Delete this trade permanently?')) return;
-    trades.splice(idx, 1);
-    localStorage.setItem('p2p_fx_terminal_trades', JSON.stringify(trades));
-    renderAll();
-    renderEnhancedJournal(0);
-  };
+      alert('Journal notes saved!');
+    };
+
+    window.deleteJournalTradeEntry = function(idx) {
+      if (!trades[idx]) return;
+      if (!confirm('Delete this trade permanently?')) return;
+      trades.splice(idx, 1);
+      localStorage.setItem('p2p_fx_terminal_trades', JSON.stringify(trades));
+      renderAll();
+      renderEnhancedJournal(0);
+    };
 
   var jSearchInp = document.getElementById('jSearch');
   if (jSearchInp) jSearchInp.onkeyup = function() { renderEnhancedJournal(); };
@@ -5088,8 +5104,11 @@ function handleUpiPayClick() {
     if (!email) return;
 
     try {
-      var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(email) + '&select=trades_json', {
-        headers: { 'apikey': SB_KEY }
+            var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(email) + '&select=trades_json', {
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY
+        }
       });
       if (!res.ok) return;
       var rows = await res.json();
@@ -5117,13 +5136,11 @@ function handleUpiPayClick() {
 
     var localTrades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     try {
-      await fetch(SB_URL + '/rest/v1/user_trades', {
+            await fetch(SB_URL + '/rest/v1/user_trades?on_conflict=user_email', {
         method: 'POST',
         headers: {
-         headers: {
-  'apikey': SB_KEY,
-  'Authorization': 'Bearer ' + SB_KEY
-}
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates'
         },
