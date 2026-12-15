@@ -5285,96 +5285,110 @@ adminSec.appendChild(card);
 refreshAdminUserDropdown();
 }
 }
-window.refreshAdminUserDropdown = async function() {
-var sel = document.getElementById('adminUserFilter');
-if (!sel) return;
-setDropdownMessage(sel, '⏳ Fetching users...');
-try {
-var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email,trades_json,updated_at', {
-  headers: {
-    'apikey': SB_KEY
-  }
-});
-  
-if (!res.ok) {
-setDropdownMessage(sel, '⚠️ Error loading users (' + res.status + ')');
-return;
-}
-var rows = await res.json();
-cloudUsersCache = {};
-var userList = [];
-for (var i = 0; i < rows.length; i++) {
-var uEmail = (rows[i].user_email || '').toLowerCase();
-if (!uEmail || uEmail === ADMIN_EMAIL) continue;
-cloudUsersCache[uEmail] = Array.isArray(rows[i].trades_json) ? rows[i].trades_json : [];
-userList.push(uEmail);
-}
-if (userList.length === 0) {
-setDropdownMessage(sel, 'No other users synced yet (0 users)');
-return;
-}
-setDropdownMessage(sel, '-- Select a User (' + userList.length + ' available) --');
-for (var j = 0; j < userList.length; j++) {
-var em = userList[j];
-var opt = document.createElement('option');
-opt.value = em;
-opt.textContent = em + ' (' + cloudUsersCache[em].length + ' trades)';
-sel.appendChild(opt);
-}
-} catch (e) {
-setDropdownMessage(sel, '⚠️ Network error — click ↻ Load Users');
-}
-};
-window.loadSelectedUserStats = function() {
-var sel = document.getElementById('adminUserFilter');
-var box = document.getElementById('adminSelectedUserBox');
-if (!sel || !box) return;
-var chosen = sel.value;
-if (!chosen || !cloudUsersCache[chosen]) {
-box.style.display = 'none';
-return;
-}
-var list = cloudUsersCache[chosen];
-var closed = list.filter(function(t) { return !t.open; });
-var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
-var netPnl = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
-var wr = closed.length ? ((wins.length / closed.length) * 100).toFixed(1) : '0';
-document.getElementById('admUsrEmail').textContent = chosen;
-document.getElementById('admUsrTrades').textContent = list.length + ' (' + closed.length + ' closed)';
-document.getElementById('admUsrWinRate').textContent = wr + '%';
-var pnlEl = document.getElementById('admUsrPnl');
-pnlEl.textContent = (netPnl >= 0 ? '+$' : '-$') + Math.abs(netPnl).toFixed(2);
-pnlEl.className = netPnl >= 0 ? 'win' : 'loss';
-var tbody = document.getElementById('admUsrTradesBody');
-if (tbody) {
-tbody.innerHTML = '';
-if (!list.length) {
-var emptyTr = document.createElement('tr');
-var emptyTd = document.createElement('td');
-emptyTd.colSpan = 6;
-emptyTd.style.cssText = 'text-align:center; color:var(--muted);';
-emptyTd.textContent = 'No trades recorded for this user.';
-emptyTr.appendChild(emptyTd);
-tbody.appendChild(emptyTr);
-} else {
-for (var k = 0; k < list.length; k++) {
-var t = list[k];
-var p = parseFloat(t.pnl) || 0;
-var tr = document.createElement('tr');
-var side = t.dir || t.side || '—';
-          tr.innerHTML =
-            '<td>' + (t.dat || '—') + '</td>' +
-            '<td><strong>' + (t.pair || t.sym || '—') + '</strong></td>' +
-            '<td>' + side + '</td>' +
-            '<td>' + (t.lot || t.lots || '—') + '</td>' +
-            '<td>' + (t.open ? 'OPEN' : 'CLOSED') + '</td>' +
-            '<td class="' + (p >= 0 ? 'win' : 'loss') + '">' + (p >= 0 ? '+$' : '-$') + Math.abs(p).toFixed(2) + '</td>';
-tbody.appendChild(tr);
-}
-}
-}
-box.style.display = 'block';
-};
+  window.refreshAdminUserDropdown = async function() {
+    var sel = document.getElementById('adminUserFilter');
+    var box = document.getElementById('adminSelectedUserBox');
+    if (box) box.style.display = 'none'; // Always keep user stats hidden on load
+    if (!sel) return;
+
+    setDropdownMessage(sel, '⏳ Fetching user list...');
+    try {
+      // Only fetch user_email list (do NOT load any user trades yet)
+      var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email', {
+        headers: {
+          'apikey': SB_KEY
+        }
+      });
+      if (!res.ok) {
+        setDropdownMessage(sel, '⚠️ Error loading users (' + res.status + ')');
+        return;
+      }
+      var rows = await res.json();
+      var userList = [];
+      for (var i = 0; i < rows.length; i++) {
+        var uEmail = (rows[i].user_email || '').toLowerCase();
+        if (!uEmail || uEmail === ADMIN_EMAIL) continue;
+        userList.push(uEmail);
+      }
+      if (userList.length === 0) {
+        setDropdownMessage(sel, 'No other users found (0 users)');
+        return;
+      }
+      setDropdownMessage(sel, '-- Select a User (' + userList.length + ' available) --');
+      for (var j = 0; j < userList.length; j++) {
+        var opt = document.createElement('option');
+        opt.value = userList[j];
+        opt.textContent = userList[j];
+        sel.appendChild(opt);
+      }
+    } catch (e) {
+      setDropdownMessage(sel, '⚠️ Network error — click ↻ Load Users');
+    }
+  };
+
+  window.loadSelectedUserStats = async function() {
+    var sel = document.getElementById('adminUserFilter');
+    var box = document.getElementById('adminSelectedUserBox');
+    if (!sel || !box) return;
+
+    var chosen = sel.value;
+    if (!chosen) {
+      box.style.display = 'none';
+      return;
+    }
+
+    // Fetch stats ONLY for the specific user you just selected
+    box.style.display = 'block';
+    document.getElementById('admUsrEmail').textContent = chosen + ' (Loading...)';
+    document.getElementById('admUsrTrades').textContent = '—';
+    document.getElementById('admUsrWinRate').textContent = '—';
+    document.getElementById('admUsrPnl').textContent = '—';
+
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(chosen) + '&select=trades_json', {
+        headers: {
+          'apikey': SB_KEY
+        }
+      });
+      if (!res.ok) return;
+      var rows = await res.json();
+      var list = (Array.isArray(rows) && rows.length && Array.isArray(rows[0].trades_json)) ? rows[0].trades_json : [];
+
+      var closed = list.filter(function(t) { return !t.open; });
+      var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
+      var netPnl = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+      var wr = closed.length ? ((wins.length / closed.length) * 100).toFixed(1) : '0';
+
+      document.getElementById('admUsrEmail').textContent = chosen;
+      document.getElementById('admUsrTrades').textContent = list.length + ' (' + closed.length + ' closed)';
+      document.getElementById('admUsrWinRate').textContent = wr + '%';
+      var pnlEl = document.getElementById('admUsrPnl');
+      pnlEl.textContent = (netPnl >= 0 ? '+$' : '-$') + Math.abs(netPnl).toFixed(2);
+      pnlEl.className = netPnl >= 0 ? 'win' : 'loss';
+
+      var tbody = document.getElementById('admUsrTradesBody');
+      if (tbody) {
+        tbody.innerHTML = '';
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No trades recorded for this user.</td></tr>';
+        } else {
+          for (var k = 0; k < list.length; k++) {
+            var t = list[k];
+            var p = parseFloat(t.pnl) || 0;
+            var tr = document.createElement('tr');
+            var side = t.dir || t.side || '—';
+            tr.innerHTML =
+              '<td>' + (t.dat || '—') + '</td>' +
+              '<td><strong>' + (t.pair || t.sym || '—') + '</strong></td>' +
+              '<td>' + side + '</td>' +
+              '<td>' + (t.lot || t.lots || '—') + '</td>' +
+              '<td>' + (t.open ? 'OPEN' : 'CLOSED') + '</td>' +
+              '<td class="' + (p >= 0 ? 'win' : 'loss') + '">' + (p >= 0 ? '+$' : '-$') + Math.abs(p).toFixed(2) + '</td>';
+            tbody.appendChild(tr);
+          }
+        }
+      }
+    } catch (e) {}
 enforceAdminAccess();
 setInterval(enforceAdminAccess, 600);
 })();
