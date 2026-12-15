@@ -128,101 +128,117 @@
     .footer-bottom { border-top: 1px solid var(--border); padding-top: 22px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 0.82rem; }
     .win { color: #00ff88; font-weight: 700; }
     .loss { color: #ff2a5f; font-weight: 700; }
-  </style>
-  <link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://gstatic.com" crossorigin>
-<link href="https://googleapis.com" rel="stylesheet">
+  <style id="pro-landing-theme">
+  :root {
+    --bg: #03060a !important;
+    --card: #0a111a !important;
+    --card-elev: #101b28 !important;
+    --border: rgba(255, 255, 255, 0.1) !important;
+    --accent: #00e699 !important;
+    --neon-red: #ff3b6b !important;
+  }
 
-<style id="pro-landing-theme">
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    letter-spacing: -0.015em;
-    -webkit-font-smoothing: antialiased;
+    background-color: #03060a !important;
+    background-image:
+      radial-gradient(ellipse 85% 50% at 50% -12%, rgba(0, 230, 153, 0.24), transparent 65%),
+      radial-gradient(ellipse 60% 45% at 88% 12%, rgba(56, 189, 248, 0.16), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 10% 35%, rgba(255, 59, 107, 0.1), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px !important;
   }
 
-  .price-amount, .win, .loss, .mock-kpi strong, .podium-card .win {
-    font-family: 'JetBrains Mono', monospace !important;
-    font-variant-numeric: tabular-nums;
-  }
-
+  /* Floating Glass Navigation Bar */
   header {
-    background: rgba(4, 9, 8, 0.78) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    border-bottom: 1px solid rgba(0, 255, 136, 0.16) !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    background: rgba(6, 11, 18, 0.72) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
   }
 
   .logo-icon {
-    box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+    background: linear-gradient(135deg, #00e699 0%, #38bdf8 100%) !important;
+    box-shadow: 0 0 24px rgba(0, 230, 153, 0.5);
   }
 
+  /* Dramatic Hero Glow & Gradient Typography */
+  .hero {
+    padding: 115px 20px 95px !important;
+    position: relative;
+  }
+  .pill-badge {
+    background: linear-gradient(90deg, rgba(0, 230, 153, 0.14), rgba(56, 189, 248, 0.14)) !important;
+    border: 1px solid rgba(0, 230, 153, 0.45) !important;
+    color: #a7f3d0 !important;
+    box-shadow: 0 0 24px rgba(0, 230, 153, 0.2);
+  }
+  .hero h1 {
+    font-size: clamp(2.7rem, 5.8vw, 4.6rem) !important;
+    letter-spacing: -0.035em !important;
+    line-height: 1.08 !important;
+  }
+  .neon-green {
+    background: linear-gradient(90deg, #00e699 0%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none !important;
+    filter: drop-shadow(0 0 22px rgba(0, 230, 153, 0.35));
+  }
+
+  /* High-Impact Glossy Buttons */
   .btn-primary {
-    box-shadow: 0 6px 24px rgba(0, 255, 136, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
-    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+    background: linear-gradient(135deg, #00e699 0%, #0ea5e9 100%) !important;
+    color: #02120c !important;
+    font-weight: 800 !important;
+    box-shadow: 0 8px 30px rgba(0, 230, 153, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    transition: all 0.2s ease !important;
   }
   .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(0, 255, 136, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 38px rgba(0, 230, 153, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
   }
 
   .btn-red {
-    box-shadow: 0 6px 24px rgba(255, 42, 95, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
-    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+    background: linear-gradient(135deg, #ff3b6b 0%, #e11d48 100%) !important;
+    box-shadow: 0 8px 28px rgba(255, 59, 107, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+    transition: all 0.2s ease !important;
   }
   .btn-red:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(255, 42, 95, 0.48) !important;
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 36px rgba(255, 59, 107, 0.55) !important;
   }
 
-  .btn-outline {
-    transition: all 0.18s ease !important;
-  }
-  .btn-outline:hover {
-    transform: translateY(-1px);
-    background: rgba(0, 255, 136, 0.06) !important;
-  }
-
+  /* Institutional Bento Cards, Mockups & Pricing */
   .mockup-frame, .info-card, .price-card, .contact-form-box, .contact-item {
-    background: linear-gradient(165deg, rgba(14, 26, 21, 0.92) 0%, rgba(7, 13, 11, 0.98) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.09) !important;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    background: linear-gradient(160deg, rgba(18, 28, 42, 0.92) 0%, rgba(8, 13, 20, 0.98) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
   }
-
   .mockup-frame:hover, .info-card:hover, .price-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(0, 255, 136, 0.38) !important;
-    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.68), 0 0 28px rgba(0, 255, 136, 0.12) !important;
+    transform: translateY(-6px);
+    border-color: rgba(0, 230, 153, 0.5) !important;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 0 0 36px rgba(0, 230, 153, 0.18) !important;
   }
 
   .price-card.popular {
-    border: 1.5px solid rgba(0, 255, 136, 0.65) !important;
-    box-shadow: 0 22px 54px rgba(0, 255, 136, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-  }
-
-  .price-btn {
-    transition: all 0.18s ease !important;
-  }
-  .price-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(0, 255, 136, 0.28);
+    background: linear-gradient(165deg, rgba(16, 36, 34, 0.96) 0%, rgba(8, 14, 22, 0.99) 100%) !important;
+    border: 2px solid #00e699 !important;
+    box-shadow: 0 26px 68px rgba(0, 230, 153, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
   }
 
   .cta-banner {
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(0, 255, 136, 0.22) !important;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(0, 230, 153, 0.28), transparent 65%),
+      linear-gradient(180deg, #0d1824 0%, #060b12 100%) !important;
+    border: 1px solid rgba(0, 230, 153, 0.4) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75) !important;
   }
-
-  .field-group input:focus, .field-group textarea:focus {
-    outline: none !important;
-    border-color: var(--accent) !important;
-    box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.16);
-  }
-
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 255, 136, 0.45); }
 </style>
 </head>
 <body>
