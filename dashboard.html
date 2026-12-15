@@ -5089,7 +5089,7 @@ function handleUpiPayClick() {
 <script>
 (function initCrossDeviceTradeSync() {
   var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
-  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkwB';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
   var STORAGE_KEY = 'p2p_fx_terminal_trades';
 
   function getLoggedUserEmail() {
@@ -5112,12 +5112,12 @@ function handleUpiPayClick() {
 
 
     try {
-            var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(email) + '&select=trades_json', {
+                  var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(email) + '&select=trades_json', {
         headers: {
-          'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY
+          'apikey': SB_KEY
         }
       });
+
       if (!res.ok) return;
       var rows = await res.json();
       if (Array.isArray(rows) && rows.length && Array.isArray(rows[0].trades_json)) {
@@ -5144,14 +5144,14 @@ function handleUpiPayClick() {
 
     var localTrades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     try {
-            await fetch(SB_URL + '/rest/v1/user_trades?on_conflict=user_email', {
+                  await fetch(SB_URL + '/rest/v1/user_trades?on_conflict=user_email', {
         method: 'POST',
         headers: {
           'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY,
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates'
         },
+                    
         body: JSON.stringify({
           user_email: email,
           trades_json: localTrades,
