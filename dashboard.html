@@ -2672,7 +2672,7 @@ document.getElementById('pPr').textContent = c === 'y' ? '$10.99' : '$12.99';
 document.getElementById('ePr').textContent = c === 'y' ? '$19.99' : '$24.99';
 }
 function exportCsv() { alert('Exporting trades to CSV...'); }
-drawBt();
+if (typeof drawBt === 'function') drawBt();
 renderAll();
 </script>
 <script>
