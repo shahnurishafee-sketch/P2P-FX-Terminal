@@ -23,99 +23,88 @@
     .step { display: none; }
     .step.active { display: block; }
     .right-box { margin: 20px; border-radius: 20px; padding: 40px; background: radial-gradient(circle at top right, rgba(255,42,95,0.16), #08110e 70%); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; }
+  </style>
   <style id="pro-auth-theme">
-  body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    background-color: #03060a !important;
-    background-image:
-      radial-gradient(circle at 22% 18%, rgba(0, 230, 153, 0.2), transparent 48%),
-      radial-gradient(circle at 80% 82%, rgba(56, 189, 248, 0.16), transparent 52%),
-      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px !important;
-  }
-
-  .badge {
-    background: linear-gradient(135deg, #00e699 0%, #38bdf8 100%) !important;
-    box-shadow: 0 0 24px rgba(0, 230, 153, 0.5);
-  }
-
-  /* Dramatic Glassmorphic Login Vault */
-  .form-wrap {
-    max-width: 440px !important;
-    background: linear-gradient(165deg, rgba(18, 28, 42, 0.92) 0%, rgba(8, 13, 20, 0.98) 100%) !important;
-    backdrop-filter: blur(22px) !important;
-    -webkit-backdrop-filter: blur(22px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-radius: 24px !important;
-    padding: 38px 34px !important;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 230, 153, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .form-wrap::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, #00e699, #38bdf8, #ff3b6b);
-  }
-
-  .form-wrap h2 {
-    font-size: 1.55rem !important;
-    font-weight: 800 !important;
-    margin-bottom: 6px;
-  }
-
-  input {
-    background: rgba(4, 8, 14, 0.95) !important;
-    border: 1px solid rgba(255, 255, 255, 0.13) !important;
-    border-radius: 12px !important;
-    padding: 14px 16px !important;
-    transition: all 0.2s ease;
-  }
-
-  input:focus {
-    border-color: #00e699 !important;
-    box-shadow: 0 0 0 4px rgba(0, 230, 153, 0.2) !important;
-  }
-
-  .btn {
-    background: linear-gradient(135deg, #00e699 0%, #0ea5e9 100%) !important;
-    color: #02120c !important;
-    font-weight: 800 !important;
-    border-radius: 12px !important;
-    padding: 14px !important;
-    font-size: 0.98rem !important;
-    box-shadow: 0 8px 28px rgba(0, 230, 153, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-    transition: all 0.2s ease !important;
-  }
-
-  .btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 36px rgba(0, 230, 153, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
-  }
-
-  /* High-Contrast Showcase Right Panel */
-  .right-box {
-    margin: 24px !important;
-    border-radius: 26px !important;
-    padding: 52px !important;
-    background:
-      radial-gradient(circle at 82% 15%, rgba(0, 230, 153, 0.26), transparent 55%),
-      radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.2), transparent 55%),
-      linear-gradient(160deg, #0e1826 0%, #050910 100%) !important;
-    border: 1px solid rgba(0, 230, 153, 0.3) !important;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-  }
-
-  .right-box h1 {
-    font-size: 2.5rem !important;
-    font-weight: 800 !important;
-    line-height: 1.15 !important;
-     }
-</style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      background-color: #03060a !important;
+      background-image:
+        radial-gradient(circle at 22% 18%, rgba(0, 230, 153, 0.2), transparent 48%),
+        radial-gradient(circle at 80% 82%, rgba(56, 189, 248, 0.16), transparent 52%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px !important;
+    }
+    .badge {
+      background: linear-gradient(135deg, #00e699 0%, #38bdf8 100%) !important;
+      box-shadow: 0 0 24px rgba(0, 230, 153, 0.5);
+    }
+    .form-wrap {
+      max-width: 440px !important;
+      background: linear-gradient(165deg, rgba(18, 28, 42, 0.92) 0%, rgba(8, 13, 20, 0.98) 100%) !important;
+      backdrop-filter: blur(22px) !important;
+      -webkit-backdrop-filter: blur(22px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-radius: 24px !important;
+      padding: 38px 34px !important;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 230, 153, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      position: relative;
+      overflow: hidden;
+    }
+    .form-wrap::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #00e699, #38bdf8, #ff3b6b);
+    }
+    .form-wrap h2 {
+      font-size: 1.55rem !important;
+      font-weight: 800 !important;
+      margin-bottom: 6px;
+    }
+    input {
+      background: rgba(4, 8, 14, 0.95) !important;
+      border: 1px solid rgba(255, 255, 255, 0.13) !important;
+      border-radius: 12px !important;
+      padding: 14px 16px !important;
+      transition: all 0.2s ease;
+    }
+    input:focus {
+      border-color: #00e699 !important;
+      box-shadow: 0 0 0 4px rgba(0, 230, 153, 0.2) !important;
+    }
+    .btn {
+      background: linear-gradient(135deg, #00e699 0%, #0ea5e9 100%) !important;
+      color: #02120c !important;
+      font-weight: 800 !important;
+      border-radius: 12px !important;
+      padding: 14px !important;
+      font-size: 0.98rem !important;
+      box-shadow: 0 8px 28px rgba(0, 230, 153, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+      transition: all 0.2s ease !important;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 230, 153, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    }
+    .right-box {
+      margin: 24px !important;
+      border-radius: 26px !important;
+      padding: 52px !important;
+      background:
+        radial-gradient(circle at 82% 15%, rgba(0, 230, 153, 0.26), transparent 55%),
+        radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.2), transparent 55%),
+        linear-gradient(160deg, #0e1826 0%, #050910 100%) !important;
+      border: 1px solid rgba(0, 230, 153, 0.3) !important;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    .right-box h1 {
+      font-size: 2.5rem !important;
+      font-weight: 800 !important;
+      line-height: 1.15 !important;
+    }
+  </style>
 </head>
 <body>
   <div class="left-box">
@@ -136,7 +125,7 @@
         <h2>Verify your email</h2>
         <p style="color:var(--muted); font-size:0.9rem;">Enter the 6-digit OTP sent to <strong id="displayEmail" style="color:#fff;"></strong></p>
         <input type="text" id="otpInput" maxlength="6" placeholder="000000" style="text-align:center; letter-spacing:8px; font-size:1.3rem; font-weight:800;">
-        <button type="button" class="btn" onclick="verifyOtpNow()">Verify OTP →</button>
+        <button type="button" id="verifyOtpBtn" class="btn" onclick="verifyOtpNow()">Verify OTP →</button>
       </div>
 
       <div id="stepCreds" class="step">
@@ -146,7 +135,7 @@
         <input type="text" id="traderName" placeholder="e.g. Shafee Trader">
         <label>Create Password</label>
         <input type="password" id="traderPass" placeholder="Minimum 6 characters">
-        <button type="button" class="btn" onclick="saveCredsNow()">Open Dashboard →</button>
+        <button type="button" id="saveCredsBtn" class="btn" onclick="saveCredsNow()">Open Dashboard →</button>
       </div>
     </div>
 
@@ -162,6 +151,9 @@
     const EMAILJS_SERVICE_ID = "service_jhrexhn";
     const EMAILJS_TEMPLATE_ID = "template_nvk725d";
 
+    const SB_URL = "https://supabase.co";
+    const SB_KEY = "sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB";
+
     let generatedOtp = "";
     let activeEmail = "";
 
@@ -176,14 +168,21 @@
       document.getElementById(id).classList.add('active');
     }
 
+    function saveSessionAndGo(userObj) {
+      const payload = JSON.stringify({
+        email: userObj.email,
+        name: userObj.name,
+        createdAt: userObj.created_at || userObj.createdAt || new Date().toISOString()
+      });
+      sessionStorage.setItem('p2p_fx_session', payload);
+      try { localStorage.setItem('p2p_fx_session', payload); } catch (e) {}
+      window.location.href = "dashboard.html";
+    }
+
     async function sendOtpNow() {
       activeEmail = document.getElementById('userEmail').value.trim().toLowerCase();
       if (!activeEmail || !activeEmail.includes('@')) {
         showStatus("Please enter a valid email address.", "err");
-        return;
-      }
-      if (EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY") {
-        showStatus("Paste your EmailJS Public Key into auth.html first!", "err");
         return;
       }
 
@@ -218,33 +217,81 @@
       }
     }
 
-    function verifyOtpNow() {
+    async function verifyOtpNow() {
       if (document.getElementById('otpInput').value.trim() !== generatedOtp) {
         showStatus("Invalid OTP. Please check your email and try again.", "err");
         return;
       }
-      const users = JSON.parse(localStorage.getItem('p2p_fx_users')) || {};
-      if (users[activeEmail]) {
-        localStorage.setItem('p2p_fx_session', JSON.stringify(users[activeEmail]));
-        window.location.href = "dashboard.html";
-      } else {
-        showStatus("Email verified! Create your credentials below.", "ok");
-        switchStep('stepCreds');
+
+      const btn = document.getElementById('verifyOtpBtn');
+      btn.disabled = true;
+      btn.textContent = "Checking account...";
+
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/users?email=eq.${encodeURIComponent(activeEmail)}&select=email,name,created_at`, {
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`
+          }
+        });
+
+        if (!res.ok) throw new Error(`Database error (${res.status})`);
+        const rows = await res.json();
+
+        if (Array.isArray(rows) && rows.length > 0) {
+          showStatus("Welcome back! Loading your terminal...", "ok");
+          saveSessionAndGo(rows[0]);
+        } else {
+          showStatus("Email verified! Create your credentials below.", "ok");
+          switchStep('stepCreds');
+        }
+      } catch (err) {
+        showStatus("Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify OTP →";
       }
     }
 
-    function saveCredsNow() {
+    async function saveCredsNow() {
       const name = document.getElementById('traderName').value.trim();
       const password = document.getElementById('traderPass').value;
       if (!name || password.length < 6) {
         showStatus("Enter a name and password (minimum 6 characters).", "err");
         return;
       }
-      const users = JSON.parse(localStorage.getItem('p2p_fx_users')) || {};
-      users[activeEmail] = { email: activeEmail, name, password, createdAt: new Date().toISOString() };
-      localStorage.setItem('p2p_fx_users', JSON.stringify(users));
-      localStorage.setItem('p2p_fx_session', JSON.stringify(users[activeEmail]));
-      window.location.href = "dashboard.html";
+
+      const btn = document.getElementById('saveCredsBtn');
+      btn.disabled = true;
+      btn.textContent = "Saving account...";
+
+      const newUser = {
+        email: activeEmail,
+        name: name,
+        password: password,
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/users?on_conflict=email`, {
+          method: "POST",
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates"
+          },
+          body: JSON.stringify(newUser)
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+        saveSessionAndGo(newUser);
+      } catch (err) {
+        showStatus("Could not save account: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Open Dashboard →";
+      }
     }
   </script>
 </body>
