@@ -5784,6 +5784,873 @@ function handleUpiPayClick() {
   setInterval(applyProIcons, 800);
 })();
 </script>
+  <!-- === P2P FX TERMINAL: ALL-IN-ONE PRO FEATURE SUITE (4 PARTS) === -->
+<script id="p2p-pro-addons-suite">
+(function initP2PProAddons() {
+  // 1. PROP FIRM CHALLENGE & DRAWDOWN TRACKER (#v-tools)
+  var toolsView = document.getElementById('v-tools');
+  if (toolsView && !document.getElementById('propFirmCard')) {
+    var savedCfg = {};
+    try { savedCfg = JSON.parse(localStorage.getItem('p2p_fx_prop_cfg') || '{}'); } catch (e) {}
+
+    var pfCard = document.createElement('div');
+    pfCard.id = 'propFirmCard';
+    pfCard.className = 'card';
+    pfCard.style.borderColor = 'var(--green)';
+    pfCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>🏆 Prop Firm Challenge & Drawdown Tracker</span> <span class="tag-g" style="margin-left:8px;">LIVE GUARDIAN</span></div>' +
+        '<button type="button" class="btn-o" style="padding:4px 10px; font-size:0.75rem;" onclick="savePropFirmSettings()">💾 Save Rules</button>' +
+      '</div>' +
+      '<div class="g4" style="gap:10px; margin-bottom:14px;">' +
+        '<div><small style="color:var(--muted);">CHALLENGE SIZE ($)</small><input type="number" id="pfSize" value="' + (savedCfg.size || 100000) + '" onchange="updatePropFirmStats()"></div>' +
+        '<div><small style="color:var(--muted);">PROFIT TARGET (%)</small><input type="number" step="0.5" id="pfTargetPct" value="' + (savedCfg.target || 8) + '" onchange="updatePropFirmStats()"></div>' +
+        '<div><small style="color:var(--muted);">MAX DAILY LOSS (%)</small><input type="number" step="0.5" id="pfDailyPct" value="' + (savedCfg.daily || 5) + '" onchange="updatePropFirmStats()"></div>' +
+        '<div><small style="color:var(--muted);">MAX TOTAL DRAWDOWN (%)</small><input type="number" step="0.5" id="pfMaxDdPct" value="' + (savedCfg.maxDd || 10) + '" onchange="updatePropFirmStats()"></div>' +
+      '</div>' +
+      '<div class="g3" style="gap:12px;">' +
+        '<div class="mini">' +
+          '<div style="display:flex; justify-content:space-between;"><small>PROFIT TARGET PROGRESS</small><strong id="pfTargetLbl" class="win">$0 / $8,000</strong></div>' +
+          '<div style="height:8px; background:var(--card); border-radius:99px; overflow:hidden; margin-top:8px;"><div id="pfTargetBar" style="height:100%; width:0%; background:var(--green); transition:width 0.3s;"></div></div>' +
+        '</div>' +
+        '<div class="mini">' +
+          '<div style="display:flex; justify-content:space-between;"><small>TODAY\'S DAILY LOSS BUFFER</small><strong id="pfDailyLbl" class="win">$5,000 Left</strong></div>' +
+          '<div style="height:8px; background:var(--card); border-radius:99px; overflow:hidden; margin-top:8px;"><div id="pfDailyBar" style="height:100%; width:0%; background:var(--red); transition:width 0.3s;"></div></div>' +
+        '</div>' +
+        '<div class="mini">' +
+          '<div style="display:flex; justify-content:space-between;"><small>MAX DRAWDOWN BUFFER</small><strong id="pfMaxDdLbl" class="win">$10,000 Left</strong></div>' +
+          '<div style="height:8px; background:var(--card); border-radius:99px; overflow:hidden; margin-top:8px;"><div id="pfMaxDdBar" style="height:100%; width:0%; background:var(--red); transition:width 0.3s;"></div></div>' +
+        '</div>' +
+      '</div>';
+    toolsView.insertBefore(pfCard, toolsView.firstChild);
+  }
+
+  window.savePropFirmSettings = function() {
+    var cfg = {
+      size: parseFloat(document.getElementById('pfSize').value) || 100000,
+      target: parseFloat(document.getElementById('pfTargetPct').value) || 8,
+      daily: parseFloat(document.getElementById('pfDailyPct').value) || 5,
+      maxDd: parseFloat(document.getElementById('pfMaxDdPct').value) || 10
+    };
+    localStorage.setItem('p2p_fx_prop_cfg', JSON.stringify(cfg));
+    updatePropFirmStats();
+    alert('Prop Firm rules saved!');
+  };
+
+  window.updatePropFirmStats = function() {
+    if (!document.getElementById('pfSize')) return;
+    var size = parseFloat(document.getElementById('pfSize').value) || 100000;
+    var targetUsd = size * ((parseFloat(document.getElementById('pfTargetPct').value) || 8) / 100);
+    var dailyLimit = size * ((parseFloat(document.getElementById('pfDailyPct').value) || 5) / 100);
+    var maxDdLimit = size * ((parseFloat(document.getElementById('pfMaxDdPct').value) || 10) / 100);
+
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var todayStr = new Date().toISOString().slice(0, 10);
+    var totalNet = 0, todayNet = 0;
+    for (var i = 0; i < list.length; i++) {
+      var p = parseFloat(list[i].pnl) || 0;
+      totalNet += p;
+      if (list[i].dat === todayStr) todayNet += p;
+    }
+
+    var targetPct = Math.max(0, Math.min(100, (totalNet / Math.max(1, targetUsd)) * 100));
+    document.getElementById('pfTargetLbl').textContent = (totalNet >= 0 ? '+$' : '-$') + Math.abs(totalNet).toFixed(0) + ' / $' + targetUsd.toFixed(0);
+    document.getElementById('pfTargetLbl').className = totalNet >= 0 ? 'win' : 'loss';
+    document.getElementById('pfTargetBar').style.width = targetPct + '%';
+
+    var todayLossUsed = todayNet < 0 ? Math.abs(todayNet) : 0;
+    var dailyLeft = Math.max(0, dailyLimit - todayLossUsed);
+    document.getElementById('pfDailyLbl').textContent = '$' + dailyLeft.toFixed(0) + ' Left';
+    document.getElementById('pfDailyLbl').className = dailyLeft < dailyLimit * 0.3 ? 'loss' : 'win';
+    document.getElementById('pfDailyBar').style.width = Math.min(100, (todayLossUsed / Math.max(1, dailyLimit)) * 100) + '%';
+
+    var totalLossUsed = totalNet < 0 ? Math.abs(totalNet) : 0;
+    var maxDdLeft = Math.max(0, maxDdLimit - totalLossUsed);
+    document.getElementById('pfMaxDdLbl').textContent = '$' + maxDdLeft.toFixed(0) + ' Left';
+    document.getElementById('pfMaxDdLbl').className = maxDdLeft < maxDdLimit * 0.3 ? 'loss' : 'win';
+    document.getElementById('pfMaxDdBar').style.width = Math.min(100, (totalLossUsed / Math.max(1, maxDdLimit)) * 100) + '%';
+  };
+  // 2. PRE-TRADE EXECUTION CHECKLIST (#v-tools)
+  var pfCardRef = document.getElementById('propFirmCard');
+  if (toolsView && pfCardRef && !document.getElementById('preTradeChecklistCard')) {
+    var defaultRules = [
+      'Higher timeframe (4H / 1H) market structure & bias confirmed',
+      'No Red-Folder high-impact news within next 30 minutes',
+      'Clean liquidity sweep or key POI retest present',
+      'Minimum 1:2 Risk-to-Reward ratio with hard Stop Loss set',
+      'Position size strictly within max daily risk limit'
+    ];
+    var rules = JSON.parse(localStorage.getItem('p2p_fx_checklist_rules') || 'null') || defaultRules;
+
+    var chkCard = document.createElement('div');
+    chkCard.id = 'preTradeChecklistCard';
+    chkCard.className = 'card';
+    chkCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>✅ Pre-Trade Execution Checklist</span> <span id="chkScoreTag" class="tag-r" style="margin-left:8px;">0% READY</span></div>' +
+        '<div style="display:flex; gap:6px;">' +
+          '<button type="button" class="btn-o" style="padding:4px 9px; font-size:0.74rem;" onclick="addChecklistRule()">+ Add Rule</button>' +
+          '<button type="button" class="btn-o" style="padding:4px 9px; font-size:0.74rem;" onclick="resetChecklistTicks()">↺ Reset</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="chkRulesList" style="display:flex; flex-direction:column; gap:8px;"></div>';
+    toolsView.insertBefore(chkCard, pfCardRef.nextSibling);
+
+    window.renderChecklist = function() {
+      var box = document.getElementById('chkRulesList');
+      if (!box) return;
+      box.innerHTML = rules.map(function(r, idx) {
+        return '<label class="mini" style="display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;">' +
+          '<span style="display:flex; align-items:center; gap:10px;"><input type="checkbox" class="p2p-chk-item" style="width:16px; height:16px; margin:0;" onchange="updateChecklistScore()"> <span>' + r + '</span></span>' +
+          '<button type="button" class="btn-o" style="padding:2px 7px; font-size:0.7rem; color:var(--red);" onclick="event.preventDefault(); removeChecklistRule(' + idx + ')">✕</button>' +
+        '</label>';
+      }).join('');
+      updateChecklistScore();
+    };
+
+    window.updateChecklistScore = function() {
+      var items = document.querySelectorAll('.p2p-chk-item');
+      var checked = 0;
+      for (var i = 0; i < items.length; i++) if (items[i].checked) checked++;
+      var pct = items.length ? Math.round((checked / items.length) * 100) : 0;
+      var tag = document.getElementById('chkScoreTag');
+      if (tag) {
+        tag.textContent = pct + '% READY (' + checked + '/' + items.length + ')';
+        tag.className = pct >= 80 ? 'tag-g' : 'tag-r';
+      }
+    };
+
+    window.addChecklistRule = function() {
+      var txt = prompt('Enter new pre-trade checklist rule:');
+      if (!txt || !txt.trim()) return;
+      rules.push(txt.trim());
+      localStorage.setItem('p2p_fx_checklist_rules', JSON.stringify(rules));
+      renderChecklist();
+    };
+
+    window.removeChecklistRule = function(idx) {
+      rules.splice(idx, 1);
+      localStorage.setItem('p2p_fx_checklist_rules', JSON.stringify(rules));
+      renderChecklist();
+    };
+
+    window.resetChecklistTicks = function() {
+      var items = document.querySelectorAll('.p2p-chk-item');
+      for (var i = 0; i < items.length; i++) items[i].checked = false;
+      updateChecklistScore();
+    };
+
+    renderChecklist();
+  }
+
+  // 3. DASHBOARD STREAK & CONSISTENCY BADGES (#v-dashboard)
+  var dashView = document.getElementById('v-dashboard');
+  if (dashView && !document.getElementById('dashStreakStrip')) {
+    var strip = document.createElement('div');
+    strip.id = 'dashStreakStrip';
+    strip.className = 'g3';
+    strip.style.marginBottom = '16px';
+    strip.innerHTML =
+      '<div class="mini"><small>🔥 CURRENT STREAK</small><strong id="stCurStreak">0 Trades</strong></div>' +
+      '<div class="mini"><small>🏅 BEST WIN STREAK</small><strong id="stBestStreak" class="win">0 Wins</strong></div>' +
+      '<div class="mini"><small>🧠 RULE DISCIPLINE</small><strong id="stDiscRate" class="win">100%</strong></div>';
+    dashView.insertBefore(strip, dashView.children[1] || null);
+  }
+
+  window.updateDashboardStreaks = function() {
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }).slice().reverse() : [];
+    var curStreak = 0, bestWin = 0, runWin = 0, disc = 0;
+
+    for (var i = 0; i < closed.length; i++) {
+      var p = parseFloat(closed[i].pnl) || 0;
+      if (p > 0) {
+        runWin++;
+        if (runWin > bestWin) bestWin = runWin;
+        curStreak = curStreak >= 0 ? curStreak + 1 : 1;
+      } else if (p < 0) {
+        runWin = 0;
+        curStreak = curStreak <= 0 ? curStreak - 1 : -1;
+      }
+      var emo = String(closed[i].emo || 'Disciplined').toLowerCase();
+      if (emo === 'disciplined' || emo === 'confident') disc++;
+    }
+
+    var cEl = document.getElementById('stCurStreak');
+    var bEl = document.getElementById('stBestStreak');
+    var dEl = document.getElementById('stDiscRate');
+    if (cEl) {
+      cEl.textContent = curStreak > 0 ? ('+' + curStreak + ' Win' + (curStreak > 1 ? 's' : '')) : (curStreak < 0 ? (curStreak + ' Loss' + (curStreak < -1 ? 'es' : '')) : '0 Trades');
+      cEl.className = curStreak >= 0 ? 'win' : 'loss';
+    }
+    if (bEl) bEl.textContent = bestWin + ' Win' + (bestWin === 1 ? '' : 's');
+    if (dEl) dEl.textContent = (closed.length ? Math.round((disc / closed.length) * 100) : 100) + '%';
+  };
+  // 4. SESSION & DAY-OF-WEEK PERFORMANCE MATRIX (#v-perf)
+  var perfView = document.getElementById('v-perf');
+  if (perfView && !document.getElementById('sessionMatrixCard')) {
+    var sCard = document.createElement('div');
+    sCard.id = 'sessionMatrixCard';
+    sCard.className = 'card';
+    sCard.innerHTML =
+      '<div class="card-h"><span>🌍 Session & Weekday Edge Breakdown</span><span class="tag-g">AUTO-DETECTED</span></div>' +
+      '<div class="g2" style="gap:14px;">' +
+        '<div><small style="color:var(--muted); font-weight:700;">BY TRADING SESSION (BASED ON OPEN TIME)</small><div id="perfSessionRows" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div></div>' +
+        '<div><small style="color:var(--muted); font-weight:700;">BY DAY OF WEEK</small><div id="perfWeekdayRows" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div></div>' +
+      '</div>';
+    perfView.appendChild(sCard);
+  }
+
+  window.renderSessionAndDayMatrix = function() {
+    var sBox = document.getElementById('perfSessionRows');
+    var wBox = document.getElementById('perfWeekdayRows');
+    if (!sBox || !wBox) return;
+
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var sessions = {
+      'Asian Session (00:00–12:59)': { w: 0, n: 0, pnl: 0 },
+      'London Session (13:00–17:59)': { w: 0, n: 0, pnl: 0 },
+      'New York / Overlap (18:00–23:59)': { w: 0, n: 0, pnl: 0 }
+    };
+    var days = { Mon: { w: 0, n: 0, pnl: 0 }, Tue: { w: 0, n: 0, pnl: 0 }, Wed: { w: 0, n: 0, pnl: 0 }, Thu: { w: 0, n: 0, pnl: 0 }, Fri: { w: 0, n: 0, pnl: 0 } };
+    var dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    for (var i = 0; i < closed.length; i++) {
+      var t = closed[i];
+      var pnl = parseFloat(t.pnl) || 0;
+      var hr = parseInt(String(t.openTime || '14:00').split(':')[0], 10);
+      var sKey = hr < 13 ? 'Asian Session (00:00–12:59)' : (hr < 18 ? 'London Session (13:00–17:59)' : 'New York / Overlap (18:00–23:59)');
+      sessions[sKey].n++;
+      sessions[sKey].pnl += pnl;
+      if (pnl > 0) sessions[sKey].w++;
+
+      if (t.dat) {
+        var dObj = new Date(t.dat + 'T12:00:00');
+        var dName = dayNames[dObj.getDay()];
+        if (days[dName]) {
+          days[dName].n++;
+          days[dName].pnl += pnl;
+          if (pnl > 0) days[dName].w++;
+        }
+      }
+    }
+
+    sBox.innerHTML = Object.keys(sessions).map(function(k) {
+      var st = sessions[k];
+      var wr = st.n ? Math.round((st.w / st.n) * 100) : 0;
+      return '<div class="mini" style="display:flex; justify-content:space-between; align-items:center;">' +
+        '<span>' + k + ' <small style="display:inline;">(' + st.n + 't • ' + wr + '% WR)</small></span>' +
+        '<strong class="' + (st.pnl >= 0 ? 'win' : 'loss') + '">' + (st.pnl >= 0 ? '+$' : '-$') + Math.abs(st.pnl).toFixed(2) + '</strong>' +
+      '</div>';
+    }).join('');
+
+    wBox.innerHTML = Object.keys(days).map(function(d) {
+      var st = days[d];
+      var wr = st.n ? Math.round((st.w / st.n) * 100) : 0;
+      return '<div class="mini" style="display:flex; justify-content:space-between; align-items:center;">' +
+        '<span><strong>' + d + '</strong> <small style="display:inline;">(' + st.n + ' trades • ' + wr + '% WR)</small></span>' +
+        '<strong class="' + (st.pnl >= 0 ? 'win' : 'loss') + '">' + (st.pnl >= 0 ? '+$' : '-$') + Math.abs(st.pnl).toFixed(2) + '</strong>' +
+      '</div>';
+    }).join('');
+  };
+  // 5. SMART DATA-DRIVEN AI DIAGNOSTIC COACH (Upgrades runAi)
+  window.runAi = function() {
+    if (typeof isPro !== 'undefined' && !isPro) { if (typeof go === 'function') go('sub'); return; }
+    var out = document.getElementById('aiOut');
+    if (!out) return;
+
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    if (!closed.length) {
+      out.innerHTML = '<div class="mini" style="border-color:var(--green);"><strong>AI Coach:</strong> Log at least 1 closed trade so I can analyze your symbol edge, emotional leaks, and win rate!</div>';
+      return;
+    }
+
+    var bySym = {};
+    var emoLeak = 0, emoCount = 0, wins = 0, net = 0;
+    for (var i = 0; i < closed.length; i++) {
+      var t = closed[i];
+      var p = parseFloat(t.pnl) || 0;
+      net += p;
+      if (p > 0) wins++;
+      bySym[t.sym] = (bySym[t.sym] || 0) + p;
+      var emo = String(t.emo || '').toLowerCase();
+      if (emo === 'fomo' || emo === 'revenge' || emo === 'hesitant') {
+        emoCount++;
+        if (p < 0) emoLeak += Math.abs(p);
+      }
+    }
+
+    var syms = Object.keys(bySym).sort(function(a, b) { return bySym[b] - bySym[a]; });
+    var bestSym = syms[0];
+    var worstSym = syms[syms.length - 1];
+    var wr = ((wins / closed.length) * 100).toFixed(1);
+
+    out.innerHTML =
+      '<div class="g3" style="gap:10px; margin-bottom:10px;">' +
+        '<div class="mini"><small>BEST PERFORMING PAIR</small><strong class="win">' + bestSym + ' (+$' + bySym[bestSym].toFixed(2) + ')</strong></div>' +
+        '<div class="mini"><small>WEAKEST PAIR</small><strong class="' + (bySym[worstSym] >= 0 ? 'win' : 'loss') + '">' + worstSym + ' (' + (bySym[worstSym] >= 0 ? '+$' : '-$') + Math.abs(bySym[worstSym]).toFixed(2) + ')</strong></div>' +
+        '<div class="mini"><small>EMOTIONAL LEAK COST</small><strong class="loss">-$' + emoLeak.toFixed(2) + ' (' + emoCount + ' trades)</strong></div>' +
+      '</div>' +
+      '<div class="mini" style="border-color:var(--green); line-height:1.6;">' +
+        '<strong>🤖 AI Diagnosis (' + closed.length + ' Closed Trades • ' + wr + '% Win Rate):</strong><br>' +
+        '• Focus your highest lot allocation on <strong>' + bestSym + '</strong> where your edge is strongest.<br>' +
+        (emoLeak > 0
+          ? '• Eliminating FOMO/Revenge entries would immediately add <strong>+$' + emoLeak.toFixed(2) + '</strong> back to your net P&L.'
+          : '• Zero emotional leak losses detected—your execution discipline is top-tier!') +
+      '</div>';
+  };
+
+  // Hook safely into renderAll without overwriting existing render logic
+  var prevRenderAll = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRenderAll === 'function') prevRenderAll();
+    updatePropFirmStats();
+    updateDashboardStreaks();
+    renderSessionAndDayMatrix();
+  };
+
+  updatePropFirmStats();
+  updateDashboardStreaks();
+  renderSessionAndDayMatrix();
+})();
+</script>
+  <!-- === P2P FX TERMINAL: RETENTION & COMMUNITY SUITE (3 PARTS) === -->
+<script id="p2p-retention-suite">
+(function initP2PRetentionSuite() {
+  var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
+  var ADMIN_EMAIL = 'shahnurishafee@gmail.com';
+  var sbHeaders = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json'
+  };
+
+  function getCurUser() {
+    if (typeof user !== 'undefined' && user && user.email) return user;
+    try { return JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}'); } catch (e) { return {}; }
+  }
+
+  // 1. LIVE MULTI-USER TRADERS LOUNGE (SUPABASE)
+  window.renderLounge = async function() {
+    var feed = document.getElementById('loungeFeed');
+    if (!feed) return;
+    feed.innerHTML = '<div style="color:var(--muted); font-size:0.84rem; text-align:center; padding:12px;">⏳ Loading live community setups...</div>';
+
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/lounge_posts?select=*&order=created_at.desc&limit=30', { headers: sbHeaders });
+      if (!res.ok) throw new Error('Lounge fetch failed');
+      var posts = await res.json();
+
+      if (!Array.isArray(posts) || !posts.length) {
+        feed.innerHTML = '<div class="mini" style="text-align:center; color:var(--muted);">No setups posted yet. Share the first trade idea above!</div>';
+        return;
+      }
+
+      feed.innerHTML = posts.map(function(p) {
+        var dt = p.created_at ? new Date(p.created_at).toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        var adminBadge = p.is_admin ? ' <span class="tag-g" style="font-size:0.65rem;">👑 ADMIN</span>' : '';
+        return '<div class="mini" style="border-color:' + (p.is_admin ? 'var(--green)' : 'var(--border)') + ';">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<div><strong>' + (p.author_name || 'Trader') + '</strong>' + adminBadge + '</div>' +
+            '<small style="color:var(--muted);">' + dt + '</small>' +
+          '</div>' +
+          '<p style="margin:8px 0; color:var(--text); font-size:0.88rem; line-height:1.45;">' + String(p.content || '').replace(/</g, '&lt;') + '</p>' +
+          '<button type="button" class="btn-o" style="padding:3px 9px; font-size:0.74rem;" onclick="likeLoungePost(' + p.id + ', ' + (p.likes || 0) + ')">🔥 ' + (p.likes || 0) + ' Likes</button>' +
+        '</div>';
+      }).join('');
+    } catch (e) {
+      feed.innerHTML = '<div class="mini" style="color:var(--muted);">Run Step 1 SQL in Supabase to enable the live multi-user Traders Lounge.</div>';
+    }
+  };
+
+  window.postIdea = async function() {
+    var inp = document.getElementById('loungeInput');
+    var txt = inp ? inp.value.trim() : '';
+    if (!txt) return;
+    var u = getCurUser();
+    var em = String(u.email || '').trim().toLowerCase();
+    if (!em) { alert('Please sign in first.'); return; }
+
+    inp.value = '';
+    try {
+      await fetch(SB_URL + '/rest/v1/lounge_posts', {
+        method: 'POST',
+        headers: sbHeaders,
+        body: JSON.stringify({
+          author_name: u.name || 'Trader',
+          author_email: em,
+          is_admin: em === ADMIN_EMAIL,
+          content: txt,
+          likes: 0
+        })
+      });
+      renderLounge();
+    } catch (e) {
+      alert('Could not post idea: ' + e.message);
+    }
+  };
+
+  window.likeLoungePost = async function(id, curLikes) {
+    try {
+      await fetch(SB_URL + '/rest/v1/lounge_posts?id=eq.' + id, {
+        method: 'PATCH',
+        headers: sbHeaders,
+        body: JSON.stringify({ likes: (curLikes || 0) + 1 })
+      });
+      renderLounge();
+    } catch (e) {}
+  };
+
+  // 2. REAL DYNAMIC COMMUNITY LEADERBOARD (SUPABASE)
+  window.renderLb = async function() {
+    var podium = document.getElementById('lbPodium');
+    var listEl = document.getElementById('lbList');
+    if (!podium || !listEl) return;
+
+    var period = document.getElementById('lbPeriod') ? document.getElementById('lbPeriod').value : 'week';
+    var cutoffDays = { day: 1, week: 7, month: 30, year: 365 }[period] || 7;
+    var cutoffMs = Date.now() - cutoffDays * 86400000;
+
+    try {
+      var [uRes, tRes] = await Promise.all([
+        fetch(SB_URL + '/rest/v1/users?select=email,name', { headers: sbHeaders }),
+        fetch(SB_URL + '/rest/v1/user_trades?select=user_email,trades_json', { headers: sbHeaders })
+      ]);
+
+      var nameMap = {};
+      if (uRes.ok) {
+        (await uRes.json()).forEach(function(u) {
+          nameMap[String(u.email || '').toLowerCase()] = u.name || u.email.split('@')[0];
+        });
+      }
+
+      var ranks = [];
+      if (tRes.ok) {
+        (await tRes.json()).forEach(function(row) {
+          var em = String(row.user_email || '').toLowerCase();
+          var arr = Array.isArray(row.trades_json) ? row.trades_json : [];
+          var closed = arr.filter(function(t) {
+            if (t.open) return false;
+            if (!t.dat) return true;
+            return new Date(t.dat).getTime() >= cutoffMs;
+          });
+          if (!closed.length) return;
+          var net = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+          var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; }).length;
+          var wr = Math.round((wins / closed.length) * 100);
+          ranks.push({
+            name: nameMap[em] || em.split('@')[0] || 'Trader',
+            pnl: net,
+            wr: wr,
+            count: closed.length
+          });
+        });
+      }
+
+      ranks.sort(function(a, b) { return b.pnl - a.pnl; });
+
+      if (!ranks.length) {
+        podium.innerHTML = '';
+        listEl.innerHTML = '<div class="mini" style="text-align:center; color:var(--muted);">No closed trades recorded in this period yet. Log trades to claim #1 on the leaderboard!</div>';
+        return;
+      }
+
+      var top3 = ranks.slice(0, 3);
+      var medals = ['👑 1ST PLACE', '🥈 2ND PLACE', '🥉 3RD PLACE'];
+      podium.innerHTML = top3.map(function(r, idx) {
+        return '<div class="mini" style="text-align:center; border-color:' + (idx === 0 ? 'var(--green)' : 'var(--border)') + ';">' +
+          '<small class="' + (idx === 0 ? 'win' : '') + '" style="font-weight:800;">' + medals[idx] + '</small>' +
+          '<div class="av" style="margin:6px auto;">' + r.name.charAt(0).toUpperCase() + '</div>' +
+          '<strong>' + r.name + '</strong>' +
+          '<div class="' + (r.pnl >= 0 ? 'win' : 'loss') + '" style="margin-top:4px;">' + (r.pnl >= 0 ? '+$' : '-$') + Math.abs(r.pnl).toFixed(2) + '</div>' +
+          '<small>' + r.wr + '% WR • ' + r.count + ' trades</small>' +
+        '</div>';
+      }).join('');
+
+      listEl.innerHTML = '<table><thead><tr><th>RANK</th><th>TRADER</th><th>TRADES</th><th>WIN RATE</th><th>NET P&L</th></tr></thead><tbody>' +
+        ranks.map(function(r, i) {
+          return '<tr><td><strong>#' + (i + 1) + '</strong></td><td>' + r.name + '</td><td>' + r.count + '</td><td>' + r.wr + '%</td><td class="' + (r.pnl >= 0 ? 'win' : 'loss') + '">' + (r.pnl >= 0 ? '+$' : '-$') + Math.abs(r.pnl).toFixed(2) + '</td></tr>';
+        }).join('') +
+      '</tbody></table>';
+    } catch (e) {}
+  };
+  // 3. DAILY MORNING BIAS & EVENING REVIEW PLANNER (#v-journal)
+  var jView = document.getElementById('v-journal');
+  if (jView && !document.getElementById('dailyPlanCard')) {
+    var todayIso = new Date().toISOString().slice(0, 10);
+    var planCard = document.createElement('div');
+    planCard.id = 'dailyPlanCard';
+    planCard.className = 'card';
+    planCard.style.marginBottom = '16px';
+    planCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>🌅 Daily Session Plan & Evening Grade</span> <span class="tag-g" style="margin-left:8px;">CLOUD SYNCED</span></div>' +
+        '<div style="display:flex; gap:6px; align-items:center;">' +
+          '<input type="date" id="dpDateInp" value="' + todayIso + '" onchange="loadDailyPlan()" style="width:auto; margin:0; padding:4px 8px; font-size:0.78rem;">' +
+          '<button type="button" class="btn-g" style="padding:5px 11px; font-size:0.76rem;" onclick="saveDailyPlan()">💾 Save Plan</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="g3" style="gap:10px;">' +
+        '<div><small>MORNING MARKET BIAS</small><input type="text" id="dpBias" placeholder="e.g. XAUUSD Bullish above 2645"></div>' +
+        '<div><small>KEY LIQUIDITY / POI LEVELS</small><input type="text" id="dpLevels" placeholder="e.g. London Low 2638 / NY High 2662"></div>' +
+        '<div><small>END-OF-DAY DISCIPLINE GRADE</small><select id="dpGrade"><option value="A+">A+ (Flawless Execution)</option><option value="A" selected>A (Followed Plan)</option><option value="B">B (Minor Mistake)</option><option value="C">C (Overtraded / FOMO)</option></select></div>' +
+      '</div>';
+    jView.insertBefore(planCard, jView.firstChild);
+  }
+
+  window.loadDailyPlan = async function() {
+    var u = getCurUser();
+    var em = String(u.email || '').trim().toLowerCase();
+    var dt = document.getElementById('dpDateInp') ? document.getElementById('dpDateInp').value : '';
+    if (!em || !dt) return;
+    var rowId = em + '_' + dt;
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/daily_plans?id=eq.' + encodeURIComponent(rowId), { headers: sbHeaders });
+      if (!res.ok) return;
+      var rows = await res.json();
+      if (rows && rows.length) {
+        document.getElementById('dpBias').value = rows[0].bias || '';
+        document.getElementById('dpLevels').value = rows[0].levels || '';
+        document.getElementById('dpGrade').value = rows[0].grade || 'A';
+      } else {
+        document.getElementById('dpBias').value = '';
+        document.getElementById('dpLevels').value = '';
+      }
+    } catch (e) {}
+  };
+
+  window.saveDailyPlan = async function() {
+    var u = getCurUser();
+    var em = String(u.email || '').trim().toLowerCase();
+    var dt = document.getElementById('dpDateInp').value;
+    if (!em || !dt) return;
+    try {
+      await fetch(SB_URL + '/rest/v1/daily_plans?on_conflict=id', {
+        method: 'POST',
+        headers: Object.assign({}, sbHeaders, { 'Prefer': 'resolution=merge-duplicates' }),
+        body: JSON.stringify({
+          id: em + '_' + dt,
+          user_email: em,
+          plan_date: dt,
+          bias: document.getElementById('dpBias').value,
+          levels: document.getElementById('dpLevels').value,
+          grade: document.getElementById('dpGrade').value,
+          updated_at: new Date().toISOString()
+        })
+      });
+      alert('Daily session plan saved to cloud!');
+    } catch (e) {
+      alert('Run Step 1 SQL in Supabase to enable cloud Daily Plans.');
+    }
+  };
+
+  // 4. BRANDED P&L FLEX CARD GENERATOR (VIRAL SHARE IMAGE)
+  var topBarRight = document.querySelector('.topbar > div:last-child');
+  if (topBarRight && !document.getElementById('shareFlexBtn')) {
+    var fBtn = document.createElement('button');
+    fBtn.id = 'shareFlexBtn';
+    fBtn.type = 'button';
+    fBtn.className = 'btn-o';
+    fBtn.style.cssText = 'border-color:var(--green); color:var(--green); font-size:0.78rem; padding:6px 10px;';
+    fBtn.textContent = '📸 Share P&L Card';
+    fBtn.onclick = openPnlFlexCard;
+    topBarRight.insertBefore(fBtn, topBarRight.firstChild);
+  }
+
+  window.openPnlFlexCard = function() {
+    var dlg = document.getElementById('p2pFlexDlg');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'p2pFlexDlg';
+      dlg.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+          '<strong>📸 Share Your Verified P2P FX Performance Card</strong>' +
+          '<button type="button" class="btn-o" style="padding:3px 8px;" onclick="document.getElementById(\'p2pFlexDlg\').close()">✕</button>' +
+        '</div>' +
+        '<canvas id="p2pFlexCvs" width="540" height="300" style="width:100%; border-radius:12px; border:1px solid var(--green); display:block; margin-bottom:12px;"></canvas>' +
+        '<div style="display:flex; gap:8px;">' +
+          '<button type="button" class="btn-g" style="flex:1;" onclick="downloadPnlFlexCard()">⬇️ Download PNG to Share</button>' +
+          '<button type="button" class="btn-o" onclick="copyReferralUrl()">🔗 Copy Invite Link</button>' +
+        '</div>';
+      document.body.appendChild(dlg);
+    }
+
+    var cvs = document.getElementById('p2pFlexCvs');
+    var ctx = cvs.getContext('2d');
+    var u = getCurUser();
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var net = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; }).length;
+    var wr = closed.length ? ((wins / closed.length) * 100).toFixed(1) : '0.0';
+
+    var grad = ctx.createLinearGradient(0, 0, 540, 300);
+    grad.addColorStop(0, '#071310');
+    grad.addColorStop(1, '#0b1926');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 540, 300);
+
+    ctx.strokeStyle = '#00ff88';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(8, 8, 524, 284);
+
+    ctx.fillStyle = '#00ff88';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('P2P FX TERMINAL • VERIFIED STATS', 28, 44);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '14px sans-serif';
+    ctx.fillText('TRADER: ' + String(u.name || 'P2P Trader').toUpperCase(), 28, 74);
+
+    ctx.fillStyle = net >= 0 ? '#00ff88' : '#ff2a5f';
+    ctx.font = 'bold 48px monospace';
+    ctx.fillText((net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2), 28, 152);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText('WIN RATE: ' + wr + '%   |   TRADES: ' + closed.length, 28, 205);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('Track trades & backtest free at P2P FX Terminal', 28, 265);
+
+    dlg.showModal();
+  };
+
+  window.downloadPnlFlexCard = function() {
+    var cvs = document.getElementById('p2pFlexCvs');
+    if (!cvs) return;
+    var a = document.createElement('a');
+    a.download = 'P2P-FX-Terminal-PnL.png';
+    a.href = cvs.toDataURL('image/png');
+    a.click();
+  };
+
+  window.copyReferralUrl = function() {
+    var url = window.location.origin + window.location.pathname.replace('dashboard.html', 'index.html');
+    navigator.clipboard.writeText(url);
+    alert('Invite link copied! Share it with fellow traders: ' + url);
+  };
+  // 5. EMOTION & MISTAKE COST ANALYZER (#v-perf)
+  var perfView = document.getElementById('v-perf');
+  if (perfView && !document.getElementById('mistakeCostCard')) {
+    var mCard = document.createElement('div');
+    mCard.id = 'mistakeCostCard';
+    mCard.className = 'card';
+    mCard.innerHTML =
+      '<div class="card-h"><span>🧠 Mindset & Mistake P&L Impact</span><span class="tag-r">LEAK DETECTOR</span></div>' +
+      '<div id="mistakeCostGrid" class="g3" style="gap:10px;"></div>';
+    perfView.appendChild(mCard);
+  }
+
+  window.renderMistakeCost = function() {
+    var grid = document.getElementById('mistakeCostGrid');
+    if (!grid) return;
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var byEmo = {};
+    for (var i = 0; i < closed.length; i++) {
+      var em = closed[i].emo || 'Disciplined';
+      if (!byEmo[em]) byEmo[em] = { pnl: 0, count: 0 };
+      byEmo[em].pnl += (parseFloat(closed[i].pnl) || 0);
+      byEmo[em].count++;
+    }
+    var keys = Object.keys(byEmo);
+    if (!keys.length) {
+      grid.innerHTML = '<div class="mini" style="color:var(--muted);">Log trades with emotion tags to measure your mindset edge.</div>';
+      return;
+    }
+    grid.innerHTML = keys.map(function(k) {
+      var v = byEmo[k];
+      return '<div class="mini">' +
+        '<small>' + k.toUpperCase() + ' (' + v.count + ' TRADES)</small>' +
+        '<strong class="' + (v.pnl >= 0 ? 'win' : 'loss') + '">' + (v.pnl >= 0 ? '+$' : '-$') + Math.abs(v.pnl).toFixed(2) + '</strong>' +
+      '</div>';
+    }).join('');
+  };
+
+  var prevRender = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRender === 'function') prevRender();
+    renderMistakeCost();
+  };
+
+  renderLounge();
+  renderLb();
+  loadDailyPlan();
+  renderMistakeCost();
+})();
+</script>
+  <!-- === P2P FX TERMINAL: FINAL GROWTH & UTILITY SUITE (2 PARTS) === -->
+<script id="p2p-growth-suite">
+(function initP2PGrowthSuite() {
+  var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
+
+  // 1. MT4 / MT5 CSV & HTML STATEMENT FILE IMPORTER (#v-trades)
+  var tradesHeaderBtns = document.querySelector('#v-trades .card-h > div:last-child');
+  if (tradesHeaderBtns && !document.getElementById('mtFileImportBtn')) {
+    var fileInp = document.createElement('input');
+    fileInp.type = 'file';
+    fileInp.id = 'mtStatementFileInp';
+    fileInp.accept = '.csv,.txt,.html,.htm';
+    fileInp.style.display = 'none';
+
+    fileInp.onchange = function(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = async function(ev) {
+        var raw = String(ev.target.result || '');
+        if (file.name.toLowerCase().indexOf('.htm') !== -1) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = raw;
+          var rows = tmp.querySelectorAll('tr');
+          var lines = [];
+          for (var r = 0; r < rows.length; r++) {
+            var cells = Array.from(rows[r].querySelectorAll('td,th')).map(function(c) { return c.textContent.trim(); });
+            if (cells.length >= 7) lines.push(cells.join(','));
+          }
+          raw = lines.join('\n');
+        }
+        var count = typeof importMt4Mt5Statement === 'function' ? importMt4Mt5Statement(raw) : 0;
+        if (count > 0) {
+          if (typeof window.forcePushTradesToCloud === 'function') await window.forcePushTradesToCloud();
+          alert('✅ Imported ' + count + ' trades into your cloud database!');
+        } else {
+          alert('No valid MT4/MT5 closed trade rows found in that file. Export your Account History as CSV or HTML report and try again.');
+        }
+        fileInp.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    var impBtn = document.createElement('button');
+    impBtn.id = 'mtFileImportBtn';
+    impBtn.type = 'button';
+    impBtn.className = 'btn-o';
+    impBtn.textContent = '📂 Import MT4/MT5 File';
+    impBtn.onclick = function() { fileInp.click(); };
+
+    tradesHeaderBtns.insertBefore(fileInp, tradesHeaderBtns.firstChild);
+    tradesHeaderBtns.insertBefore(impBtn, tradesHeaderBtns.firstChild);
+  }
+
+  // 2. COMPOUND GROWTH & ACCOUNT PROJECTION SIMULATOR (#v-tools)
+  var toolsView = document.getElementById('v-tools');
+  if (toolsView && !document.getElementById('compoundSimCard')) {
+    var cCard = document.createElement('div');
+    cCard.id = 'compoundSimCard';
+    cCard.className = 'card';
+    cCard.innerHTML =
+      '<div class="card-h"><span>📈 Compound Growth & Funded Scaling Simulator</span><span class="tag-g">PROJECTION</span></div>' +
+      '<div class="g4" style="gap:10px; margin-bottom:12px;">' +
+        '<div><small style="color:var(--muted);">STARTING CAPITAL ($)</small><input type="number" id="cmpStart" value="10000" oninput="runCompoundSim()"></div>' +
+        '<div><small style="color:var(--muted);">WEEKLY GAIN TARGET (%)</small><input type="number" step="0.5" id="cmpRate" value="4" oninput="runCompoundSim()"></div>' +
+        '<div><small style="color:var(--muted);">WEEKS TO COMPOUND</small><input type="number" id="cmpWeeks" value="24" min="1" max="104" oninput="runCompoundSim()"></div>' +
+        '<div><small style="color:var(--muted);">MONTHLY WITHDRAWAL (%)</small><input type="number" id="cmpDraw" value="20" min="0" max="90" oninput="runCompoundSim()"></div>' +
+      '</div>' +
+      '<div class="g3" style="gap:10px;">' +
+        '<div class="mini"><small>PROJECTED FINAL BALANCE</small><strong id="cmpFinalBal" class="win">$0.00</strong></div>' +
+        '<div class="mini"><small>TOTAL PROFIT WITHDRAWN</small><strong id="cmpTotalWithdrawn" class="win">$0.00</strong></div>' +
+        '<div class="mini"><small>TOTAL NET GROWTH (%)</small><strong id="cmpTotalPct" class="win">+0%</strong></div>' +
+      '</div>';
+    toolsView.appendChild(cCard);
+  }
+
+  window.runCompoundSim = function() {
+    if (!document.getElementById('cmpStart')) return;
+    var start = Math.max(100, parseFloat(document.getElementById('cmpStart').value) || 10000);
+    var rate = (parseFloat(document.getElementById('cmpRate').value) || 0) / 100;
+    var weeks = Math.max(1, Math.min(104, parseInt(document.getElementById('cmpWeeks').value, 10) || 24));
+    var drawPct = Math.max(0, Math.min(90, parseFloat(document.getElementById('cmpDraw').value) || 0)) / 100;
+
+    var bal = start;
+    var withdrawn = 0;
+    for (var w = 1; w <= weeks; w++) {
+      var profit = bal * rate;
+      bal += profit;
+      if (w % 4 === 0 && profit > 0) {
+        var take = (bal - start) > 0 ? Math.min(bal - start, profit * 4 * drawPct) : 0;
+        bal -= take;
+        withdrawn += take;
+      }
+    }
+    var totalGainPct = (((bal + withdrawn - start) / start) * 100).toFixed(1);
+    document.getElementById('cmpFinalBal').textContent = '$' + bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('cmpTotalWithdrawn').textContent = '+$' + withdrawn.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('cmpTotalPct').textContent = (totalGainPct >= 0 ? '+' : '') + totalGainPct + '%';
+  };
+  if (typeof runCompoundSim === 'function') runCompoundSim();
+  // 3. PUBLIC VERIFIED TRADER PROFILE LINK (?trader=email)
+  var povInp = document.getElementById('myPovCode');
+  var uObj = (typeof user !== 'undefined' && user && user.email) ? user : {};
+  if (povInp && uObj.email) {
+    var shareLink = window.location.origin + window.location.pathname + '?trader=' + encodeURIComponent(uObj.email.trim().toLowerCase());
+    povInp.value = shareLink;
+  }
+
+  var peerInp = document.getElementById('peerCode');
+  if (peerInp) {
+    peerInp.placeholder = 'Paste trader email or share link...';
+    var unlockBtn = peerInp.nextElementSibling;
+    if (unlockBtn) {
+      unlockBtn.onclick = function() {
+        var val = peerInp.value.trim();
+        var match = val.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        if (!match) { alert('Enter a valid trader email or share link.'); return; }
+        openVerifiedTraderModal(match[0].toLowerCase());
+      };
+    }
+  }
+
+  window.openVerifiedTraderModal = async function(targetEmail) {
+    var dlg = document.getElementById('verifiedPovDlg');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'verifiedPovDlg';
+      dlg.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">' +
+          '<strong>🛡️ Verified Trader Performance Snapshot</strong>' +
+          '<button type="button" class="btn-o" style="padding:3px 8px;" onclick="document.getElementById(\'verifiedPovDlg\').close()">✕</button>' +
+        '</div>' +
+        '<div id="verifiedPovBody" style="font-size:0.86rem;">Loading verified stats...</div>';
+      document.body.appendChild(dlg);
+    }
+    dlg.showModal();
+    var body = document.getElementById('verifiedPovBody');
+    body.innerHTML = '<div style="color:var(--muted); padding:14px; text-align:center;">⏳ Fetching verified stats for ' + targetEmail + '...</div>';
+
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(targetEmail) + '&select=trades_json', {
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      var rows = res.ok ? await res.json() : [];
+      var list = (rows && rows.length && Array.isArray(rows[0].trades_json)) ? rows[0].trades_json : [];
+      var closed = list.filter(function(t) { return !t.open; });
+      var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
+      var net = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+      var wr = closed.length ? ((wins.length / closed.length) * 100).toFixed(1) : '0.0';
+
+      body.innerHTML =
+        '<div class="mini" style="margin-bottom:10px; border-color:var(--green);">' +
+          '<small>VERIFIED ACCOUNT</small><strong>' + targetEmail + '</strong> <span class="tag-g" style="margin-left:6px;">● CLOUD VERIFIED</span>' +
+        '</div>' +
+        '<div class="g3" style="gap:8px;">' +
+          '<div class="mini"><small>CLOSED TRADES</small><strong>' + closed.length + '</strong></div>' +
+          '<div class="mini"><small>WIN RATE</small><strong class="win">' + wr + '%</strong></div>' +
+          '<div class="mini"><small>NET P&L</small><strong class="' + (net >= 0 ? 'win' : 'loss') + '">' + (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2) + '</strong></div>' +
+        '</div>';
+    } catch (e) {
+      body.innerHTML = '<div class="loss">Could not load trader profile.</div>';
+    }
+  };
+
+  var urlParams = new URLSearchParams(window.location.search);
+  var sharedTrader = urlParams.get('trader');
+  if (sharedTrader) {
+    setTimeout(function() { openVerifiedTraderModal(sharedTrader.toLowerCase()); }, 600);
+  }
+})();
+</script>
 </body>
 </html>
 
