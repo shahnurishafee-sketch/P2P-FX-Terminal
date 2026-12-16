@@ -5517,14 +5517,12 @@ function handleUpiPayClick() {
   var ADMIN_EMAIL = 'shahnurishafee@gmail.com';
 
   function getLoggedInEmailStrict() {
-    var keys = Object.keys(localStorage);
-    for (var i = 0; i < keys.length; i++) {
-      if (keys[i].indexOf('p2p_fx_terminal_trades') === 0) continue;
-      var val = localStorage.getItem(keys[i]) || '';
-      var match = val.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      if (match) return match[0].toLowerCase();
+    if (typeof user !== 'undefined' && user && user.email) {
+      return String(user.email).trim().toLowerCase();
     }
-    return '';
+    var raw = sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '';
+    var match = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    return match ? match[0].toLowerCase() : '';
   }
 
   function setDropdownMessage(sel, msg) {
@@ -5588,27 +5586,21 @@ function handleUpiPayClick() {
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">' +
           '<div>' +
             '<h3 style="margin:0 0 4px 0;">🛡️ Admin User Stats Filter</h3>' +
-            '<small style="color:var(--muted);">All user accounts are hidden by default. Select a user below to inspect:</small>' +
+            '<small style="color:var(--muted);">All user accounts are hidden by default. Select a signed-up user to view summary stats:</small>' +
           '</div>' +
           '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
-            '<select id="adminUserFilter" onchange="loadSelectedUserStats()" style="width:auto; min-width:240px; margin:0; padding:7px 10px;">' +
+            '<select id="adminUserFilter" onchange="loadSelectedUserStats()" style="width:auto; min-width:260px; margin:0; padding:7px 10px;">' +
               '<option value="">-- Select a User (Hidden by Default) --</option>' +
             '</select>' +
             '<button type="button" class="btn-g" style="padding:7px 12px; font-size:0.78rem;" onclick="refreshAdminUserDropdown()">↻ Load Users</button>' +
           '</div>' +
         '</div>' +
         '<div id="adminSelectedUserBox" style="display:none; padding-top:12px; border-top:1px solid var(--border);">' +
-          '<div class="g4" style="margin-bottom:12px;">' +
+          '<div class="g4" style="margin-bottom:0;">' +
             '<div class="mini"><small>SELECTED USER</small><strong id="admUsrEmail">—</strong></div>' +
             '<div class="mini"><small>TOTAL TRADES</small><strong id="admUsrTrades">0</strong></div>' +
             '<div class="mini"><small>WIN RATE</small><strong id="admUsrWinRate">0%</strong></div>' +
             '<div class="mini"><small>NET P&L</small><strong id="admUsrPnl">$0.00</strong></div>' +
-          '</div>' +
-          '<div style="overflow-x:auto;">' +
-            '<table id="admUsrTradesTable">' +
-              '<thead><tr><th>DATE</th><th>PAIR</th><th>SIDE</th><th>LOTS</th><th>STATUS</th><th>P&L</th></tr></thead>' +
-              '<tbody id="admUsrTradesBody"></tbody>' +
-            '</table>' +
           '</div>' +
         '</div>';
       adminSec.appendChild(card);
@@ -5622,31 +5614,51 @@ function handleUpiPayClick() {
     if (box) box.style.display = 'none';
     if (!sel) return;
 
-    setDropdownMessage(sel, '⏳ Fetching user list...');
+    setDropdownMessage(sel, '⏳ Fetching all signed-up users...');
     try {
-      var res = await fetch(SB_URL + '/rest/v1/user_trades?select=user_email', {
-        headers: { 'apikey': SB_KEY }
-      });
-      if (!res.ok) {
-        setDropdownMessage(sel, '⚠️ Error loading users (' + res.status + ')');
+      var headers = {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY
+      };
+
+      var [usersRes, tradesRes] = await Promise.all([
+        fetch(SB_URL + '/rest/v1/users?select=email,name&order=created_at.desc', { headers: headers }),
+        fetch(SB_URL + '/rest/v1/user_trades?select=user_email', { headers: headers })
+      ]);
+
+      var userMap = {};
+
+      if (usersRes.ok) {
+        var uRows = await usersRes.json();
+        for (var i = 0; i < uRows.length; i++) {
+          var em = (uRows[i].email || '').trim().toLowerCase();
+          if (em && em !== ADMIN_EMAIL) {
+            userMap[em] = uRows[i].name ? (uRows[i].name + ' (' + em + ')') : em;
+          }
+        }
+      }
+
+      if (tradesRes.ok) {
+        var tRows = await tradesRes.json();
+        for (var j = 0; j < tRows.length; j++) {
+          var tem = (tRows[j].user_email || '').trim().toLowerCase();
+          if (tem && tem !== ADMIN_EMAIL && !userMap[tem]) {
+            userMap[tem] = tem;
+          }
+        }
+      }
+
+      var emails = Object.keys(userMap).sort();
+      if (emails.length === 0) {
+        setDropdownMessage(sel, 'No registered users found (0 users)');
         return;
       }
-      var rows = await res.json();
-      var userList = [];
-      for (var i = 0; i < rows.length; i++) {
-        var uEmail = (rows[i].user_email || '').toLowerCase();
-        if (!uEmail || uEmail === ADMIN_EMAIL) continue;
-        userList.push(uEmail);
-      }
-      if (userList.length === 0) {
-        setDropdownMessage(sel, 'No other users found (0 users)');
-        return;
-      }
-      setDropdownMessage(sel, '-- Select a User (' + userList.length + ' available) --');
-      for (var j = 0; j < userList.length; j++) {
+
+      setDropdownMessage(sel, '-- Select a User (' + emails.length + ' registered) --');
+      for (var k = 0; k < emails.length; k++) {
         var opt = document.createElement('option');
-        opt.value = userList[j];
-        opt.textContent = userList[j];
+        opt.value = emails[k];
+        opt.textContent = userMap[emails[k]];
         sel.appendChild(opt);
       }
     } catch (e) {
@@ -5673,7 +5685,10 @@ function handleUpiPayClick() {
 
     try {
       var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(chosen) + '&select=trades_json', {
-        headers: { 'apikey': SB_KEY }
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY
+        }
       });
       if (!res.ok) return;
       var rows = await res.json();
@@ -5690,29 +5705,6 @@ function handleUpiPayClick() {
       var pnlEl = document.getElementById('admUsrPnl');
       pnlEl.textContent = (netPnl >= 0 ? '+$' : '-$') + Math.abs(netPnl).toFixed(2);
       pnlEl.className = netPnl >= 0 ? 'win' : 'loss';
-
-      var tbody = document.getElementById('admUsrTradesBody');
-      if (tbody) {
-        tbody.innerHTML = '';
-        if (!list.length) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No trades recorded for this user.</td></tr>';
-        } else {
-          for (var k = 0; k < list.length; k++) {
-            var t = list[k];
-            var p = parseFloat(t.pnl) || 0;
-            var tr = document.createElement('tr');
-            var side = t.dir || t.side || '—';
-            tr.innerHTML =
-              '<td>' + (t.dat || '—') + '</td>' +
-              '<td><strong>' + (t.pair || t.sym || '—') + '</strong></td>' +
-              '<td>' + side + '</td>' +
-              '<td>' + (t.lot || t.lots || '—') + '</td>' +
-              '<td>' + (t.open ? 'OPEN' : 'CLOSED') + '</td>' +
-              '<td class="' + (p >= 0 ? 'win' : 'loss') + '">' + (p >= 0 ? '+$' : '-$') + Math.abs(p).toFixed(2) + '</td>';
-            tbody.appendChild(tr);
-          }
-        }
-      }
     } catch (e) {}
   };
 
