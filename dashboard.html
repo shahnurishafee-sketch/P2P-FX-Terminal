@@ -2468,7 +2468,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
   startClock();
   setInterval(startClock, 1000);
 
-  var rawSess = localStorage.getItem('p2p_fx_session');
+    var rawSess = sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session');
   if (!rawSess) {
     window.location.replace('auth.html');
   }
@@ -2489,7 +2489,8 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
     try { renderAll(); } catch (e) { console.error(e); }
   }
 
-  function logout() {
+    function logout() {
+    sessionStorage.removeItem('p2p_fx_session');
     localStorage.removeItem('p2p_fx_session');
     window.location.href = 'auth.html';
   }
@@ -2620,7 +2621,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
       openJournalDetailPane(activeIdx);
     };
 
-    window.openJournalDetailPane = function(idx) {
+        window.openJournalDetailPane = function(idx) {
       var pane = document.getElementById('jDetailPane');
       if (!pane || typeof trades === 'undefined' || !trades[idx]) return;
       var t = trades[idx];
@@ -2629,33 +2630,82 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
 
       pane.innerHTML =
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">' +
-          '<div><strong style="font-size:1.1rem;">' + t.sym + ' • ' + t.side + ' (' + t.lot + ' Lots)</strong> <span class="' + badge + '" style="margin-left:8px;">' + st.toUpperCase() + '</span></div>' +
+          '<div><strong style="font-size:1.1rem;">✏️ Edit Trade & Journal — ' + t.sym + '</strong> <span class="' + badge + '" style="margin-left:8px;">' + st.toUpperCase() + '</span></div>' +
           '<strong class="' + (t.pnl >= 0 ? 'win' : 'loss') + '" style="font-size:1.1rem;">' + (t.pnl >= 0 ? '+$' : '-$') + Math.abs(t.pnl || 0).toFixed(2) + '</strong>' +
         '</div>' +
-        '<div class="g4" style="gap:8px; margin-bottom:12px;">' +
-          '<div class="mini"><small>ENTRY PRICE</small><strong>' + (t.ent || '—') + '</strong></div>' +
-          '<div class="mini"><small>STOP LOSS (SL)</small><strong class="loss">' + (t.sl || '—') + '</strong></div>' +
-          '<div class="mini"><small>TAKE PROFIT (TP)</small><strong class="win">' + (t.tp || '—') + '</strong></div>' +
-          '<div class="mini"><small>EXIT PRICE</small><strong>' + (t.open ? 'Open' : (t.ext || '—')) + '</strong></div>' +
+
+        '<div class="g3" style="gap:8px; margin-bottom:10px;">' +
+          '<div><small>SYMBOL</small><input type="text" id="jeSym" value="' + (t.sym || '') + '"></div>' +
+          '<div><small>DIRECTION</small><select id="jeSide"><option value="Long"' + (t.side === 'Long' ? ' selected' : '') + '>Long</option><option value="Short"' + (t.side === 'Short' ? ' selected' : '') + '>Short</option></select></div>' +
+          '<div><small>LOTS / QTY</small><input type="number" step="any" id="jeLot" value="' + (t.lot || 0.10) + '"></div>' +
+          '<div><small>ENTRY PRICE</small><input type="number" step="any" id="jeEnt" value="' + (t.ent || '') + '"></div>' +
+          '<div><small>STOP LOSS (SL)</small><input type="number" step="any" id="jeSl" value="' + (t.sl || '') + '"></div>' +
+          '<div><small>TAKE PROFIT (TP)</small><input type="number" step="any" id="jeTp" value="' + (t.tp || '') + '"></div>' +
+          '<div><small>EXIT PRICE (Blank = Open)</small><input type="number" step="any" id="jeExt" value="' + (t.open ? '' : (t.ext || '')) + '"></div>' +
+          '<div><small>NET P&L ($)</small><input type="number" step="any" id="jePnl" value="' + (t.pnl || 0) + '"></div>' +
+          '<div><small>RESULT STATUS</small><select id="jeStatus">' +
+            '<option value="Auto">Auto (From P&L)</option>' +
+            '<option value="Won"' + (st === 'Won' ? ' selected' : '') + '>✅ Won</option>' +
+            '<option value="Loss"' + (st === 'Loss' ? ' selected' : '') + '>❌ Loss</option>' +
+            '<option value="Breakeven"' + (st === 'Breakeven' ? ' selected' : '') + '>⚖️ Breakeven</option>' +
+            '<option value="Open"' + (st === 'Open' ? ' selected' : '') + '>⏳ Open</option>' +
+          '</select></div>' +
+          '<div><small>DATE</small><input type="date" id="jeDat" value="' + (t.dat || '') + '"></div>' +
+          '<div><small>OPEN TIME</small><input type="time" id="jeOpenTime" value="' + (t.openTime || '') + '"></div>' +
+          '<div><small>CLOSE TIME</small><input type="time" id="jeCloseTime" value="' + (t.closeTime || '') + '"></div>' +
+          '<div><small>MARKET</small><select id="jeMkt">' +
+            ['Forex', 'Metals', 'Crypto', 'Stocks', 'F&O'].map(function(m) {
+              return '<option value="' + m + '"' + (t.mkt === m ? ' selected' : '') + '>' + m + '</option>';
+            }).join('') +
+          '</select></div>' +
+          '<div><small>EMOTION</small><select id="jeEmo">' +
+            ['Disciplined', 'Confident', 'FOMO', 'Revenge', 'Hesitant'].map(function(em) {
+              return '<option value="' + em + '"' + (t.emo === em ? ' selected' : '') + '>' + em + '</option>';
+            }).join('') +
+          '</select></div>' +
         '</div>' +
-        '<div style="display:flex; gap:12px; font-size:0.8rem; color:var(--muted); margin-bottom:10px;">' +
-          '<span>Date: <strong style="color:var(--text);">' + (t.dat || '—') + '</strong></span>' +
-          '<span>Market: <strong style="color:var(--text);">' + (t.mkt || 'Forex') + '</strong></span>' +
-          '<span>Mindset: <strong style="color:var(--text);">' + (t.emo || 'Disciplined') + '</strong></span>' +
-        '</div>' +
+
         '<small>JOURNAL NOTES & TRADE REVIEW</small>' +
-        '<textarea id="jNoteEditor" rows="5" style="margin-top:6px; margin-bottom:10px;" placeholder="Write your setup confluence, SL/TP reasoning, and lessons learned...">' + (t.not || '') + '</textarea>' +
-             '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-        '<button type="button" class="btn-g" onclick="saveJournalNoteEntry(' + idx + ')">💾 Save Journal Notes</button>' +
-        '<button type="button" class="btn-r" onclick="deleteJournalTradeEntry(' + idx + ')">🗑️ Delete Trade</button>' +
-           '</div>';
+        '<textarea id="jNoteEditor" rows="4" style="margin-top:6px; margin-bottom:12px;" placeholder="Write your setup confluence, SL/TP reasoning, and lessons learned...">' + (t.not || '') + '</textarea>' +
+
+        '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+          '<button type="button" class="btn-g" onclick="saveFullJournalEdit(' + idx + ')">💾 Save Trade & Journal</button>' +
+          '<button type="button" class="btn-r" onclick="deleteJournalTradeEntry(' + idx + ')">🗑️ Delete Trade</button>' +
+        '</div>';
     };
 
-    window.saveJournalNoteEntry = function(idx) {
+    window.saveFullJournalEdit = async function(idx) {
       if (!trades[idx]) return;
-      trades[idx].not = document.getElementById('jNoteEditor').value;
-      localStorage.setItem('p2p_fx_terminal_trades', JSON.stringify(trades));
-      alert('Journal notes saved!');
+      var t = trades[idx];
+
+      t.sym = (document.getElementById('jeSym').value || t.sym).toUpperCase().trim();
+      t.side = document.getElementById('jeSide').value || 'Long';
+      t.lot = parseFloat(document.getElementById('jeLot').value) || 0.10;
+      t.ent = parseFloat(document.getElementById('jeEnt').value) || 0;
+      t.sl = parseFloat(document.getElementById('jeSl').value) || 0;
+      t.tp = parseFloat(document.getElementById('jeTp').value) || 0;
+
+      var extRaw = document.getElementById('jeExt').value;
+      var statusSel = document.getElementById('jeStatus').value;
+      var isOpen = statusSel === 'Open' || (statusSel === 'Auto' && extRaw === '');
+
+      t.open = isOpen;
+      t.ext = isOpen ? 0 : (parseFloat(extRaw) || 0);
+      t.pnl = isOpen ? 0 : (parseFloat(document.getElementById('jePnl').value) || 0);
+      t.status = isOpen ? 'Open' : (statusSel === 'Auto' ? (t.pnl > 0 ? 'Won' : (t.pnl < 0 ? 'Loss' : 'Breakeven')) : statusSel);
+      t.dat = document.getElementById('jeDat').value || t.dat;
+      t.openTime = document.getElementById('jeOpenTime').value || '';
+      t.closeTime = document.getElementById('jeCloseTime').value || '';
+      t.mkt = document.getElementById('jeMkt').value || 'Forex';
+      t.emo = document.getElementById('jeEmo').value || 'Disciplined';
+      t.not = document.getElementById('jNoteEditor').value;
+
+      renderAll();
+      renderEnhancedJournal(idx);
+      if (typeof window.forcePushTradesToCloud === 'function') {
+        await window.forcePushTradesToCloud();
+      }
+      alert('Trade & journal updated in database!');
     };
 
             window.deleteJournalTradeEntry = async function(idx) {
@@ -5366,148 +5416,97 @@ function handleUpiPayClick() {
 }
 </script>
  <script>
-(function isolateUserTradesStorage() {
-  var BASE_KEY = 'p2p_fx_terminal_trades';
-
-  function getActiveEmail() {
-    var keys = Object.keys(localStorage);
-    for (var i = 0; i < keys.length; i++) {
-      if (keys[i].indexOf(BASE_KEY) === 0) continue;
-      var val = localStorage.getItem(keys[i]) || '';
-      var match = val.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      if (match) return match[0].toLowerCase();
-    }
-    return 'guest';
-  }
-
-  var activeEmail = getActiveEmail();
-  var scopedKey = BASE_KEY + '_' + activeEmail;
-
-  var origGetItem = localStorage.getItem.bind(localStorage);
-  var origSetItem = localStorage.setItem.bind(localStorage);
-
-  // Remove the 4 hardcoded demo sample trades (XAUUSD, BTCUSD, XAUUSD, XAUUSD)
-  function filterDemoSeed(rawJson) {
-    try {
-      var arr = JSON.parse(rawJson || '[]');
-      if (Array.isArray(arr) && arr.length === 4 && arr[0].pair === 'XAUUSD' && arr[1].pair === 'BTCUSD') {
-        return '[]';
-      }
-      return rawJson;
-    } catch (e) { return '[]'; }
-  }
-
-  var cleaned = filterDemoSeed(origGetItem(scopedKey));
-  origSetItem(scopedKey, cleaned);
-  localStorage.removeItem(BASE_KEY);
-
-  localStorage.getItem = function(k) {
-    return origGetItem(k === BASE_KEY ? scopedKey : k);
-  };
-  localStorage.setItem = function(k, v) {
-    return origSetItem(k === BASE_KEY ? scopedKey : k, v);
-  };
-
-  function wipeSampleTradesFromMemory() {
-    try {
-      var isolatedList = JSON.parse(origGetItem(scopedKey) || '[]');
-      if (typeof trades !== 'undefined' && Array.isArray(trades)) {
-        trades.length = 0;
-        for (var j = 0; j < isolatedList.length; j++) trades.push(isolatedList[j]);
-      }
-      if (typeof renderAll === 'function') renderAll();
-      if (typeof renderDashboardCurveAndStats === 'function') renderDashboardCurveAndStats();
-      if (typeof renderTradeZellaGraphs === 'function') renderTradeZellaGraphs();
-    } catch (e) {}
-  }
-
-  wipeSampleTradesFromMemory();
-  setTimeout(wipeSampleTradesFromMemory, 400);
-})();
-</script>
-
-<script>
-(function initCrossDeviceTradeSync() {
-  var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
+(function initDatabaseOnlyTrades() {
+  var SB_URL = 'https://supabase.co';
   var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
-  var STORAGE_KEY = 'p2p_fx_terminal_trades';
+  var isDbLoaded = false;
 
-  function getLoggedUserEmail() {
-    var keys = Object.keys(localStorage);
-    for (var i = 0; i < keys.length; i++) {
-      if (keys[i].indexOf(STORAGE_KEY) === 0) continue;
-      var val = localStorage.getItem(keys[i]) || '';
-      var match = val.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      if (match) return match[0].toLowerCase();
-    }
+  // Clear any old localStorage trade caches so database is the single source of truth
+  Object.keys(localStorage).forEach(function(k) {
+    if (k.indexOf('p2p_fx_terminal_trades') === 0) localStorage.removeItem(k);
+  });
+
+  function getUserEmail() {
+    if (user && user.email) return String(user.email).trim().toLowerCase();
+    try {
+      var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+      if (s && s.email) return String(s.email).trim().toLowerCase();
+    } catch (e) {}
     return null;
   }
 
-      async function pullTradesFromCloud() {
-    var lastDel = parseInt(localStorage.getItem('p2p_fx_last_delete') || '0', 10);
-    if (Date.now() - lastDel < 15000) return;
-
-    var email = getLoggedUserEmail();
+  async function loadTradesFromDatabase() {
+    var email = getUserEmail();
     if (!email) return;
 
     try {
       var res = await fetch(SB_URL + '/rest/v1/user_trades?user_email=eq.' + encodeURIComponent(email) + '&select=trades_json', {
         headers: {
-          'apikey': SB_KEY
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY
         }
       });
 
-      if (!res.ok) return;
+      if (!res.ok) throw new Error('Database load failed (' + res.status + ')');
       var rows = await res.json();
-      if (Array.isArray(rows) && rows.length && Array.isArray(rows[0].trades_json)) {
-        var cloudTrades = rows[0].trades_json;
-        var localTrades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
-        if (JSON.stringify(cloudTrades) !== JSON.stringify(localTrades)) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudTrades));
-          if (typeof trades !== 'undefined' && Array.isArray(trades)) {
-            trades.length = 0;
-            for (var i = 0; i < cloudTrades.length; i++) trades.push(cloudTrades[i]);
-          }
-          if (typeof renderAll === 'function') renderAll();
-          if (typeof renderDashboardCurveAndStats === 'function') renderDashboardCurveAndStats();
-          if (typeof renderTradeZellaGraphs === 'function') renderTradeZellaGraphs();
+      trades.length = 0;
+      if (Array.isArray(rows) && rows.length && Array.isArray(rows[0].trades_json)) {
+        for (var i = 0; i < rows[0].trades_json.length; i++) {
+          trades.push(rows[0].trades_json[i]);
         }
       }
-    } catch (e) {}
+
+      isDbLoaded = true;
+      if (typeof origRenderAll === 'function') origRenderAll();
+      if (typeof renderDashboardCurveAndStats === 'function') renderDashboardCurveAndStats();
+      if (typeof renderTradeZellaGraphs === 'function') renderTradeZellaGraphs();
+      if (typeof renderAnalysisViews === 'function') renderAnalysisViews();
+      if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
+    } catch (err) {
+      console.error('Supabase load error:', err);
+    }
   }
 
-  async function pushTradesToCloud() {
-    var email = getLoggedUserEmail();
+  async function saveTradesToDatabase() {
+    if (!isDbLoaded) return; // Never overwrite database before initial fetch completes
+    var email = getUserEmail();
     if (!email) return;
 
-    var localTrades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     try {
-                  await fetch(SB_URL + '/rest/v1/user_trades?on_conflict=user_email', {
+      var res = await fetch(SB_URL + '/rest/v1/user_trades?on_conflict=user_email', {
         method: 'POST',
         headers: {
           'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates'
         },
-                    
         body: JSON.stringify({
           user_email: email,
-          trades_json: localTrades,
+          trades_json: trades,
           updated_at: new Date().toISOString()
         })
       });
-    } catch (e) {}
+
+      if (!res.ok) throw new Error('Database save failed (' + res.status + ')');
+    } catch (err) {
+      console.error('Supabase save error:', err);
+    }
   }
-window.forcePushTradesToCloud = pushTradesToCloud;
-  var origRender = window.renderAll;
-  window.renderAll = function() {
-    if (typeof origRender === 'function') origRender();
-    pushTradesToCloud();
+
+  window.forcePushTradesToCloud = async function() {
+    isDbLoaded = true;
+    await saveTradesToDatabase();
   };
 
-  pullTradesFromCloud();
-  setTimeout(pullTradesFromCloud, 1200);
+  var origRenderAll = window.renderAll;
+  window.renderAll = function() {
+    if (typeof origRenderAll === 'function') origRenderAll();
+    if (isDbLoaded) saveTradesToDatabase();
+  };
+
+  loadTradesFromDatabase();
 })();
 </script>
 
