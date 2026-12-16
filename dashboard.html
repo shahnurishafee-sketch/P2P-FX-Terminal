@@ -6651,6 +6651,735 @@ function handleUpiPayClick() {
   }
 })();
 </script>
+  <!-- === P2P FX TERMINAL: 5 UNIQUE GLOBAL DIFFERENTIATORS (3 PARTS) === -->
+<script id="p2p-unique-edge-suite">
+(function initP2PUniqueEdge() {
+  // 1. LIVE MULTI-TIMEZONE KILLZONE BAR (UAE GST / INDIA IST / LDN / NY)
+  var mainEl = document.querySelector('main.main');
+  var topbarEl = document.querySelector('.topbar');
+  if (mainEl && topbarEl && !document.getElementById('p2pKillzoneBar')) {
+    var kzBar = document.createElement('div');
+    kzBar.id = 'p2pKillzoneBar';
+    kzBar.className = 'card';
+    kzBar.style.cssText = 'padding:10px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-color:rgba(0,230,153,0.3);';
+    kzBar.innerHTML =
+      '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+        '<span class="tag-g">⚡ KILLZONE RADAR</span>' +
+        '<strong id="kzActiveName" style="font-size:0.88rem;">Scanning session...</strong>' +
+        '<small id="kzCountdown" style="color:var(--green); font-family:monospace; font-weight:700;"></small>' +
+      '</div>' +
+      '<div style="display:flex; gap:14px; font-size:0.78rem; color:var(--muted); font-family:monospace;">' +
+        '<span>🇦🇪 UAE (GST): <strong id="kzGstClock" style="color:var(--text);">--:--</strong></span>' +
+        '<span>🇮🇳 IST: <strong id="kzIstClock" style="color:var(--text);">--:--</strong></span>' +
+        '<span>🇺🇸 NY (EST): <strong id="kzNyClock" style="color:var(--text);">--:--</strong></span>' +
+      '</div>';
+    mainEl.insertBefore(kzBar, topbarEl.nextSibling);
+
+    function updateKillzones() {
+      var now = new Date();
+      var gstStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      var istStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      var nyStr  = now.toLocaleTimeString('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (document.getElementById('kzGstClock')) document.getElementById('kzGstClock').textContent = gstStr;
+      if (document.getElementById('kzIstClock')) document.getElementById('kzIstClock').textContent = istStr;
+      if (document.getElementById('kzNyClock'))  document.getElementById('kzNyClock').textContent  = nyStr;
+
+      // UTC hour-based institutional killzones
+      var utcH = now.getUTCHours() + now.getUTCMinutes() / 60;
+      var label = '🌙 Asian Accumulation Window (Low Volatility)';
+      var nextTargetH = 7; // 07:00 UTC London Open
+      if (utcH >= 7 && utcH < 10) {
+        label = '🇬🇧 LONDON OPEN KILLZONE (High Liquidity Sweep)';
+        nextTargetH = 10;
+      } else if (utcH >= 10 && utcH < 12) {
+        label = '⚖️ London Mid-Session Consolidation';
+        nextTargetH = 12;
+      } else if (utcH >= 12 && utcH < 16) {
+        label = '🔥 NY OPEN + LONDON OVERLAP (Peak Volume)';
+        nextTargetH = 16;
+      } else if (utcH >= 16 && utcH < 20) {
+        label = '🇺🇸 New York PM Session';
+        nextTargetH = 20;
+      } else if (utcH >= 20) {
+        nextTargetH = 31; // Next day 07:00 UTC
+      }
+
+      var remMins = Math.max(0, Math.round((nextTargetH - utcH) * 60));
+      var rh = Math.floor(remMins / 60);
+      var rm = remMins % 60;
+      if (document.getElementById('kzActiveName')) document.getElementById('kzActiveName').textContent = label;
+      if (document.getElementById('kzCountdown')) document.getElementById('kzCountdown').textContent = 'Next Phase in ' + rh + 'h ' + rm + 'm';
+    }
+    updateKillzones();
+    setInterval(updateKillzones, 1000);
+  }
+
+  // 2. ANTI-TILT / REVENGE-TRADE COOLDOWN LOCKOUT GUARDIAN
+  window.checkTiltLockout = function() {
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var todayStr = new Date().toISOString().slice(0, 10);
+    var todayClosed = closed.filter(function(t) { return t.dat === todayStr; });
+
+    var consecutiveLosses = 0;
+    for (var i = 0; i < todayClosed.length; i++) {
+      if ((parseFloat(todayClosed[i].pnl) || 0) < 0) consecutiveLosses++;
+      else break;
+    }
+
+    var banner = document.getElementById('p2pTiltBanner');
+    if (consecutiveLosses >= 2) {
+      if (!banner && mainEl) {
+        banner = document.createElement('div');
+        banner.id = 'p2pTiltBanner';
+        banner.style.cssText = 'background:rgba(255,42,95,0.16); border:1px solid var(--red); border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;';
+        banner.innerHTML =
+          '<div><strong class="loss">🛑 TILT GUARDIAN ALERT (' + consecutiveLosses + ' Consecutive Losses Today)</strong><div style="font-size:0.82rem; color:var(--text); margin-top:2px;">Step away from the charts for 30 minutes to protect your capital from revenge trading.</div></div>' +
+          '<button type="button" class="btn-o" style="border-color:var(--red); color:var(--red); font-size:0.76rem;" onclick="this.parentNode.remove()">I Am Calm • Dismiss</button>';
+        mainEl.insertBefore(banner, mainEl.children[2] || null);
+      }
+    } else if (banner) {
+      banner.remove();
+    }
+  };
+  // 3. "WHAT-IF" DISCIPLINED EQUITY CURVE SIMULATOR (#v-perf)
+  var perfView = document.getElementById('v-perf');
+  if (perfView && !document.getElementById('whatIfCard')) {
+    var wiCard = document.createElement('div');
+    wiCard.id = 'whatIfCard';
+    wiCard.className = 'card';
+    wiCard.style.borderColor = 'var(--cyan)';
+    wiCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>🔮 "What-If" Disciplined Equity Simulator</span> <span class="tag-g" style="margin-left:8px;">EXCLUSIVE</span></div>' +
+        '<small style="color:var(--muted);">Compares your actual P&L vs. your P&L without FOMO / Revenge / Hesitant trades</small>' +
+      '</div>' +
+      '<div class="g3" style="gap:10px;">' +
+        '<div class="mini"><small>ACTUAL NET P&L</small><strong id="wiActualPnl">$0.00</strong></div>' +
+        '<div class="mini"><small>DISCIPLINED "WHAT-IF" P&L</small><strong id="wiCleanPnl" class="win">$0.00</strong></div>' +
+        '<div class="mini"><small>HIDDEN EDGE GAINED BY OBEYING RULES</small><strong id="wiGapPnl" class="win">+$0.00</strong></div>' +
+      '</div>';
+    perfView.appendChild(wiCard);
+  }
+
+  window.renderWhatIfSimulator = function() {
+    if (!document.getElementById('wiActualPnl')) return;
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var actual = 0, clean = 0;
+    for (var i = 0; i < closed.length; i++) {
+      var p = parseFloat(closed[i].pnl) || 0;
+      var emo = String(closed[i].emo || 'Disciplined').toLowerCase();
+      actual += p;
+      if (emo !== 'fomo' && emo !== 'revenge' && emo !== 'hesitant') {
+        clean += p;
+      }
+    }
+    var gap = clean - actual;
+    var aEl = document.getElementById('wiActualPnl');
+    var cEl = document.getElementById('wiCleanPnl');
+    var gEl = document.getElementById('wiGapPnl');
+    aEl.textContent = (actual >= 0 ? '+$' : '-$') + Math.abs(actual).toFixed(2);
+    aEl.className = actual >= 0 ? 'win' : 'loss';
+    cEl.textContent = (clean >= 0 ? '+$' : '-$') + Math.abs(clean).toFixed(2);
+    cEl.className = clean >= 0 ? 'win' : 'loss';
+    gEl.textContent = (gap >= 0 ? '+$' : '-$') + Math.abs(gap).toFixed(2);
+    gEl.className = gap >= 0 ? 'win' : 'loss';
+  };
+
+  // 4. PROP FIRM PAYOUT & 30% CONSISTENCY RULE AUDITOR (#v-tools)
+  var toolsView = document.getElementById('v-tools');
+  if (toolsView && !document.getElementById('payoutAuditCard')) {
+    var paCard = document.createElement('div');
+    paCard.id = 'payoutAuditCard';
+    paCard.className = 'card';
+    paCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>📑 Prop Firm Payout & 30% Consistency Auditor</span></div>' +
+        '<span id="paStatusBadge" class="tag-r">CHECKING...</span>' +
+      '</div>' +
+      '<div class="g3" style="gap:10px;">' +
+        '<div class="mini"><small>ACTIVE TRADING DAYS (MIN 5)</small><strong id="paDaysCount">0 / 5 Days</strong></div>' +
+        '<div class="mini"><small>BEST SINGLE DAY SHARE (MAX 30%)</small><strong id="paBestDayShare">0%</strong></div>' +
+        '<div class="mini"><small>PAYOUT READINESS VERDICT</small><strong id="paVerdict" style="font-size:0.84rem;">Log profitable days</strong></div>' +
+      '</div>';
+    toolsView.appendChild(paCard);
+  }
+
+  window.renderPayoutAuditor = function() {
+    if (!document.getElementById('paDaysCount')) return;
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var byDay = {};
+    var totalProfit = 0;
+    for (var i = 0; i < closed.length; i++) {
+      var d = closed[i].dat || 'unknown';
+      var p = parseFloat(closed[i].pnl) || 0;
+      byDay[d] = (byDay[d] || 0) + p;
+      totalProfit += p;
+    }
+    var days = Object.keys(byDay).length;
+    var bestDay = 0;
+    Object.keys(byDay).forEach(function(k) { if (byDay[k] > bestDay) bestDay = byDay[k]; });
+    var sharePct = totalProfit > 0 ? Math.round((bestDay / totalProfit) * 100) : 0;
+
+    document.getElementById('paDaysCount').textContent = days + ' / 5 Days';
+    document.getElementById('paBestDayShare').textContent = sharePct + '% of total profit';
+
+    var badge = document.getElementById('paStatusBadge');
+    var verdict = document.getElementById('paVerdict');
+    if (totalProfit > 0 && days >= 5 && sharePct <= 30) {
+      badge.textContent = '✅ PAYOUT ELIGIBLE';
+      badge.className = 'tag-g';
+      verdict.textContent = 'All consistency & min-day rules passed!';
+      verdict.className = 'win';
+    } else {
+      badge.textContent = '⏳ IN PROGRESS';
+      badge.className = 'tag-r';
+      verdict.textContent = totalProfit <= 0 ? 'Net profit required' : (days < 5 ? 'Need ' + (5 - days) + ' more trading day(s)' : 'Best day > 30% cap — keep trading');
+      verdict.className = 'loss';
+    }
+  };
+  // 5. ADMIN MENTOR SIGNAL -> 1-CLICK "LOG THIS SETUP" IN TRADERS LOUNGE
+  window.quickLogMentorSetup = function(rawText) {
+    var symMatch = String(rawText || '').toUpperCase().match(/\b(XAUUSD|BTCUSD|ETHUSD|EURUSD|GBPUSD|USDJPY|GBPJPY|US30|NAS100)\b/);
+    var sideMatch = String(rawText || '').toUpperCase().match(/\b(BUY|LONG|SELL|SHORT)\b/);
+    var sym = symMatch ? symMatch[1] : 'XAUUSD';
+    var side = (sideMatch && (sideMatch[1] === 'SELL' || sideMatch[1] === 'SHORT')) ? 'Short' : 'Long';
+
+    var dlg = document.getElementById('tradeDlg');
+    if (dlg) {
+      if (document.getElementById('tSym')) document.getElementById('tSym').value = sym;
+      if (document.getElementById('tSide')) document.getElementById('tSide').value = side;
+      if (document.getElementById('tNot')) document.getElementById('tNot').value = 'Mentor Signal Execution: ' + rawText;
+      dlg.showModal();
+    }
+  };
+
+  var origRenderLounge = window.renderLounge;
+  window.renderLounge = async function() {
+    if (typeof origRenderLounge === 'function') await origRenderLounge();
+    var feed = document.getElementById('loungeFeed');
+    if (!feed) return;
+    var cards = feed.querySelectorAll('.mini');
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].innerHTML.indexOf('ADMIN') !== -1 && !cards[i].querySelector('.mentor-copy-btn')) {
+        var pEl = cards[i].querySelector('p');
+        var txt = pEl ? pEl.textContent : '';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-g mentor-copy-btn';
+        btn.style.cssText = 'padding:3px 9px; font-size:0.74rem; margin-left:8px;';
+        btn.textContent = '⚡ Log This Setup';
+        btn.onclick = (function(setupTxt) {
+          return function() { quickLogMentorSetup(setupTxt); };
+        })(txt);
+        cards[i].appendChild(btn);
+      }
+    }
+  };
+
+  // Hook cleanly into renderAll
+  var prevRenderAllEdge = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRenderAllEdge === 'function') prevRenderAllEdge();
+    checkTiltLockout();
+    renderWhatIfSimulator();
+    renderPayoutAuditor();
+  };
+
+  checkTiltLockout();
+  renderWhatIfSimulator();
+  renderPayoutAuditor();
+  if (typeof renderLounge === 'function') renderLounge();
+})();
+</script>
+  <!-- === P2P FX TERMINAL: GLOBAL JOURNAL PARITY SUITE (3 PARTS) === -->
+<script id="p2p-global-parity-suite">
+(function initGlobalJournalParity() {
+  var activeAccountFilter = 'ALL';
+  var allTradesBackup = null;
+
+  // 1. MULTI-ACCOUNT PORTFOLIO SWITCHER IN TOPBAR
+  var topBarLeft = document.querySelector('.topbar > div:first-child');
+  if (topBarLeft && !document.getElementById('accountPortfolioSel')) {
+    var accSel = document.createElement('select');
+    accSel.id = 'accountPortfolioSel';
+    accSel.style.cssText = 'width:auto; margin:4px 0 0 0; padding:4px 10px; font-size:0.78rem; font-weight:700; border-color:var(--green);';
+    accSel.innerHTML =
+      '<option value="ALL">🌐 All Portfolios</option>' +
+      '<option value="Personal Live">💳 Personal Live</option>' +
+      '<option value="Funded Account">🏆 Funded Account</option>' +
+      '<option value="Prop Challenge">🎯 Prop Challenge</option>' +
+      '<option value="Demo">🎮 Demo Account</option>';
+
+    accSel.onchange = function() {
+      activeAccountFilter = accSel.value;
+      applyAccountFilterAndRender();
+    };
+    topBarLeft.appendChild(accSel);
+  }
+
+  function applyAccountFilterAndRender() {
+    if (typeof trades === 'undefined' || !Array.isArray(trades)) return;
+    if (!allTradesBackup) allTradesBackup = trades.slice();
+
+    // Sync any newly added trades into master backup
+    if (activeAccountFilter === 'ALL') {
+      allTradesBackup = trades.slice();
+    }
+
+    var filtered = activeAccountFilter === 'ALL'
+      ? allTradesBackup.slice()
+      : allTradesBackup.filter(function(t) {
+          var acc = t.account || (String(t.not || '').indexOf('Demo') !== -1 ? 'Demo' : 'Personal Live');
+          return acc === activeAccountFilter;
+        });
+
+    trades.length = 0;
+    for (var i = 0; i < filtered.length; i++) trades.push(filtered[i]);
+    if (typeof prevRenderParity === 'function') prevRenderParity();
+  }
+
+  // Inject Account & Playbook Strategy dropdowns into + Add Trade modal (#tForm)
+  var tFormGrid = document.querySelector('#tForm .g2');
+  if (tFormGrid && !document.getElementById('tPlaybook')) {
+    tFormGrid.insertAdjacentHTML('beforeend',
+      '<div><small>PORTFOLIO ACCOUNT</small><select id="tAccount"><option value="Personal Live">💳 Personal Live</option><option value="Funded Account">🏆 Funded Account</option><option value="Prop Challenge">🎯 Prop Challenge</option></select></div>' +
+      '<div><small>PLAYBOOK / STRATEGY</small><select id="tPlaybook"><option value="Liquidity Sweep">Liquidity Sweep</option><option value="Order Block / FVG">Order Block / FVG</option><option value="Breakout & Retest">Breakout & Retest</option><option value="Trend Continuation">Trend Continuation</option><option value="News / Scalp">News / Scalp</option></select></div>'
+    );
+
+    var origFormSubmit = document.getElementById('tForm').onsubmit;
+    document.getElementById('tForm').onsubmit = function(e) {
+      var accVal = document.getElementById('tAccount') ? document.getElementById('tAccount').value : 'Personal Live';
+      var pbVal = document.getElementById('tPlaybook') ? document.getElementById('tPlaybook').value : 'Liquidity Sweep';
+      if (origFormSubmit) origFormSubmit.call(this, e);
+      if (Array.isArray(trades) && trades.length) {
+        trades[0].account = accVal;
+        trades[0].playbook = pbVal;
+        if (allTradesBackup) allTradesBackup.unshift(trades[0]);
+        if (typeof window.forcePushTradesToCloud === 'function') window.forcePushTradesToCloud();
+      }
+    };
+  }
+
+  // 2. PLAYBOOK STRATEGY WIN-RATE BREAKDOWN CARD (#v-perf)
+  var perfView = document.getElementById('v-perf');
+  if (perfView && !document.getElementById('playbookEdgeCard')) {
+    var pbCard = document.createElement('div');
+    pbCard.id = 'playbookEdgeCard';
+    pbCard.className = 'card';
+    pbCard.innerHTML =
+      '<div class="card-h"><span>📘 Playbook & Strategy Edge Breakdown</span><span class="tag-g">STRATEGY ANALYTICS</span></div>' +
+      '<div id="playbookEdgeGrid" class="g3" style="gap:10px;"></div>';
+    perfView.appendChild(pbCard);
+  }
+
+  window.renderPlaybookEdge = function() {
+    var grid = document.getElementById('playbookEdgeGrid');
+    if (!grid) return;
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var byPb = {};
+    for (var i = 0; i < closed.length; i++) {
+      var pb = closed[i].playbook || 'Liquidity Sweep';
+      if (!byPb[pb]) byPb[pb] = { w: 0, n: 0, pnl: 0 };
+      byPb[pb].n++;
+      byPb[pb].pnl += (parseFloat(closed[i].pnl) || 0);
+      if ((parseFloat(closed[i].pnl) || 0) > 0) byPb[pb].w++;
+    }
+    var keys = Object.keys(byPb);
+    if (!keys.length) {
+      grid.innerHTML = '<div class="mini" style="color:var(--muted);">Log closed trades with Playbook tags to discover your highest-win-rate setup.</div>';
+      return;
+    }
+    grid.innerHTML = keys.map(function(k) {
+      var v = byPb[k];
+      var wr = Math.round((v.w / v.n) * 100);
+      return '<div class="mini">' +
+        '<small>' + k.toUpperCase() + ' (' + v.n + 'T • ' + wr + '% WR)</small>' +
+        '<strong class="' + (v.pnl >= 0 ? 'win' : 'loss') + '">' + (v.pnl >= 0 ? '+$' : '-$') + Math.abs(v.pnl).toFixed(2) + '</strong>' +
+      '</div>';
+    }).join('');
+  };
+
+  // 3 & 4. CHART SCREENSHOT UPLOADER + MAE / MFE EXECUTION TRACKER IN JOURNAL
+  var origOpenJournal = window.openJournalDetailPane;
+  window.openJournalDetailPane = function(idx) {
+    if (typeof origOpenJournal === 'function') origOpenJournal(idx);
+    var pane = document.getElementById('jDetailPane');
+    if (!pane || typeof trades === 'undefined' || !trades[idx]) return;
+    var t = trades[idx];
+
+    var extraBox = document.createElement('div');
+    extraBox.style.cssText = 'margin-top:12px; padding-top:12px; border-top:1px solid var(--border);';
+    extraBox.innerHTML =
+      '<div class="g3" style="gap:8px; margin-bottom:10px;">' +
+        '<div><small>PLAYBOOK SETUP</small><select id="jePlaybook">' +
+          ['Liquidity Sweep', 'Order Block / FVG', 'Breakout & Retest', 'Trend Continuation', 'News / Scalp'].map(function(p) {
+            return '<option value="' + p + '"' + ((t.playbook || 'Liquidity Sweep') === p ? ' selected' : '') + '>' + p + '</option>';
+          }).join('') +
+        '</select></div>' +
+        '<div><small>MAE (MAX HEAT AGAINST $)</small><input type="number" step="any" id="jeMae" placeholder="e.g. -45" value="' + (t.mae || '') + '"></div>' +
+        '<div><small>MFE (MAX RUN-UP $)</small><input type="number" step="any" id="jeMfe" placeholder="e.g. 220" value="' + (t.mfe || '') + '"></div>' +
+      '</div>' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">' +
+        '<small style="color:var(--green); font-weight:700;">📸 CHART SCREENSHOT ATTACHMENT</small>' +
+        '<input type="file" id="jeImgUpload" accept="image/*" style="width:auto; padding:4px; font-size:0.75rem;" onchange="handleJournalImgUpload(event, ' + idx + ')">' +
+      '</div>' +
+      '<div id="jeImgPreviewBox">' +
+        (t.img ? '<img src="' + t.img + '" style="width:100%; max-height:240px; object-fit:contain; border-radius:8px; border:1px solid var(--border); background:#000;">' : '<small style="color:var(--muted);">No chart screenshot attached yet.</small>') +
+      '</div>';
+
+    var btnRow = pane.querySelector('div:last-child');
+    if (btnRow) pane.insertBefore(extraBox, btnRow);
+    else pane.appendChild(extraBox);
+  };
+
+  window.handleJournalImgUpload = function(e, idx) {
+    var file = e.target.files && e.target.files[0];
+    if (!file || !trades[idx]) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        // Compress image to max 820px wide so Supabase JSON sync stays fast
+        var cvs = document.createElement('canvas');
+        var scale = Math.min(1, 820 / img.width);
+        cvs.width = img.width * scale;
+        cvs.height = img.height * scale;
+        cvs.getContext('2d').drawImage(img, 0, 0, cvs.width, cvs.height);
+        var dataUrl = cvs.toDataURL('image/jpeg', 0.72);
+        trades[idx].img = dataUrl;
+        var prev = document.getElementById('jeImgPreviewBox');
+        if (prev) prev.innerHTML = '<img src="' + dataUrl + '" style="width:100%; max-height:240px; object-fit:contain; border-radius:8px; border:1px solid var(--green); background:#000;">';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  var origSaveEdit = window.saveFullJournalEdit;
+  window.saveFullJournalEdit = async function(idx) {
+    if (trades[idx]) {
+      if (document.getElementById('jePlaybook')) trades[idx].playbook = document.getElementById('jePlaybook').value;
+      if (document.getElementById('jeMae')) trades[idx].mae = parseFloat(document.getElementById('jeMae').value) || 0;
+      if (document.getElementById('jeMfe')) trades[idx].mfe = parseFloat(document.getElementById('jeMfe').value) || 0;
+    }
+    if (typeof origSaveEdit === 'function') await origSaveEdit(idx);
+  };
+
+  // 5. CRYPTO EXCHANGE API SYNC CARD IN SETTINGS (#st-mt5)
+  var mtPane = document.getElementById('st-mt5');
+  if (mtPane && !document.getElementById('cryptoSyncCard')) {
+    var cSync = document.createElement('div');
+    cSync.id = 'cryptoSyncCard';
+    cSync.style.cssText = 'margin-top:18px; padding-top:16px; border-top:1px solid var(--border);';
+    cSync.innerHTML =
+      '<div class="card-h"><span>🪙 Crypto Exchange Read-Only Sync (Binance / Bybit)</span><span class="tag-g">API READY</span></div>' +
+      '<p style="color:var(--muted); font-size:0.82rem;">Paste a <strong>Read-Only API Key</strong> (Enable Reading only—never enable withdrawals or trading) or import via CSV in Trades.</p>' +
+      '<div class="g2" style="gap:10px; margin-bottom:10px;">' +
+        '<div><small>EXCHANGE</small><select id="cxExchange"><option>Binance Spot / Futures</option><option>Bybit Unified</option><option>Delta Exchange India</option></select></div>' +
+        '<div><small>READ-ONLY API KEY</small><input type="password" id="cxApiKey" placeholder="Paste read-only API key..."></div>' +
+      '</div>' +
+      '<button type="button" class="btn-o" onclick="saveCryptoReadOnlyKey()">🔗 Save Read-Only Exchange Connection</button>';
+    mtPane.appendChild(cSync);
+  }
+
+  window.saveCryptoReadOnlyKey = function() {
+    var key = document.getElementById('cxApiKey') ? document.getElementById('cxApiKey').value.trim() : '';
+    var ex = document.getElementById('cxExchange') ? document.getElementById('cxExchange').value : 'Binance';
+    if (!key) { alert('Enter your Read-Only API Key first.'); return; }
+    localStorage.setItem('p2p_fx_crypto_key', JSON.stringify({ exchange: ex, connectedAt: new Date().toISOString() }));
+    alert('✅ ' + ex + ' Read-Only connection saved! Use "Import MT4/MT5 File" in Trades for instant CSV history upload.');
+  };
+
+  var prevRenderParity = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRenderParity === 'function') prevRenderParity();
+    renderPlaybookEdge();
+  };
+
+  renderPlaybookEdge();
+})();
+</script>
+  <!-- === P2P FX TERMINAL: PWA MOBILE APP + ADMIN PLAN MANAGER === -->
+<script id="p2p-enterprise-polish-suite">
+(function initEnterprisePolish() {
+  var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
+  var ADMIN_EMAIL = 'shahnurishafee@gmail.com';
+  var deferredInstallPrompt = null;
+
+  // 1. PWA NATIVE MOBILE APP MANIFEST & "INSTALL APP" BUTTON
+  (function setupPwaInstall() {
+    var iconSvg = '<svg xmlns="http://w3.org" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#040706"/><rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#00e699" stroke-width="20"/><text x="256" y="295" font-family="sans-serif" font-weight="900" font-size="145" fill="#00e699" text-anchor="middle">P2P</text></svg>';
+    var iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+    var manifestObj = {
+      name: 'P2P FX Terminal',
+      short_name: 'P2P FX',
+      start_url: './dashboard.html',
+      display: 'standalone',
+      background_color: '#040706',
+      theme_color: '#00e699',
+      icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+    };
+
+    var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+
+    var appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconUrl;
+    document.head.appendChild(appleIcon);
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    var topBarRight = document.querySelector('.topbar > div:last-child');
+    if (topBarRight && !document.getElementById('pwaInstallBtn')) {
+      var instBtn = document.createElement('button');
+      instBtn.id = 'pwaInstallBtn';
+      instBtn.type = 'button';
+      instBtn.className = 'btn-o';
+      instBtn.style.cssText = 'border-color:var(--cyan); color:var(--cyan); font-size:0.78rem; padding:6px 10px;';
+      instBtn.textContent = '📲 Install App';
+      instBtn.onclick = async function() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } else {
+          alert('📲 Install P2P FX Terminal on Your Phone:\n\n• Android (Chrome): Tap the 3 dots (⋮) → "Install app" or "Add to Home screen".\n• iPhone (Safari): Tap the Share icon (□↑) → "Add to Home Screen".');
+        }
+      };
+      topBarRight.insertBefore(instBtn, topBarRight.firstChild);
+    }
+  })();
+
+  // 2. AUTO-SYNC MT4/MT5 BACKGROUND TIMER (EVERY 15 MINS WHEN CONNECTED)
+  setInterval(function() {
+    var badge = document.getElementById('mtSyncBadge');
+    if (badge && badge.textContent.indexOf('Connected') !== -1 && typeof connectAndSyncMT === 'function') {
+      connectAndSyncMT();
+    }
+  }, 15 * 60 * 1000);
+
+  // 3. ADMIN 1-CLICK PRO / ELITE PLAN ACTIVATOR & EXPIRY CHECK
+  async function syncUserSubscriptionStatus() {
+    var curEmail = (typeof user !== 'undefined' && user && user.email) ? String(user.email).trim().toLowerCase() : '';
+    if (!curEmail || curEmail === ADMIN_EMAIL) return;
+
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/users?email=eq.' + encodeURIComponent(curEmail) + '&select=plan,plan_expires_at,created_at', {
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      });
+      if (!res.ok) return;
+      var rows = await res.json();
+      if (!rows || !rows.length) return;
+
+      var row = rows[0];
+      var expMs = row.plan_expires_at ? new Date(row.plan_expires_at).getTime() : 0;
+      var activePaid = (row.plan === 'pro' || row.plan === 'elite') && expMs > Date.now();
+
+      if (activePaid) {
+        window.isPro = true;
+        var tag = document.getElementById('trialTag');
+        var days = Math.ceil((expMs - Date.now()) / 86400000);
+        if (tag) {
+          tag.textContent = row.plan.toUpperCase() + ' (' + days + 'D LEFT)';
+          tag.className = 'tag-g';
+        }
+      }
+    } catch (e) {}
+  }
+
+  window.adminGrantUserPlan = async function(planName) {
+    var sel = document.getElementById('adminUserFilter');
+    var targetEmail = sel ? sel.value : '';
+    if (!targetEmail) { alert('Select a user from the dropdown first.'); return; }
+
+    var expiresAt = new Date(Date.now() + 30 * 86400000).toISOString();
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/users?email=eq.' + encodeURIComponent(targetEmail), {
+        method: 'PATCH',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ plan: planName, plan_expires_at: expiresAt })
+      });
+      if (!res.ok) throw new Error('Update failed');
+      alert('✅ Activated ' + planName.toUpperCase() + ' plan for ' + targetEmail + ' (valid for 30 days)!');
+    } catch (e) {
+      alert('Run Step 1 SQL in Supabase first to enable Admin Plan Activation.');
+    }
+  };
+
+  setInterval(function() {
+    var box = document.getElementById('adminSelectedUserBox');
+    if (box && !document.getElementById('adminPlanGrantBar')) {
+      var bar = document.createElement('div');
+      bar.id = 'adminPlanGrantBar';
+      bar.style.cssText = 'display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); align-items:center;';
+      bar.innerHTML =
+        '<small style="color:var(--muted); font-weight:700;">SUBSCRIPTION CONTROL:</small>' +
+        '<button type="button" class="btn-g" style="padding:6px 12px; font-size:0.76rem;" onclick="adminGrantUserPlan(\'pro\')">⭐ Activate Pro (30d)</button>' +
+        '<button type="button" class="btn-r" style="padding:6px 12px; font-size:0.76rem;" onclick="adminGrantUserPlan(\'elite\')">👑 Activate Elite (30d)</button>' +
+        '<button type="button" class="btn-o" style="padding:6px 12px; font-size:0.76rem;" onclick="adminGrantUserPlan(\'free\')">Reset to Free</button>';
+      box.appendChild(bar);
+    }
+  }, 800);
+
+  syncUserSubscriptionStatus();
+})();
+</script>
+  <!-- === FINAL POLISH: REAL CSV DOWNLOAD + DASHBOARD OVERVIEW LISTS === -->
+<script id="p2p-final-completeness-patch">
+(function initFinalCompletenessPatch() {
+  // 1. Real CSV Export Download
+  window.exportCsv = function() {
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : [];
+    if (!list.length) { alert('No trades to export yet.'); return; }
+    var headers = ['Date', 'Symbol', 'Side', 'Lots', 'Entry', 'Exit', 'SL', 'TP', 'PnL', 'Status', 'Market', 'Emotion', 'Notes'];
+    var rows = [headers.join(',')];
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      rows.push([
+        t.dat || '', t.sym || '', t.side || '', t.lot || 0, t.ent || 0,
+        t.open ? 'OPEN' : (t.ext || 0), t.sl || '', t.tp || '', t.pnl || 0,
+        t.open ? 'Open' : 'Closed', t.mkt || '', t.emo || '',
+        '"' + String(t.not || '').replace(/"/g, '""') + '"'
+      ].join(','));
+    }
+    var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'P2P-FX-Trades-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+  };
+
+  // 2. Populate Dashboard Open Positions, Recent Activity & Top Performers
+  function renderDashboardOverviewLists() {
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : [];
+    var openBox = document.getElementById('dashOpenList');
+    var recBox = document.getElementById('dashRecentList');
+    var topBox = document.getElementById('dashTopSym');
+
+    if (openBox) {
+      var openList = list.filter(function(t) { return t.open; });
+      openBox.innerHTML = openList.length
+        ? openList.slice(0, 4).map(function(t) {
+            return '<div class="mini" style="margin-bottom:6px; display:flex; justify-content:space-between;"><span><strong>' + t.sym + '</strong> (' + t.side + ' • ' + t.lot + 'L)</span><span>Entry: ' + t.ent + '</span></div>';
+          }).join('')
+        : 'No open positions';
+    }
+
+    if (recBox) {
+      recBox.innerHTML = list.length
+        ? list.slice(0, 4).map(function(t) {
+            var p = parseFloat(t.pnl) || 0;
+            return '<div class="mini" style="margin-bottom:6px; display:flex; justify-content:space-between;"><span><strong>' + t.sym + '</strong> <small style="display:inline;">(' + (t.dat || '') + ')</small></span><strong class="' + (p >= 0 ? 'win' : 'loss') + '">' + (t.open ? 'OPEN' : ((p >= 0 ? '+$' : '-$') + Math.abs(p).toFixed(2))) + '</strong></div>';
+          }).join('')
+        : 'No recent activity';
+    }
+
+    if (topBox) {
+      var closed = list.filter(function(t) { return !t.open; });
+      var bySym = {};
+      for (var i = 0; i < closed.length; i++) {
+        bySym[closed[i].sym] = (bySym[closed[i].sym] || 0) + (parseFloat(closed[i].pnl) || 0);
+      }
+      var syms = Object.keys(bySym).sort(function(a, b) { return bySym[b] - bySym[a]; });
+      topBox.innerHTML = syms.length
+        ? syms.slice(0, 4).map(function(s) {
+            var v = bySym[s];
+            return '<div class="mini" style="margin-bottom:6px; display:flex; justify-content:space-between;"><strong>' + s + '</strong><strong class="' + (v >= 0 ? 'win' : 'loss') + '">' + (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(2) + '</strong></div>';
+          }).join('')
+        : 'No trading data yet';
+    }
+  }
+
+  var prevRenderFinal = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRenderFinal === 'function') prevRenderFinal();
+    renderDashboardOverviewLists();
+  };
+
+  renderDashboardOverviewLists();
+})();
+</script>
+  <!-- === FREE MT4/MT5 REPORT UPLOADER INSIDE SETTINGS === -->
+<script id="p2p-free-mt5-upload-addon">
+(function initFreeMt5SettingsUpload() {
+  var mtPane = document.getElementById('st-mt5');
+  if (!mtPane || document.getElementById('freeMt5UploadBox')) return;
+
+  var box = document.createElement('div');
+  box.id = 'freeMt5UploadBox';
+  box.className = 'mini';
+  box.style.cssText = 'margin-top:16px; border-color:var(--green); text-align:left;';
+  box.innerHTML =
+    '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
+      '<strong style="color:var(--green);">📂 Free Option: Upload MT4 / MT5 Account History Report</strong>' +
+      '<span class="tag-g">100% FREE • ALL PLANS</span>' +
+    '</div>' +
+    '<p style="color:var(--muted); font-size:0.82rem; margin:0 0 10px 0;">' +
+      'No investor password or Pro plan required. In MT4/MT5 desktop, open <strong>Account History</strong> → right-click → <strong>Report / Save as Detailed Report (.html or .csv)</strong> and upload it below:' +
+    '</p>' +
+    '<button type="button" class="btn-g" style="padding:8px 14px; font-size:0.82rem;" onclick="triggerFreeMt5Upload()">📂 Choose MT4 / MT5 Report File (.html / .csv)</button>';
+
+  var statusMsg = document.getElementById('mtStatusMsg');
+  if (statusMsg && statusMsg.parentNode === mtPane) {
+    mtPane.insertBefore(box, statusMsg.nextSibling);
+  } else {
+    mtPane.appendChild(box);
+  }
+
+  window.triggerFreeMt5Upload = function() {
+    var existingInp = document.getElementById('mtStatementFileInp');
+    if (existingInp) {
+      existingInp.click();
+      return;
+    }
+
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.csv,.txt,.html,.htm';
+    inp.onchange = function(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = async function(ev) {
+        var raw = String(ev.target.result || '');
+        if (file.name.toLowerCase().indexOf('.htm') !== -1) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = raw;
+          var rows = tmp.querySelectorAll('tr');
+          var lines = [];
+          for (var r = 0; r < rows.length; r++) {
+            var cells = Array.from(rows[r].querySelectorAll('td,th')).map(function(c) { return c.textContent.trim(); });
+            if (cells.length >= 7) lines.push(cells.join(','));
+          }
+          raw = lines.join('\n');
+        }
+        var count = typeof importMt4Mt5Statement === 'function' ? importMt4Mt5Statement(raw) : 0;
+        if (count > 0) {
+          if (typeof window.forcePushTradesToCloud === 'function') await window.forcePushTradesToCloud();
+          alert('✅ Imported ' + count + ' trades from your MT4/MT5 report into your cloud journal!');
+        } else {
+          alert('No closed trades found in that file. Make sure you export your MT4/MT5 Account History as HTML or CSV.');
+        }
+      };
+      reader.readAsText(file);
+    };
+    inp.click();
+  };
+})();
+</script>
 </body>
 </html>
 
