@@ -513,6 +513,37 @@ if (typeof LightweightCharts === 'undefined') {
   document.head.appendChild(s);
 }
 </script>
+  <link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
+<link href="https://googleapis.com" rel="stylesheet">
+
+<style id="p2p-ui-polish-fixes">
+  /* Fix Light Mode contrast on ticker, cards, and inputs */
+  body.light .ticker {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #0f172a !important;
+    border-top: 1px solid #cbd5e1 !important;
+  }
+  body.light .nav-btn:hover {
+    background: rgba(5, 150, 105, 0.1) !important;
+    color: #059669 !important;
+  }
+  body.light .card {
+    border-color: #cbd5e1 !important;
+  }
+
+  /* Smooth horizontal scroll for 8-column calendar on narrow mobile screens */
+  @media (max-width: 680px) {
+    #calGrid {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      min-width: 540px;
+    }
+    #v-dashboard .card:has(#calGrid) {
+      overflow-x: auto;
+    }
+  }
+</style>
 </head>
 <body>
 <div class="app">
