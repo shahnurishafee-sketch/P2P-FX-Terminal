@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.p2pfxterminal.app",
+        "sha256_cert_fingerprints": ["12:D7:C1:68:AA:55:38:36:A2:D0:72:15:F1:F1:96:E8:2B:DE:97:CC:58:55:E7:EB:AB:48:99:29:9B:8C:64:48"]
+      }
+    }]
