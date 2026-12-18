@@ -908,15 +908,15 @@ if (typeof LightweightCharts === 'undefined') {
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; background:var(--bg); padding:7px 10px; border-radius:8px; border:1px solid var(--border);">
       <small id="btReplayStatus" style="color:var(--muted);">Click <strong>✂️ Replay</strong> and click any candle on the chart to jump back in time and replay bar-by-bar.</small>
 
-      <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-        <small style="color:var(--muted);">Lots:</small>
-        <input type="number" id="btLots" value="0.10" step="0.01" min="0.01" style="width:60px; margin:0; padding:4px 6px; font-size:0.78rem;">
-        <small style="color:var(--muted);">SL:</small>
-        <input type="number" id="btSlPts" value="5" step="0.5" style="width:52px; margin:0; padding:4px 6px; font-size:0.78rem;">
-        <small style="color:var(--muted);">TP:</small>
-        <input type="number" id="btTpPts" value="12" step="0.5" style="width:52px; margin:0; padding:4px 6px; font-size:0.78rem;">
-        <button type="button" class="btn-g" style="padding:5px 12px; font-size:0.78rem;" onclick="btOrder('BUY')">BUY</button>
-        <button type="button" class="btn-r" style="padding:5px 12px; font-size:0.78rem;" onclick="btOrder('SELL')">SELL</button>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <small style="color:var(--muted); font-weight:700;">Lots:</small>
+        <input type="number" id="btLots" value="0.10" step="0.01" min="0.01" style="width:92px; margin:0; padding:6px 10px; font-size:0.88rem; font-weight:700;">
+        <small style="color:var(--muted); font-weight:700;">SL:</small>
+        <input type="number" id="btSlPts" value="5" step="0.5" style="width:96px; margin:0; padding:6px 10px; font-size:0.88rem; font-weight:700;">
+        <small style="color:var(--muted); font-weight:700;">TP:</small>
+        <input type="number" id="btTpPts" value="12" step="0.5" style="width:96px; margin:0; padding:6px 10px; font-size:0.88rem; font-weight:700;">
+        <button type="button" class="btn-g" style="padding:7px 14px; font-size:0.82rem;" onclick="btOrder('BUY')">BUY</button>
+        <button type="button" class="btn-r" style="padding:7px 14px; font-size:0.82rem;" onclick="btOrder('SELL')">SELL</button>
       </div>
     </div>
 
@@ -1375,20 +1375,22 @@ document.getElementById('btPnl').className = btNet >= 0 ? 'win' : 'loss';
 if (document.getElementById('btStats')) document.getElementById('btStats').textContent = wr + '% (' + btClosedList.length + ' trades)';
 var hBody = document.getElementById('btHistoryBody');
 if (hBody) {
-hBody.innerHTML = btClosedList.map(function(t) {
-return '' +
-'' + t.num + '' +
-'' + t.sym + ' (' + t.tf + ')' +
-'' + t.dir + '' +
-'' + t.lots + '' +
-'' + t.entry + '' +
-'' + t.exit + '' +
-'' + t.sltp + '' +
-'' + t.pts + '' +
-'' + t.reason + '' +
-'' + (t.pnl >= 0 ? '+$' : '-$') + Math.abs(t.pnl).toFixed(2) + '' +
-'';
-}).join('') || 'No backtest trades yet. Click ✂️ Replay, pick a candle, and test your strategy!';
+  hBody.innerHTML = btClosedList.map(function(t) {
+    var pnlCls = t.pnl >= 0 ? 'win' : 'loss';
+    var sideCls = t.dir === 'BUY' ? 'tag-g' : 'tag-r';
+    return '<tr>' +
+      '<td>' + t.num + '</td>' +
+      '<td><strong>' + t.sym + '</strong> <small style="color:var(--muted);">(' + t.tf + ')</small></td>' +
+      '<td><span class="' + sideCls + '">' + t.dir + '</span></td>' +
+      '<td>' + t.lots + '</td>' +
+      '<td>' + t.entry + '</td>' +
+      '<td>' + t.exit + '</td>' +
+      '<td>' + t.sltp + '</td>' +
+      '<td>' + t.pts + '</td>' +
+      '<td>' + t.reason + '</td>' +
+      '<td class="' + pnlCls + '">' + (t.pnl >= 0 ? '+$' : '-$') + Math.abs(t.pnl).toFixed(2) + '</td>' +
+    '</tr>';
+  }).join('') || '<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:14px;">No backtest trades yet. Click ✂️ Replay, pick a candle, and test your strategy!</td></tr>';
 }
 }
 var prevGo = window.go;
@@ -1975,17 +1977,19 @@ totalFloat += pnl;
 usedMargin += (pos.lots * 100000) / (demoState.leverage || 500);
 var slTxt = pos.sl !== null ? pos.sl.toFixed(p.dec) : '—';
 var tpTxt = pos.tp !== null ? pos.tp.toFixed(p.dec) : '—';
-openRows += '' +
-'' + pos.ticket + '' +
-'' + pos.sym + '' +
-'' + pos.side + '' +
-'' + pos.lots + '' +
-'' + pos.entry.toFixed(p.dec) + '' +
-'' + curr.toFixed(p.dec) + '' +
-'' + slTxt + ' / ' + tpTxt + '' +
-'' + (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2) + '' +
-'Close' +
-'';
+var sideCls = pos.side === 'BUY' ? 'tag-g' : 'tag-r';
+var pnlCls = pnl >= 0 ? 'win' : 'loss';
+openRows += '<tr>' +
+  '<td><code>' + pos.ticket + '</code></td>' +
+  '<td><strong>' + pos.sym + '</strong></td>' +
+  '<td><span class="' + sideCls + '">' + pos.side + '</span></td>' +
+  '<td>' + pos.lots + '</td>' +
+  '<td>' + pos.entry.toFixed(p.dec) + '</td>' +
+  '<td>' + curr.toFixed(p.dec) + '</td>' +
+  '<td>' + slTxt + ' / ' + tpTxt + '</td>' +
+  '<td class="' + pnlCls + '">' + (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2) + '</td>' +
+  '<td><button type="button" class="btn-r" style="padding:4px 10px; font-size:0.74rem;" onclick="closeDemoPosition(\'' + pos.ticket + '\')">Close</button></td>' +
+'</tr>';
 }
 var equity = +(demoState.balance + totalFloat).toFixed(2);
 var freeMargin = Math.max(0, +(equity - usedMargin).toFixed(2));
@@ -1999,7 +2003,7 @@ if (document.getElementById('dmMargin')) document.getElementById('dmMargin').tex
 if (document.getElementById('dmOpenCount')) document.getElementById('dmOpenCount').textContent = demoState.positions.length;
 var openBody = document.getElementById('dmOpenBody');
 if (openBody) {
-openBody.innerHTML = openRows || 'No open demo positions. Click BUY or SELL above to open a live demo trade.';
+  openBody.innerHTML = openRows || '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:14px;">No open demo positions. Click BUY or SELL above to open a live demo trade.</td></tr>';
 }
 }
 // Initialize Demo Terminal & Start Real-Time Market Sync (Every 2s)
