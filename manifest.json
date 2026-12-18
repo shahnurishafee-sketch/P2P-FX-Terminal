@@ -2,21 +2,21 @@
   "name": "P2P FX Terminal",
   "short_name": "P2P FX",
   "description": "Institutional Forex, Gold & Crypto Trading Journal, Backtester & Live Terminal",
-  "start_url": "/index.html",
-  "scope": "/",
+  "start_url": "/P2P-FX-Terminal/index.html",
+  "scope": "/P2P-FX-Terminal/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#040706",
   "theme_color": "#00e699",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/P2P-FX-Terminal/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/P2P-FX-Terminal/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
