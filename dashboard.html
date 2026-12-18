@@ -552,6 +552,16 @@ if (typeof LightweightCharts === 'undefined') {
       document.head.appendChild(l);
     })();
   </script>
+  </style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#00e699">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
 </head>
 <body>
 <div class="app">
