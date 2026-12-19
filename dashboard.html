@@ -504,77 +504,170 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(0, 230, 153, 0.45); }
-  /* === NATIVE ANDROID APP MODE (STANDALONE) === */
+  /* === NATIVE ANDROID APP MODE (STANDALONE ONLY — ZERO WEBSITE IMPACT) === */
 @media (display-mode: standalone) {
-  /* 1. Disable web text selection & browser pull-to-refresh */
   body {
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
-    padding-bottom: 72px !important; /* Space for bottom app bar */
+    padding-bottom: 84px !important;
   }
   input, textarea, select {
     -webkit-user-select: text;
     user-select: text;
   }
 
-  /* 2. Hide website-only footers & install buttons */
+  /* Hide web-only footers, install buttons & redundant desktop sidebar toggles */
   footer, .web-only, #pwaInstallBtn {
     display: none !important;
   }
 
-  /* 3. Sticky Native Top App Bar */
+  /* Sleek Frosted Top App Header */
   header, .topbar {
     position: sticky !important;
     top: 0;
-    z-index: 999;
-    padding-top: env(safe-area-inset-top, 8px);
-    backdrop-filter: blur(12px);
+    z-index: 998;
+    background: rgba(6, 12, 10, 0.88) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0, 230, 153, 0.14) !important;
+    padding-top: env(safe-area-inset-top, 6px);
   }
 
-  /* 4. Native Android Bottom Navigation Bar */
+  /* Card Polish for Mobile App Touch Feel */
+  .card, .panel, .box {
+    border-radius: 16px !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Native 5-Tab Bottom Navigation Bar */
   .app-bottom-nav {
     display: flex !important;
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 64px;
-    background: #080f0c;
-    border-top: 1px solid #172821;
+    height: 68px;
+    background: rgba(7, 13, 11, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(0, 230, 153, 0.16);
     justify-content: space-around;
     align-items: center;
     z-index: 1000;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding: 0 4px env(safe-area-inset-bottom, 0px) 4px;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
   }
   .app-bottom-nav button {
-    background: none;
+    flex: 1;
+    background: transparent;
     border: none;
-    color: #8fa89e;
+    color: #7c968b;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    font-size: 0.7rem;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.67rem;
     font-weight: 700;
-    padding: 6px 10px;
+    letter-spacing: 0.02em;
+    padding: 6px 2px;
     cursor: pointer;
+    transition: transform 0.12s ease, color 0.18s ease;
+    position: relative;
+  }
+  .app-bottom-nav button:active {
+    transform: scale(0.92);
+  }
+  .app-bottom-nav button .ico-wrap {
+    width: 42px;
+    height: 26px;
+    border-radius: 99px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.12rem;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
   }
   .app-bottom-nav button.active {
     color: #00e699;
   }
-  .app-bottom-nav button span.ico {
-    font-size: 1.2rem;
+  .app-bottom-nav button.active .ico-wrap {
+    background: rgba(0, 230, 153, 0.16);
+    box-shadow: 0 0 14px rgba(0, 230, 153, 0.22);
   }
-}
-  </style>
-<script src="lightweight-charts.standalone.production.js"></script>
-<script>
-if (typeof LightweightCharts === 'undefined') {
-  var s = document.createElement('script');
-  s.src = 'https://' + 'unpkg' + '.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js';
-  document.head.appendChild(s);
+
+  /* Bottom Sheet "More Tools" Drawer for Remaining Sections */
+  .app-more-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 4, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 1001;
+  }
+  .app-more-backdrop.open {
+    display: block;
+  }
+  .app-more-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: -100%;
+    background: #0a1411;
+    border-top: 1px solid rgba(0, 230, 153, 0.24);
+    border-radius: 22px 22px 0 0;
+    padding: 12px 16px 28px 16px;
+    z-index: 1002;
+    transition: bottom 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.75);
+  }
+  .app-more-sheet.open {
+    bottom: 0;
+  }
+  .app-sheet-handle {
+    width: 38px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 99px;
+    margin: 0 auto 14px auto;
+  }
+  .app-sheet-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #7c968b;
+    margin: 0 0 12px 4px;
+  }
+  .app-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .app-sheet-item {
+    background: #0f1d18;
+    border: 1px solid rgba(0, 230, 153, 0.14);
+    border-radius: 14px;
+    padding: 14px 8px;
+    color: #e6f4ee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .app-sheet-item:active {
+    transform: scale(0.95);
+    border-color: #00e699;
+  }
+  .app-sheet-item .s-ico {
+    font-size: 1.35rem;
+  }
 }
 </script>
   <link rel="preconnect" href="https://googleapis.com">
@@ -7497,29 +7590,111 @@ function handleUpiPayClick() {
   };
 })();
 </script>
-  <!-- Native App Bottom Tab Bar (Hidden on Website, Visible in App) -->
+  <!-- Native App 5-Tab Bottom Bar & Bottom Sheet Drawer (Hidden on Website) -->
 <nav class="app-bottom-nav" style="display:none;" id="appBottomNav">
-  <button type="button" class="active" onclick="appNav('v-dash', this)">
-    <span class="ico">📊</span><span>Terminal</span>
+  <button type="button" class="active" data-sec="v-overview" onclick="appNav('v-overview', this)">
+    <div class="ico-wrap">📊</div><span>Overview</span>
   </button>
-  <button type="button" onclick="appNav('v-backtest', this)">
-    <span class="ico">✂️</span><span>Backtest</span>
+  <button type="button" data-sec="v-backtest" onclick="appNav('v-backtest', this)">
+    <div class="ico-wrap">✂️</div><span>Backtest</span>
   </button>
-  <button type="button" onclick="appNav('v-demo', this)">
-    <span class="ico">💹</span><span>Demo</span>
+  <button type="button" data-sec="v-demo" onclick="appNav('v-demo', this)">
+    <div class="ico-wrap">💹</div><span>Demo</span>
   </button>
-  <button type="button" onclick="appNav('v-journal', this)">
-    <span class="ico">📒</span><span>Journal</span>
+  <button type="button" data-sec="v-journal" onclick="appNav('v-journal', this)">
+    <div class="ico-wrap">📒</div><span>Journal</span>
+  </button>
+  <button type="button" id="appMoreBtn" onclick="toggleAppMore(true)">
+    <div class="ico-wrap">☰</div><span>More</span>
   </button>
 </nav>
 
+<div class="app-more-backdrop" id="appMoreBackdrop" onclick="toggleAppMore(false)"></div>
+<div class="app-more-sheet" id="appMoreSheet">
+  <div class="app-sheet-handle"></div>
+  <div class="app-sheet-title">All Terminal Tools</div>
+  <div class="app-sheet-grid" id="appMoreGrid"></div>
+</div>
+
 <script>
   function appNav(sectionId, btn) {
-    if (typeof go === 'function') go(sectionId);
+    toggleAppMore(false);
+
+    // Highlight active tab
     document.querySelectorAll('#appBottomNav button').forEach(function(b) {
       b.classList.remove('active');
     });
-    if (btn) btn.classList.add('active');
+    if (btn) {
+      btn.classList.add('active');
+    } else {
+      var moreBtn = document.getElementById('appMoreBtn');
+      if (moreBtn) moreBtn.classList.add('active');
+    }
+
+    // Trigger existing navigation button so charts/tables initialize properly
+    var triggers = document.querySelectorAll('[onclick*="' + sectionId + '"]');
+    var clicked = false;
+    for (var i = 0; i < triggers.length; i++) {
+      if (!triggers[i].closest('#appBottomNav') && !triggers[i].closest('#appMoreSheet')) {
+        triggers[i].click();
+        clicked = true;
+        break;
+      }
+    }
+    if (!clicked && typeof go === 'function') {
+      go(sectionId);
+    }
+
+    // Subtle haptic vibration on supported Android devices
+    if (navigator.vibrate) navigator.vibrate(10);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function toggleAppMore(open) {
+    var sheet = document.getElementById('appMoreSheet');
+    var backdrop = document.getElementById('appMoreBackdrop');
+    if (!sheet || !backdrop) return;
+    if (open) {
+      buildAppMoreMenu();
+      backdrop.classList.add('open');
+      sheet.classList.add('open');
+    } else {
+      backdrop.classList.remove('open');
+      sheet.classList.remove('open');
+    }
+  }
+
+  function buildAppMoreMenu() {
+    var grid = document.getElementById('appMoreGrid');
+    if (!grid || grid.dataset.built === '1') return;
+
+    var mainSecs = ['v-overview', 'v-backtest', 'v-demo', 'v-journal'];
+    var seen = {};
+    var html = '';
+
+    document.querySelectorAll('[onclick*="go("]').forEach(function(el) {
+      if (el.closest('#appBottomNav') || el.closest('#appMoreSheet')) return;
+      var oc = el.getAttribute('onclick') || '';
+      var m = oc.match(/go\(\s*['"]([^'"]+)['"]/);
+      if (!m) return;
+      var secId = m[1];
+      if (mainSecs.indexOf(secId) !== -1 || seen[secId]) return;
+      seen[secId] = true;
+
+      var rawTxt = (el.textContent || '').trim().replace(/\s+/g, ' ');
+      var parts = rawTxt.split(' ');
+      var ico = parts[0] && parts[0].length <= 3 ? parts[0] : '⚡';
+      var label = parts[0] && parts[0].length <= 3 ? parts.slice(1).join(' ') : rawTxt;
+      if (!label) label = secId.replace('v-', '').toUpperCase();
+
+      html += '<button type="button" class="app-sheet-item" onclick="appNav(\'' + secId + '\', null)">' +
+        '<span class="s-ico">' + ico + '</span><span>' + label + '</span></button>';
+    });
+
+    if (html) {
+      grid.innerHTML = html;
+      grid.dataset.built = '1';
+    }
   }
 </script>
 </body>
