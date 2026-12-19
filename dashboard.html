@@ -8141,6 +8141,408 @@ function handleUpiPayClick() {
     ensureLightweightCharts(function() {});
   })();
 </script>
+  <!-- === P2P FX TERMINAL: 2027 COMPETITIVE EDGE SUITE (ALL 4 FEATURES) === -->
+<script id="p2p-2027-edge-suite">
+(function initP2P2027EdgeSuite() {
+
+  /* =========================================================================
+     FEATURE 1: VOICE-TO-TEXT JOURNAL MIC (ADD TRADE MODAL & JOURNAL EDITOR)
+     ========================================================================= */
+  function attachVoiceMic(textareaId, btnId) {
+    var ta = document.getElementById(textareaId);
+    if (!ta || document.getElementById(btnId)) return;
+
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = btnId;
+    btn.className = 'btn-o';
+    btn.style.cssText = 'margin-top:6px; padding:5px 10px; font-size:0.75rem; border-color:var(--green); color:var(--green); display:inline-flex; align-items:center; gap:5px;';
+    btn.innerHTML = '🎙️ Voice Note';
+
+    if (!SpeechRec) {
+      btn.onclick = function() {
+        alert('Voice-to-Text works on Chrome, Edge, and Android App browsers. Please use your keyboard mic on this device.');
+      };
+      ta.parentNode.insertBefore(btn, ta.nextSibling);
+      return;
+    }
+
+    var rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    var listening = false;
+
+    btn.onclick = function() {
+      if (listening) {
+        rec.stop();
+        return;
+      }
+      listening = true;
+      btn.className = 'btn-r';
+      btn.innerHTML = '🔴 Listening... (Tap to Stop)';
+      try { rec.start(); } catch (e) {}
+    };
+
+    rec.onresult = function(ev) {
+      var transcript = ev.results[0][0].transcript || '';
+      if (transcript) {
+        ta.value = (ta.value ? ta.value.trim() + ' ' : '') + transcript.charAt(0).toUpperCase() + transcript.slice(1) + '.';
+      }
+    };
+
+    rec.onend = function() {
+      listening = false;
+      btn.className = 'btn-o';
+      btn.style.borderColor = 'var(--green)';
+      btn.style.color = 'var(--green)';
+      btn.innerHTML = '🎙️ Voice Note';
+    };
+
+    rec.onerror = function() {
+      listening = false;
+      btn.className = 'btn-o';
+      btn.innerHTML = '🎙️ Voice Note';
+    };
+
+    ta.parentNode.insertBefore(btn, ta.nextSibling);
+  }
+
+  attachVoiceMic('tNot', 'p2pVoiceAddTradeBtn');
+  var origOpenJournal2027 = window.openJournalDetailPane;
+  window.openJournalDetailPane = function(idx) {
+    if (typeof origOpenJournal2027 === 'function') origOpenJournal2027(idx);
+    attachVoiceMic('jNoteEditor', 'p2pVoiceJournalBtn');
+  };
+
+
+  /* =========================================================================
+     FEATURE 2: MONTE CARLO & RISK OF RUIN SIMULATOR (#v-tools)
+     ========================================================================= */
+  var toolsView = document.getElementById('v-tools');
+  if (toolsView && !document.getElementById('monteCarloCard')) {
+    var mcCard = document.createElement('div');
+    mcCard.id = 'monteCarloCard';
+    mcCard.className = 'card';
+    mcCard.style.borderColor = 'var(--cyan)';
+    mcCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>🎲 Monte Carlo & Risk of Ruin Simulator (100-Trade Projection)</span> <span class="tag-g" style="margin-left:8px;">PRO QUANT</span></div>' +
+        '<button type="button" class="btn-g" style="padding:5px 12px; font-size:0.76rem;" onclick="runMonteCarloSim()">▶ Simulate 250 Paths</button>' +
+      '</div>' +
+      '<div class="g4" style="gap:10px; margin-bottom:12px;">' +
+        '<div><small style="color:var(--muted);">WIN RATE (%)</small><input type="number" id="mcWinRate" value="52" min="10" max="95" oninput="runMonteCarloSim()"></div>' +
+        '<div><small style="color:var(--muted);">AVG REWARD : RISK (R)</small><input type="number" id="mcRR" value="2.0" step="0.1" min="0.5" max="10" oninput="runMonteCarloSim()"></div>' +
+        '<div><small style="color:var(--muted);">RISK PER TRADE (%)</small><input type="number" id="mcRiskPct" value="1.0" step="0.25" min="0.1" max="10" oninput="runMonteCarloSim()"></div>' +
+        '<div><small style="color:var(--muted);">STARTING CAPITAL ($)</small><input type="number" id="mcStartCap" value="10000" min="100" oninput="runMonteCarloSim()"></div>' +
+      '</div>' +
+      '<canvas id="mcSimCanvas" width="860" height="210" style="width:100%; height:210px; background:var(--bg); border:1px solid var(--border); border-radius:10px; display:block; margin-bottom:12px;"></canvas>' +
+      '<div class="g4" style="gap:10px;">' +
+        '<div class="mini"><small>PASS PROBABILITY (+10%)</small><strong id="mcPassProb" class="win">—</strong></div>' +
+        '<div class="mini"><small>RISK OF RUIN (-10% DD)</small><strong id="mcRuinProb" class="loss">—</strong></div>' +
+        '<div class="mini"><small>MEDIAN ENDING EQUITY</small><strong id="mcMedianEq" class="win">—</strong></div>' +
+        '<div class="mini"><small>EXPECTED MAX LOSING STREAK</small><strong id="mcMaxLossStreak" class="loss">—</strong></div>' +
+      '</div>';
+    toolsView.insertBefore(mcCard, toolsView.firstChild);
+  }
+
+  window.runMonteCarloSim = function() {
+    var cvs = document.getElementById('mcSimCanvas');
+    if (!cvs) return;
+    var ctx = cvs.getContext('2d');
+    var wr = Math.max(5, Math.min(95, parseFloat(document.getElementById('mcWinRate').value) || 52)) / 100;
+    var rr = Math.max(0.2, parseFloat(document.getElementById('mcRR').value) || 2.0);
+    var risk = Math.max(0.1, Math.min(20, parseFloat(document.getElementById('mcRiskPct').value) || 1.0)) / 100;
+    var startCap = Math.max(100, parseFloat(document.getElementById('mcStartCap').value) || 10000);
+
+    var numPaths = 250;
+    var numTrades = 100;
+    var targetCap = startCap * 1.10;
+    var ruinCap = startCap * 0.90;
+
+    var paths = [];
+    var endEquities = [];
+    var passCount = 0;
+    var ruinCount = 0;
+    var worstStreakSum = 0;
+
+    for (var p = 0; p < numPaths; p++) {
+      var eq = startCap;
+      var pts = [eq];
+      var hitTarget = false, hitRuin = false;
+      var curLoseStreak = 0, maxLoseStreak = 0;
+
+      for (var t = 0; t < numTrades; t++) {
+        var riskAmt = eq * risk;
+        if (Math.random() < wr) {
+          eq += riskAmt * rr;
+          curLoseStreak = 0;
+        } else {
+          eq -= riskAmt;
+          curLoseStreak++;
+          if (curLoseStreak > maxLoseStreak) maxLoseStreak = curLoseStreak;
+        }
+        if (eq >= targetCap && !hitRuin) hitTarget = true;
+        if (eq <= ruinCap && !hitTarget) hitRuin = true;
+        pts.push(eq);
+      }
+
+      if (hitTarget) passCount++;
+      if (hitRuin) ruinCount++;
+      worstStreakSum += maxLoseStreak;
+      endEquities.push(eq);
+      if (p < 45) paths.push(pts); // Draw 45 clean curves for visual clarity
+    }
+
+    endEquities.sort(function(a, b) { return a - b; });
+    var medianEq = endEquities[Math.floor(endEquities.length / 2)];
+    var passPct = ((passCount / numPaths) * 100).toFixed(1);
+    var ruinPct = ((ruinCount / numPaths) * 100).toFixed(1);
+    var avgMaxStreak = Math.round(worstStreakSum / numPaths);
+
+    document.getElementById('mcPassProb').textContent = passPct + '%';
+    document.getElementById('mcRuinProb').textContent = ruinPct + '%';
+    document.getElementById('mcMedianEq').textContent = '$' + medianEq.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    document.getElementById('mcMedianEq').className = medianEq >= startCap ? 'win' : 'loss';
+    document.getElementById('mcMaxLossStreak').textContent = avgMaxStreak + ' Trades';
+
+    // Draw Simulation Curves
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    var allVals = [].concat.apply([], paths);
+    var minV = Math.min(ruinCap * 0.96, Math.min.apply(null, allVals));
+    var maxV = Math.max(targetCap * 1.04, Math.max.apply(null, allVals));
+    var padL = 58, padR = 16, padT = 16, padB = 20;
+    var w = cvs.width - padL - padR, h = cvs.height - padT - padB;
+    function yPos(v) { return padT + ((maxV - v) / Math.max(1, maxV - minV)) * h; }
+
+    // Target (+10%) & Ruin (-10%) Reference Lines
+    ctx.font = '11px monospace';
+    var yTgt = yPos(targetCap), yRuin = yPos(ruinCap), yBase = yPos(startCap);
+
+    ctx.strokeStyle = 'rgba(0, 255, 136, 0.5)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, yTgt); ctx.lineTo(cvs.width - padR, yTgt); ctx.stroke();
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('+10% Target', 4, yTgt + 4);
+
+    ctx.strokeStyle = 'rgba(255, 42, 95, 0.5)';
+    ctx.beginPath(); ctx.moveTo(padL, yRuin); ctx.lineTo(cvs.width - padR, yRuin); ctx.stroke();
+    ctx.fillStyle = '#ff2a5f';
+    ctx.fillText('-10% Ruin', 4, yRuin + 4);
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.beginPath(); ctx.moveTo(padL, yBase); ctx.lineTo(cvs.width - padR, yBase); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw Simulated Paths
+    paths.forEach(function(pts) {
+      var finalV = pts[pts.length - 1];
+      ctx.strokeStyle = finalV >= targetCap ? 'rgba(0, 255, 136, 0.35)' : (finalV <= ruinCap ? 'rgba(255, 42, 95, 0.32)' : 'rgba(56, 189, 248, 0.22)');
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (var i = 0; i < pts.length; i++) {
+        var x = padL + (i / numTrades) * w;
+        var y = yPos(pts[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+  };
+
+
+  /* =========================================================================
+     FEATURE 3: RED-FOLDER NEWS LOCK & MULTI-PAIR USD CORRELATION GUARD
+     ========================================================================= */
+  var usdShortPairs = { EURUSD: 1, GBPUSD: 1, AUDUSD: 1, NZDUSD: 1, XAUUSD: 1, XAGUSD: 1, BTCUSD: 1, ETHUSD: 1 };
+  var usdLongPairs  = { USDJPY: 1, USDCAD: 1, USDCHF: 1, USDINR: 1 };
+
+  function updateNewsAndCorrelationShield() {
+    // 1. Calculate Net USD Directional Exposure across Open Demo + Open Journal Positions
+    var openList = [];
+if (typeof trades !== 'undefined' && Array.isArray(trades)) {
+trades.forEach(function(t) { if (t.open) openList.push({ sym: t.sym, side: t.side === 'Long' ? 'BUY' : 'SELL' }); });
+}
+if (typeof demoState !== 'undefined' && demoState && Array.isArray(demoState.positions)) {
+demoState.positions.forEach(function(p) { openList.push({ sym: p.sym, side: p.side }); });
+}
+var usdBullCount = 0, usdBearCount = 0;
+openList.forEach(function(pos) {
+var s = String(pos.sym || '').toUpperCase();
+if (usdShortPairs[s]) {
+if (pos.side === 'BUY') usdBearCount++; else usdBullCount++;
+} else if (usdLongPairs[s]) {
+if (pos.side === 'BUY') usdBullCount++; else usdBearCount++;
+}
+});
+var maxStack = Math.max(usdBullCount, usdBearCount);
+var corrWarnHtml = '';
+if (maxStack >= 2) {
+var dirTxt = usdBearCount >= 2 ? 'SHORT USD (' + usdBearCount + ' correlated positions)' : 'LONG USD (' + usdBullCount + ' correlated positions)';
+corrWarnHtml = '⚠️ Correlation Alert: You have stacked ' + dirTxt + ' simultaneously—your effective USD risk is multiplied ' + maxStack + 'x!';
+}
+// 2. Check Cached Forex Factory Feed for High-Impact News within 30 Minutes
+var newsWarnHtml = '';
+if (typeof ffCache !== 'undefined' && Array.isArray(ffCache)) {
+var nowMs = Date.now();
+for (var i = 0; i < ffCache.length; i++) {
+var ev = ffCache[i];
+if ((ev.impact || '').toUpperCase() !== 'HIGH' || !ev.date) continue;
+var evMs = new Date(ev.date).getTime();
+var diffMins = Math.round((evMs - nowMs) / 60000);
+if (diffMins >= -10 && diffMins <= 30) {
+newsWarnHtml = '🚨 RED-FOLDER NEWS LOCK (' + ev.country + '): "' + ev.title + '" ' +
+(diffMins > 0 ? 'in ' + diffMins + ' mins' : 'JUST RELEASED') + ' — Avoid market orders to prevent spread spikes!';
+break;
+}
+}
+}
+// Render Guard Banner inside Demo Account & Add Trade Modal
+var demoWrap = document.getElementById('demoTerminalWrap');
+if (demoWrap) {
+var guardEl = document.getElementById('p2pNewsCorrGuard');
+if (!guardEl) {
+guardEl = document.createElement('div');
+guardEl.id = 'p2pNewsCorrGuard';
+demoWrap.insertBefore(guardEl, demoWrap.firstChild);
+}
+if (newsWarnHtml || corrWarnHtml) {
+guardEl.style.cssText = 'background:rgba(255,42,95,0.14); border:1px solid var(--red); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; line-height:1.5; color:var(--text);';
+guardEl.innerHTML = [newsWarnHtml, corrWarnHtml].filter(Boolean).join('
+');
+} else {
+guardEl.style.display = 'none';
+}
+}
+}
+/* =========================================================================
+FEATURE 4: 30-DAY DISCIPLINE HEATMAP & DRAWDOWN RECOVERY ENGINE (#v-dashboard)
+========================================================================= */
+var dashView = document.getElementById('v-dashboard');
+if (dashView && !document.getElementById('p2pHabitRecoveryRow')) {
+var hrRow = document.createElement('div');
+hrRow.id = 'p2pHabitRecoveryRow';
+hrRow.className = 'g2';
+hrRow.style.marginBottom = '16px';
+hrRow.innerHTML =
+'' +
+'' +
+'🟩 30-Day Discipline & Consistency Heatmap' +
+'0d Streak' +
+'' +
+'' +
+'' +
+'■ Disciplined Win' +
+'■ Disciplined Loss' +
+'■ FOMO / Rule Break' +
+'■ No Trades' +
+'' +
+'' +
+'' +
+'' +
+'🩹 Drawdown Recovery Action Plan' +
+'AT PEAK EQUITY' +
+'' +
+'' +
+'';
+var streakStrip = document.getElementById('dashStreakStrip');
+if (streakStrip && streakStrip.nextSibling) {
+dashView.insertBefore(hrRow, streakStrip.nextSibling);
+} else {
+dashView.insertBefore(hrRow, dashView.children[1] || null);
+}
+}
+function renderHeatmapAndRecovery() {
+var grid = document.getElementById('p2pHeatmapGrid');
+var recBody = document.getElementById('p2pRecoveryBody');
+var recTag = document.getElementById('recStatusTag');
+if (!grid || !recBody) return;
+var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+var dayInfo = {};
+for (var i = 0; i < list.length; i++) {
+var d = list[i].dat;
+if (!d) continue;
+if (!dayInfo[d]) dayInfo[d] = { pnl: 0, tilt: false, count: 0 };
+dayInfo[d].pnl += (parseFloat(list[i].pnl) || 0);
+dayInfo[d].count++;
+var emo = String(list[i].emo || '').toLowerCase();
+if (emo === 'fomo' || emo === 'revenge') dayInfo[d].tilt = true;
+}
+// Build last 30 calendar days
+var cellsHtml = '';
+var disciplinedDays = 0;
+for (var offset = 29; offset >= 0; offset--) {
+var dt = new Date(Date.now() - offset * 86400000);
+var iso = dt.toISOString().slice(0, 10);
+var dayNum = dt.getDate();
+var info = dayInfo[iso];
+var bg = 'rgba(255,255,255,0.04)', bdr = 'var(--border)', tip = iso + ': No trades';
+if (info) {
+if (info.tilt) {
+bg = 'rgba(255, 42, 95, 0.35)'; bdr = '#ff2a5f';
+tip = iso + ': Rule Break / Tilt (' + (info.pnl >= 0 ? '+$' : '-$') + Math.abs(info.pnl).toFixed(0) + ')';
+} else if (info.pnl >= 0) {
+bg = 'rgba(0, 255, 136, 0.32)'; bdr = '#00ff88';
+disciplinedDays++;
+tip = iso + ': Disciplined Win (+$' + info.pnl.toFixed(0) + ')';
+} else {
+bg = 'rgba(56, 189, 248, 0.28)'; bdr = '#38bdf8';
+disciplinedDays++;
+tip = iso + ': Controlled Loss (-$' + Math.abs(info.pnl).toFixed(0) + ')';
+}
+}
+cellsHtml += '' + dayNum + '';
+}
+grid.innerHTML = cellsHtml;
+var hmBadge = document.getElementById('hmStreakBadge');
+if (hmBadge) hmBadge.textContent = disciplinedDays + ' / 30 Disciplined Days';
+// Drawdown Recovery Calculator
+var chronological = list.slice().reverse();
+var cum = 0, peak = 0;
+for (var c = 0; c < chronological.length; c++) {
+cum += (parseFloat(chronological[c].pnl) || 0);
+if (cum > peak) peak = cum;
+}
+var currentDd = Math.max(0, peak - cum);
+var baseCap = 10000;
+var ddPct = (currentDd / baseCap) * 100;
+if (currentDd <= 0) {
+recTag.textContent = '✅ AT PEAK EQUITY';
+recTag.className = 'tag-g';
+recBody.innerHTML =
+'' +
+'Zero Drawdown Detected! Your equity is at an all-time high (+$' + cum.toFixed(2) + '). ' +
+'Maintain your standard 1.0% risk per trade and stick strictly to your A+ setups.' +
+'';
+} else {
+recTag.textContent = '-$' + currentDd.toFixed(2) + ' DRAWDOWN (' + ddPct.toFixed(1) + '%)';
+recTag.className = 'tag-r';
+var safeRiskPct = ddPct > 5 ? 0.5 : 0.75;
+var safeRiskUsd = +(baseCap * (safeRiskPct / 100)).toFixed(2);
+var winsNeededAt2R = Math.ceil(currentDd / Math.max(1, safeRiskUsd * 2));
+recBody.innerHTML =
+'' +
+'RECOMMENDED RECOVERY RISK' + safeRiskPct + '% ($' + safeRiskUsd + '/trade)' +
+'WINS TO BREAKEVEN (@ 1:2 R:R)' + winsNeededAt2R + ' Clean Wins' +
+'' +
+'Never double lot sizes to recover losses. Cutting risk to ' + safeRiskPct + '% protects your account while ' + winsNeededAt2R + ' disciplined 1:2 trades restore peak equity.';
+}
+}
+// Hook cleanly into renderAll and periodic timers
+var prevRender2027 = window.renderAll;
+window.renderAll = function() {
+if (typeof prevRender2027 === 'function') prevRender2027();
+renderHeatmapAndRecovery();
+updateNewsAndCorrelationShield();
+};
+setTimeout(function() {
+runMonteCarloSim();
+renderHeatmapAndRecovery();
+updateNewsAndCorrelationShield();
+}, 500);
+setInterval(updateNewsAndCorrelationShield, 30000);
+})();
+</script>
 </body>
 </html>
 
