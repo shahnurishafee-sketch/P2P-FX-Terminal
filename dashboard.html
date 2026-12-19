@@ -721,11 +721,73 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
 </script>
 </head>
 <body>
-  <!-- High-Glow Pure Candlestick Splash Screen (P -> 2 -> P -> Breakout Arrow | App Mode Only) -->
+  <!-- Energetic Borderless Vector Splash Screen (P -> 2 -> P -> Emerald Breakout Arrow | App Mode Only) -->
 <div id="p2pCandleSplash" style="display:none;">
+  <!-- Ambient Expanding Shockwave Rings -->
+  <div class="p2p-ring p2p-ring-1"></div>
+  <div class="p2p-ring p2p-ring-2"></div>
+
+  <!-- Energetic Sparks Canvas Behind Vector Logo -->
+  <canvas id="p2pSparksCanvas"></canvas>
+
+  <!-- Seamless Borderless Brushed Platinum & Emerald Vector Logo -->
   <div class="p2p-vec-wrap" id="p2pVecWrap">
-    <canvas id="p2pSplashCanvas"></canvas>
+    <svg viewBox="0 0 260 220" class="p2p-logo-svg" id="p2pLogoSvg" xmlns="http://w3.org">
+      <defs>
+        <!-- Brushed Platinum Silver Gradient for P - 2 - P -->
+        <linearGradient id="p2pSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="40%" stop-color="#e3ece8"/>
+          <stop offset="72%" stop-color="#98a8a2"/>
+          <stop offset="100%" stop-color="#ffffff"/>
+        </linearGradient>
+
+        <!-- High-Energy Emerald Mint Gradient for Breakout Arrow -->
+        <linearGradient id="p2pEmerald" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00b377"/>
+          <stop offset="50%" stop-color="#00ff9d"/>
+          <stop offset="100%" stop-color="#9effd8"/>
+        </linearGradient>
+
+        <!-- Neon Glow Filter -->
+        <filter id="p2pGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="5" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+
+        <!-- Subtle Metallic Drop Shadow -->
+        <filter id="p2pMetalShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.65"/>
+        </filter>
+      </defs>
+
+      <!-- 1. First Letter: P (Left) -->
+      <path class="p2p-stroke p2p-p1" filter="url(#p2pMetalShadow)"
+        d="M 56 164 L 56 62 L 94 62 C 114 62, 124 73, 124 90 C 124 107, 114 118, 94 118 L 56 118"
+        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
+
+      <!-- 2. Interlocking Center: 2 -->
+      <path class="p2p-stroke p2p-two" filter="url(#p2pMetalShadow)"
+        d="M 96 76 C 106 60, 136 58, 148 74 C 160 90, 152 110, 132 126 L 100 154 L 154 154"
+        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
+
+      <!-- 3. Second Letter: P (Right) -->
+      <path class="p2p-stroke p2p-p2" filter="url(#p2pMetalShadow)"
+        d="M 156 164 L 156 62 L 194 62 C 214 62, 224 73, 224 90 C 224 107, 214 118, 194 118 L 156 118"
+        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
+
+      <!-- 4. Energetic Diagonal Emerald Breakout Arrow -->
+      <path class="p2p-stroke p2p-arrow-line" filter="url(#p2pGlow)"
+        d="M 42 172 L 108 112 L 136 138 L 214 54"
+        fill="none" stroke="url(#p2pEmerald)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon class="p2p-arrow-head" filter="url(#p2pGlow)"
+        points="226,41 194,48 218,73" fill="url(#p2pEmerald)"/>
+    </svg>
   </div>
+
   <div class="p2p-splash-title" id="p2pSplashTitle">P2P <span>FX</span> TERMINAL</div>
   <div class="p2p-splash-sub" id="p2pSplashSub">INSTITUTIONAL TRADING SUITE</div>
 </div>
@@ -735,7 +797,7 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
     #p2pCandleSplash {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, #0c2b20 0%, #030706 78%);
+      background: radial-gradient(circle at 50% 44%, #0b241b 0%, #030605 80%);
       z-index: 99999;
       display: flex;
       flex-direction: column;
@@ -743,13 +805,46 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
       justify-content: center;
       border: none !important;
       outline: none !important;
+      overflow: hidden;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #p2pCandleSplash.hide {
       opacity: 0;
-      transform: scale(1.05);
+      transform: scale(1.06);
       pointer-events: none;
     }
+
+    /* Expanding Energy Shockwave Rings */
+    .p2p-ring {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 255, 157, 0.45);
+      box-shadow: 0 0 24px rgba(0, 255, 157, 0.25);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #p2pCandleSplash.play .p2p-ring-1 {
+      animation: p2pShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1.15s forwards;
+    }
+    #p2pCandleSplash.play .p2p-ring-2 {
+      animation: p2pShockwave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 1.45s forwards;
+    }
+    @keyframes p2pShockwave {
+      0%   { transform: scale(0.5); opacity: 0.85; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
+
+    #p2pSparksCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     .p2p-vec-wrap {
       position: relative;
       width: 260px;
@@ -757,43 +852,90 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
-      filter: drop-shadow(0 0 18px rgba(0, 255, 157, 0.45));
+      z-index: 2;
     }
-    #p2pSplashCanvas {
-      position: absolute;
-      inset: 0;
-      width: 260px;
-      height: 220px;
+    #p2pCandleSplash.play .p2p-vec-wrap {
+      animation: p2pImpactPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.55s;
     }
+    @keyframes p2pImpactPulse {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.07); filter: drop-shadow(0 0 26px rgba(0, 255, 157, 0.75)); }
+      100% { transform: scale(1); }
+    }
+
+    .p2p-logo-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .p2p-stroke {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+    }
+
+    /* Fast, Snappy Sequential Choreography: P -> 2 -> P -> Breakout Arrow */
+    #p2pCandleSplash.play .p2p-p1 {
+      animation: p2pDrawStroke 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+    }
+    #p2pCandleSplash.play .p2p-two {
+      animation: p2pDrawStroke 0.60s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+    }
+    #p2pCandleSplash.play .p2p-p2 {
+      animation: p2pDrawStroke 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+    }
+    #p2pCandleSplash.play .p2p-arrow-line {
+      animation: p2pDrawStroke 0.55s cubic-bezier(0.16, 1, 0.3, 1) 1.08s forwards;
+    }
+    .p2p-arrow-head {
+      opacity: 0;
+      transform-origin: 214px 54px;
+      transform: scale(0.2);
+    }
+    #p2pCandleSplash.play .p2p-arrow-head {
+      animation: p2pPopHead 0.32s cubic-bezier(0.16, 1, 0.3, 1) 1.48s forwards;
+    }
+    @keyframes p2pDrawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes p2pPopHead {
+      0%   { opacity: 0; transform: scale(0.2); }
+      70%  { opacity: 1; transform: scale(1.22); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
     .p2p-splash-title {
+      position: relative;
+      z-index: 2;
       margin-top: 8px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 1.35rem;
+      font-size: 1.38rem;
       font-weight: 900;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.15em;
       color: #f2fbf7;
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(12px);
     }
     .p2p-splash-title span {
       color: #00ff9d;
-      text-shadow: 0 0 18px rgba(0, 255, 157, 0.85), 0 0 34px rgba(0, 230, 153, 0.55);
+      text-shadow: 0 0 18px rgba(0, 255, 157, 0.75);
     }
     #p2pCandleSplash.play .p2p-splash-title {
-      animation: p2pFadeUp 0.5s ease 1.45s forwards;
+      animation: p2pFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.35s forwards;
     }
     .p2p-splash-sub {
+      position: relative;
+      z-index: 2;
       margin-top: 6px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 0.66rem;
       font-weight: 700;
-      letter-spacing: 0.26em;
-      color: #8ab8a5;
+      letter-spacing: 0.28em;
+      color: #88b5a2;
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(8px);
     }
     #p2pCandleSplash.play .p2p-splash-sub {
-      animation: p2pFadeUp 0.5s ease 1.62s forwards;
+      animation: p2pFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.50s forwards;
     }
     @keyframes p2pFadeUp {
       to { opacity: 1; transform: translateY(0); }
@@ -804,9 +946,9 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
 <script>
   (function() {
     var splash = document.getElementById('p2pCandleSplash');
-    var canvas = document.getElementById('p2pSplashCanvas');
+    var canvas = document.getElementById('p2pSparksCanvas');
     var isApp = window.matchMedia('(display-mode: standalone)').matches;
-    if (!isApp || !splash || !canvas || sessionStorage.getItem('p2p_splash_played') === '1') {
+    if (!isApp || !splash || sessionStorage.getItem('p2p_splash_played') === '1') {
       if (splash) splash.remove();
       return;
     }
@@ -814,135 +956,63 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
     splash.style.display = 'flex';
     requestAnimationFrame(function() { splash.classList.add('play'); });
 
-    // Failsafe auto-close
-    setTimeout(function() {
-      if (document.getElementById('p2pCandleSplash')) {
-        splash.classList.add('hide');
-        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
-      }
-    }, 2800);
+    // Energetic Emerald Particle Sparks Burst on Arrow Breakout
+    if (canvas) {
+      var dpr = window.devicePixelRatio || 1;
+      var W = window.innerWidth, H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      var ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
 
-    var dpr = window.devicePixelRatio || 1;
-    var W = 260, H = 220;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    var ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-
-    // Pure candlestick sequence forming P -> 2 -> P -> Diagonal Breakout Arrow
-    var candles = [
-      // Stage 1: First P (Left)
-      { x: 48,  y: 158, bull: true,  delay: 0   },
-      { x: 48,  y: 134, bull: true,  delay: 42  },
-      { x: 48,  y: 110, bull: true,  delay: 84  },
-      { x: 48,  y: 86,  bull: true,  delay: 126 },
-      { x: 48,  y: 62,  bull: true,  delay: 168 },
-      { x: 66,  y: 62,  bull: true,  delay: 210 },
-      { x: 84,  y: 66,  bull: false, delay: 252 },
-      { x: 92,  y: 86,  bull: false, delay: 294 },
-      { x: 82,  y: 106, bull: false, delay: 336 },
-      { x: 64,  y: 110, bull: true,  delay: 378 },
-
-      // Stage 2: Center 2
-      { x: 108, y: 74,  bull: true,  delay: 440 },
-      { x: 126, y: 62,  bull: true,  delay: 485 },
-      { x: 146, y: 68,  bull: true,  delay: 530 },
-      { x: 150, y: 90,  bull: false, delay: 575 },
-      { x: 136, y: 112, bull: false, delay: 620 },
-      { x: 120, y: 134, bull: false, delay: 665 },
-      { x: 108, y: 156, bull: true,  delay: 710 },
-      { x: 128, y: 156, bull: true,  delay: 755 },
-      { x: 148, y: 156, bull: true,  delay: 800 },
-
-      // Stage 3: Second P (Right)
-      { x: 168, y: 158, bull: true,  delay: 860 },
-      { x: 168, y: 134, bull: true,  delay: 902 },
-      { x: 168, y: 110, bull: true,  delay: 944 },
-      { x: 168, y: 86,  bull: true,  delay: 986 },
-      { x: 168, y: 62,  bull: true,  delay: 1028 },
-      { x: 186, y: 62,  bull: true,  delay: 1070 },
-      { x: 204, y: 66,  bull: false, delay: 1112 },
-      { x: 212, y: 86,  bull: false, delay: 1154 },
-      { x: 202, y: 106, bull: false, delay: 1196 },
-      { x: 184, y: 110, bull: true,  delay: 1238 },
-
-      // Stage 4: Diagonal Breakout Chart Arrow (Pure Glowing Emerald Candles + Arrow Tip)
-      { x: 40,  y: 174, bull: true,  delay: 1300 },
-      { x: 66,  y: 150, bull: true,  delay: 1355 },
-      { x: 94,  y: 124, bull: true,  delay: 1410 },
-      { x: 122, y: 136, bull: false, delay: 1465 },
-      { x: 150, y: 110, bull: true,  delay: 1520 },
-      { x: 178, y: 82,  bull: true,  delay: 1575 },
-      { x: 206, y: 54,  bull: true,  delay: 1630 },
-      { x: 192, y: 48,  bull: true,  delay: 1685 },
-      { x: 214, y: 68,  bull: true,  delay: 1720 }
-    ];
-
-    var startTime = performance.now();
-    function drawCandles(now) {
-      var elapsed = now - startTime;
-      ctx.clearRect(0, 0, W, H);
-
-      // Breathing neon pulse multiplier after candles ignite
-      var pulse = 0.85 + 0.25 * Math.sin(elapsed * 0.012);
-
-      for (var i = 0; i < candles.length; i++) {
-        var c = candles[i];
-        var t = (elapsed - c.delay) / 240;
-        if (t <= 0) continue;
-        var p = Math.min(1, t);
-        var ease = 1 - Math.pow(1 - p, 3);
-
-        var color = c.bull ? '#00ff9d' : '#ff3b6b';
-        var coreColor = c.bull ? '#c8ffea' : '#ffc2d1';
-        var bodyH = 14 * ease;
-        var wickH = 22 * ease;
-
-        ctx.save();
-
-        // 1. Soft Radial Ambient Aura behind each candle
-        var aura = ctx.createRadialGradient(c.x, c.y, 1, c.x, c.y, 22 * ease);
-        aura.addColorStop(0, c.bull ? 'rgba(0, 255, 157, ' + (0.42 * pulse) + ')' : 'rgba(255, 59, 107, ' + (0.38 * pulse) + ')');
-        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = aura;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, 22 * ease, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 2. Intense Outer Neon Bloom
-        ctx.shadowColor = c.bull ? '#00ff9d' : '#ff3b6b';
-        ctx.shadowBlur = 18 * pulse;
-
-        // Glowing Candlestick Wick
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(c.x, c.y - wickH / 2);
-        ctx.lineTo(c.x, c.y + wickH / 2);
-        ctx.stroke();
-
-        // Glowing Candlestick Body
-        ctx.fillStyle = color;
-        ctx.fillRect(c.x - 4, c.y - bodyH / 2, 8, Math.max(2, bodyH));
-
-        // 3. Bright Inner Filament Core (gives true neon tube radiance)
-        ctx.shadowBlur = 6;
-        ctx.fillStyle = coreColor;
-        ctx.fillRect(c.x - 1.5, c.y - (bodyH * 0.65) / 2, 3, Math.max(1.5, bodyH * 0.65));
-
-        ctx.restore();
+      var cx = W / 2, cy = H / 2 - 20;
+      var sparks = [];
+      for (var i = 0; i < 36; i++) {
+        var angle = Math.random() * Math.PI * 2;
+        var speed = 1.4 + Math.random() * 4.2;
+        sparks.push({
+          x: cx + (Math.random() - 0.5) * 90,
+          y: cy + (Math.random() - 0.5) * 70,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          r: 1.2 + Math.random() * 2.2,
+          alpha: 0.7 + Math.random() * 0.3,
+          spawnAt: 950 + Math.random() * 550
+        });
       }
 
-      if (elapsed < 2350) {
-        requestAnimationFrame(drawCandles);
-      } else {
-        splash.classList.add('hide');
-        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
-      }
-    }
-
-    requestAnimationFrame(drawCandles);
-  })();
+      var start = performance.now();
+      function animSparks(now) {
+        var el = now - start;
+        ctx.clearRect(0, 0, W, H);
+        for (var j = 0; j < sparks.length; j++) {
+          var s = sparks[j];
+          if (el < s.spawnAt || s.alpha <= 0) continue;
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.97;
+          s.vy *= 0.97;
+          s.alpha -= 0.018;
+          ctx.save();
+          ctx.shadowColor = '#00ff9d';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = 'rgba(0, 255, 157, ' + Math.max(0, s.alpha) + ')';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+if (el < 2450) requestAnimationFrame(animSparks);
+}
+requestAnimationFrame(animSparks);
+}
+setTimeout(function() {
+splash.classList.add('hide');
+setTimeout(function() {
+if (splash.parentNode) splash.remove();
+}, 560);
+}, 2450);
+})();
 </script>
 <div class="app">
   <aside class="sidebar">
