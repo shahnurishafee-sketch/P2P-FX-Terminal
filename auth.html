@@ -116,15 +116,57 @@
 </script>
 </head>
 <body>
-  <!-- Pro Branded Candlestick-to-Logo Splash Screen (App Mode Only — Zero Website Impact) -->
+  <!-- Seamless Vector Logo Stroke Splash Screen (P -> 2 -> P -> Emerald Arrow | App Mode Only) -->
 <div id="p2pCandleSplash" style="display:none;">
-  <div class="p2p-splash-stage">
-    <canvas id="p2pSplashCanvas"></canvas>
-    <div class="p2p-logo-reveal" id="p2pLogoReveal">
-      <img src="./icon-512.png" alt="P2P FX Terminal" class="p2p-logo-img">
-      <div class="p2p-logo-sheen"></div>
-    </div>
+  <div class="p2p-vec-wrap" id="p2pVecWrap">
+    <svg viewBox="0 0 260 220" class="p2p-logo-svg" id="p2pLogoSvg" xmlns="http://w3.org">
+      <defs>
+        <!-- Brushed Platinum Silver Gradient for P - 2 - P -->
+        <linearGradient id="p2pSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="45%" stop-color="#dce4e1"/>
+          <stop offset="75%" stop-color="#9aa8a3"/>
+          <stop offset="100%" stop-color="#eef5f2"/>
+        </linearGradient>
+        <!-- Glowing Emerald Mint Gradient for Breakout Arrow -->
+        <linearGradient id="p2pEmerald" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00b377"/>
+          <stop offset="55%" stop-color="#00e699"/>
+          <stop offset="100%" stop-color="#6effc8"/>
+        </linearGradient>
+        <filter id="p2pGlow" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="4.5" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- 1. First Letter: P (Left) -->
+      <path class="p2p-stroke p2p-p1"
+        d="M 56 164 L 56 62 L 94 62 C 114 62, 124 73, 124 90 C 124 107, 114 118, 94 118 L 56 118"
+        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
+
+      <!-- 2. Interlocking Center: 2 -->
+      <path class="p2p-stroke p2p-two"
+        d="M 96 76 C 106 60, 136 58, 148 74 C 160 90, 152 110, 132 126 L 100 154 L 154 154"
+        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
+
+      <!-- 3. Second Letter: P (Right) -->
+      <path class="p2p-stroke p2p-p2"
+        d="M 156 164 L 156 62 L 194 62 C 214 62, 224 73, 224 90 C 224 107, 214 118, 194 118 L 156 118"
+        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
+
+      <!-- 4. Diagonal Emerald Breakout Chart Arrow -->
+      <path class="p2p-stroke p2p-arrow-line" filter="url(#p2pGlow)"
+        d="M 42 172 L 108 112 L 136 138 L 214 54"
+        fill="none" stroke="url(#p2pEmerald)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon class="p2p-arrow-head" filter="url(#p2pGlow)"
+        points="226,41 194,48 218,73" fill="url(#p2pEmerald)"/>
+    </svg>
   </div>
+
   <div class="p2p-splash-title" id="p2pSplashTitle">P2P <span>FX</span> TERMINAL</div>
   <div class="p2p-splash-sub" id="p2pSplashSub">INSTITUTIONAL TRADING SUITE</div>
 </div>
@@ -134,96 +176,84 @@
     #p2pCandleSplash {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, #0a1f18 0%, #030605 78%);
+      background: radial-gradient(circle at 50% 44%, #091d16 0%, #030605 82%);
       z-index: 99999;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      border: none !important;
+      outline: none !important;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #p2pCandleSplash.hide {
       opacity: 0;
-      transform: scale(1.06);
+      transform: scale(1.05);
       pointer-events: none;
     }
-    .p2p-splash-stage {
-      position: relative;
+    .p2p-vec-wrap {
       width: 240px;
-      height: 240px;
+      height: 200px;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    #p2pSplashCanvas {
-      position: absolute;
-      inset: 0;
-      width: 240px;
-      height: 240px;
-      z-index: 2;
-      transition: opacity 0.45s ease;
-    }
-    #p2pSplashCanvas.fade {
-      opacity: 0;
-    }
-    .p2p-logo-reveal {
-      position: relative;
-      width: 184px;
-      height: 184px;
-      border-radius: 38px;
-      overflow: hidden;
-      opacity: 0;
-      transform: scale(0.84);
-      box-shadow: 0 0 0 rgba(0, 230, 153, 0);
-      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                  box-shadow 0.65s ease;
-      z-index: 1;
-    }
-    .p2p-logo-reveal.show {
-      opacity: 1;
-      transform: scale(1);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8), 0 0 36px rgba(0, 230, 153, 0.28);
-    }
-    .p2p-logo-img {
+    .p2p-logo-svg {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      display: block;
+      overflow: visible;
     }
-    .p2p-logo-sheen {
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 70%;
-      height: 100%;
-      background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%);
-      transform: skewX(-20deg);
+    .p2p-stroke {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
     }
-    .p2p-logo-reveal.show .p2p-logo-sheen {
-      animation: p2pSheenSweep 0.85s ease 0.25s forwards;
+    /* Sequential P -> 2 -> P -> Green Arrow drawing choreography */
+    #p2pCandleSplash.play .p2p-p1 {
+      animation: p2pDrawStroke 0.65s cubic-bezier(0.25, 1, 0.5, 1) 0.05s forwards;
     }
-    @keyframes p2pSheenSweep {
-      to { left: 160%; }
+    #p2pCandleSplash.play .p2p-two {
+      animation: p2pDrawStroke 0.70s cubic-bezier(0.25, 1, 0.5, 1) 0.42s forwards;
     }
+    #p2pCandleSplash.play .p2p-p2 {
+      animation: p2pDrawStroke 0.65s cubic-bezier(0.25, 1, 0.5, 1) 0.80s forwards;
+    }
+    #p2pCandleSplash.play .p2p-arrow-line {
+      animation: p2pDrawStroke 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.18s forwards;
+    }
+    .p2p-arrow-head {
+      opacity: 0;
+      transform-origin: 214px 54px;
+      transform: scale(0.3);
+    }
+    #p2pCandleSplash.play .p2p-arrow-head {
+      animation: p2pPopHead 0.32s cubic-bezier(0.16, 1, 0.3, 1) 1.62s forwards;
+    }
+    @keyframes p2pDrawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes p2pPopHead {
+      to { opacity: 1; transform: scale(1); }
+    }
+
     .p2p-splash-title {
-      margin-top: 18px;
+      margin-top: 8px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 1.32rem;
+      font-size: 1.35rem;
       font-weight: 900;
       letter-spacing: 0.14em;
       color: #f2fbf7;
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
     }
     .p2p-splash-title span {
       color: #00e699;
-      text-shadow: 0 0 16px rgba(0, 230, 153, 0.5);
+      text-shadow: 0 0 16px rgba(0, 230, 153, 0.55);
     }
-    .p2p-splash-title.show {
-      opacity: 1;
-      transform: translateY(0);
+    #p2pCandleSplash.play .p2p-splash-title {
+      animation: p2pFadeUp 0.5s ease 1.45s forwards;
     }
     .p2p-splash-sub {
       margin-top: 6px;
@@ -234,11 +264,12 @@
       color: #7da192;
       opacity: 0;
       transform: translateY(6px);
-      transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s;
     }
-    .p2p-splash-sub.show {
-      opacity: 1;
-      transform: translateY(0);
+    #p2pCandleSplash.play .p2p-splash-sub {
+      animation: p2pFadeUp 0.5s ease 1.62s forwards;
+    }
+    @keyframes p2pFadeUp {
+      to { opacity: 1; transform: translateY(0); }
     }
   }
 </style>
@@ -246,118 +277,23 @@
 <script>
   (function() {
     var splash = document.getElementById('p2pCandleSplash');
-    var canvas = document.getElementById('p2pSplashCanvas');
-    var logoBox = document.getElementById('p2pLogoReveal');
-    var titleEl = document.getElementById('p2pSplashTitle');
-    var subEl = document.getElementById('p2pSplashSub');
     var isApp = window.matchMedia('(display-mode: standalone)').matches;
-
-    if (!isApp || !splash || !canvas || sessionStorage.getItem('p2p_splash_played') === '1') {
+    if (!isApp || !splash || sessionStorage.getItem('p2p_splash_played') === '1') {
       if (splash) splash.remove();
       return;
     }
     sessionStorage.setItem('p2p_splash_played', '1');
     splash.style.display = 'flex';
+    requestAnimationFrame(function() {
+      splash.classList.add('play');
+    });
 
-    // Failsafe auto-close at 2.7s
     setTimeout(function() {
-      if (document.getElementById('p2pCandleSplash')) {
-        splash.classList.add('hide');
-        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
-      }
-    }, 2700);
-
-    var dpr = window.devicePixelRatio || 1;
-    var size = 240;
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
-    var ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-
-    // 11 precision candlesticks tracing the exact ascending trendline & breakout peak of your P2P logo
-    var bars = [
-      { x: 46,  o: 174, c: 158, h: 150, l: 182, bull: true,  delay: 0   },
-      { x: 60,  o: 158, c: 142, h: 134, l: 164, bull: true,  delay: 65  },
-      { x: 74,  o: 142, c: 124, h: 116, l: 148, bull: true,  delay: 130 },
-      { x: 88,  o: 124, c: 136, h: 118, l: 144, bull: false, delay: 195 }, // Pullback matching logo dip
-      { x: 102, o: 136, c: 150, h: 130, l: 158, bull: false, delay: 260 }, // Dip trough
-      { x: 116, o: 150, c: 132, h: 124, l: 155, bull: true,  delay: 325 }, // Reversal surge
-      { x: 130, o: 132, c: 112, h: 104, l: 138, bull: true,  delay: 390 },
-      { x: 144, o: 112, c: 92,  h: 84,  l: 118, bull: true,  delay: 455 },
-      { x: 158, o: 92,  c: 72,  h: 62,  l: 98,  bull: true,  delay: 520 },
-      { x: 172, o: 72,  c: 54,  h: 42,  l: 78,  bull: true,  delay: 585 }  // Breakout arrow tip
-    ];
-
-    var startTime = performance.now();
-    var revealed = false;
-
-    function renderSplash(now) {
-      var elapsed = now - startTime;
-      ctx.clearRect(0, 0, size, size);
-
-      // Subtle circular radar ring
-      ctx.strokeStyle = 'rgba(0, 230, 153, 0.10)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(120, 120, 92, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Draw each candlestick growing smoothly
-      for (var i = 0; i < bars.length; i++) {
-        var b = bars[i];
-        var t = (elapsed - b.delay) / 280;
-        if (t <= 0) continue;
-        var ease = 1 - Math.pow(1 - Math.min(1, t), 3);
-
-        var color = b.bull ? '#00e699' : '#ff4d6d';
-        var topY = Math.min(b.o, b.c);
-        var botY = Math.max(b.o, b.c);
-        var midY = (topY + botY) / 2;
-        var curTop = midY - ((midY - topY) * ease);
-        var curBot = midY + ((botY - midY) * ease);
-        var curH = midY - ((midY - b.h) * ease);
-        var curL = midY + ((b.l - midY) * ease);
-
-        ctx.save();
-        ctx.shadowColor = b.bull ? 'rgba(0, 230, 153, 0.65)' : 'rgba(255, 77, 109, 0.5)';
-        ctx.shadowBlur = 12;
-
-        // Wick
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(b.x + 4, curH);
-        ctx.lineTo(b.x + 4, curL);
-        ctx.stroke();
-
-        // Body
-        ctx.fillStyle = color;
-        ctx.fillRect(b.x, curTop, 8, Math.max(2, curBot - curTop));
-        ctx.restore();
-      }
-
-      // Morph candlesticks into your exact branded P2P logo at 750ms
-      if (elapsed > 750 && !revealed) {
-        revealed = true;
-        if (logoBox) logoBox.classList.add('show');
-        if (titleEl) titleEl.classList.add('show');
-        if (subEl) subEl.classList.add('show');
-        setTimeout(function() {
-          canvas.classList.add('fade');
-        }, 320);
-      }
-
-      if (elapsed < 2150) {
-        requestAnimationFrame(renderSplash);
-      } else {
-        splash.classList.add('hide');
-        setTimeout(function() {
-          if (splash.parentNode) splash.remove();
-        }, 560);
-      }
-    }
-
-    requestAnimationFrame(renderSplash);
+      splash.classList.add('hide');
+      setTimeout(function() {
+        if (splash.parentNode) splash.remove();
+      }, 560);
+    }, 2550);
   })();
 </script>
   <div class="left-box">
