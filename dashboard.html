@@ -8141,7 +8141,7 @@ function handleUpiPayClick() {
     ensureLightweightCharts(function() {});
   })();
 </script>
-  <!-- === P2P FX TERMINAL: 2027 COMPETITIVE EDGE SUITE (ALL 4 FEATURES) === -->
+ <!-- === P2P FX TERMINAL: 2027 COMPETITIVE EDGE SUITE (ALL 4 FEATURES) === -->
 <script id="p2p-2027-edge-suite">
 (function initP2P2027EdgeSuite() {
 
@@ -8158,7 +8158,7 @@ function handleUpiPayClick() {
     btn.id = btnId;
     btn.className = 'btn-o';
     btn.style.cssText = 'margin-top:6px; padding:5px 10px; font-size:0.75rem; border-color:var(--green); color:var(--green); display:inline-flex; align-items:center; gap:5px;';
-    btn.innerHTML = '🎙️ Voice Note';
+    btn.textContent = '🎙️ Voice Note';
 
     if (!SpeechRec) {
       btn.onclick = function() {
@@ -8175,13 +8175,10 @@ function handleUpiPayClick() {
     var listening = false;
 
     btn.onclick = function() {
-      if (listening) {
-        rec.stop();
-        return;
-      }
+      if (listening) { rec.stop(); return; }
       listening = true;
       btn.className = 'btn-r';
-      btn.innerHTML = '🔴 Listening... (Tap to Stop)';
+      btn.textContent = '🔴 Listening... (Tap to Stop)';
       try { rec.start(); } catch (e) {}
     };
 
@@ -8197,13 +8194,13 @@ function handleUpiPayClick() {
       btn.className = 'btn-o';
       btn.style.borderColor = 'var(--green)';
       btn.style.color = 'var(--green)';
-      btn.innerHTML = '🎙️ Voice Note';
+      btn.textContent = '🎙️ Voice Note';
     };
 
     rec.onerror = function() {
       listening = false;
       btn.className = 'btn-o';
-      btn.innerHTML = '🎙️ Voice Note';
+      btn.textContent = '🎙️ Voice Note';
     };
 
     ta.parentNode.insertBefore(btn, ta.nextSibling);
@@ -8256,58 +8253,35 @@ function handleUpiPayClick() {
     var risk = Math.max(0.1, Math.min(20, parseFloat(document.getElementById('mcRiskPct').value) || 1.0)) / 100;
     var startCap = Math.max(100, parseFloat(document.getElementById('mcStartCap').value) || 10000);
 
-    var numPaths = 250;
-    var numTrades = 100;
-    var targetCap = startCap * 1.10;
-    var ruinCap = startCap * 0.90;
-
-    var paths = [];
-    var endEquities = [];
-    var passCount = 0;
-    var ruinCount = 0;
-    var worstStreakSum = 0;
+    var numPaths = 250, numTrades = 100;
+    var targetCap = startCap * 1.10, ruinCap = startCap * 0.90;
+    var paths = [], endEquities = [], passCount = 0, ruinCount = 0, worstStreakSum = 0;
 
     for (var p = 0; p < numPaths; p++) {
-      var eq = startCap;
-      var pts = [eq];
-      var hitTarget = false, hitRuin = false;
-      var curLoseStreak = 0, maxLoseStreak = 0;
-
+      var eq = startCap, pts = [eq], hitTarget = false, hitRuin = false, curLose = 0, maxLose = 0;
       for (var t = 0; t < numTrades; t++) {
         var riskAmt = eq * risk;
-        if (Math.random() < wr) {
-          eq += riskAmt * rr;
-          curLoseStreak = 0;
-        } else {
-          eq -= riskAmt;
-          curLoseStreak++;
-          if (curLoseStreak > maxLoseStreak) maxLoseStreak = curLoseStreak;
-        }
+        if (Math.random() < wr) { eq += riskAmt * rr; curLose = 0; }
+        else { eq -= riskAmt; curLose++; if (curLose > maxLose) maxLose = curLose; }
         if (eq >= targetCap && !hitRuin) hitTarget = true;
         if (eq <= ruinCap && !hitTarget) hitRuin = true;
         pts.push(eq);
       }
-
       if (hitTarget) passCount++;
       if (hitRuin) ruinCount++;
-      worstStreakSum += maxLoseStreak;
+      worstStreakSum += maxLose;
       endEquities.push(eq);
-      if (p < 45) paths.push(pts); // Draw 45 clean curves for visual clarity
+      if (p < 45) paths.push(pts);
     }
 
     endEquities.sort(function(a, b) { return a - b; });
     var medianEq = endEquities[Math.floor(endEquities.length / 2)];
-    var passPct = ((passCount / numPaths) * 100).toFixed(1);
-    var ruinPct = ((ruinCount / numPaths) * 100).toFixed(1);
-    var avgMaxStreak = Math.round(worstStreakSum / numPaths);
-
-    document.getElementById('mcPassProb').textContent = passPct + '%';
-    document.getElementById('mcRuinProb').textContent = ruinPct + '%';
+    document.getElementById('mcPassProb').textContent = ((passCount / numPaths) * 100).toFixed(1) + '%';
+    document.getElementById('mcRuinProb').textContent = ((ruinCount / numPaths) * 100).toFixed(1) + '%';
     document.getElementById('mcMedianEq').textContent = '$' + medianEq.toLocaleString('en-US', { maximumFractionDigits: 0 });
     document.getElementById('mcMedianEq').className = medianEq >= startCap ? 'win' : 'loss';
-    document.getElementById('mcMaxLossStreak').textContent = avgMaxStreak + ' Trades';
+    document.getElementById('mcMaxLossStreak').textContent = Math.round(worstStreakSum / numPaths) + ' Trades';
 
-    // Draw Simulation Curves
     ctx.clearRect(0, 0, cvs.width, cvs.height);
     var allVals = [].concat.apply([], paths);
     var minV = Math.min(ruinCap * 0.96, Math.min.apply(null, allVals));
@@ -8316,7 +8290,6 @@ function handleUpiPayClick() {
     var w = cvs.width - padL - padR, h = cvs.height - padT - padB;
     function yPos(v) { return padT + ((maxV - v) / Math.max(1, maxV - minV)) * h; }
 
-    // Target (+10%) & Ruin (-10%) Reference Lines
     ctx.font = '11px monospace';
     var yTgt = yPos(targetCap), yRuin = yPos(ruinCap), yBase = yPos(startCap);
 
@@ -8335,7 +8308,6 @@ function handleUpiPayClick() {
     ctx.beginPath(); ctx.moveTo(padL, yBase); ctx.lineTo(cvs.width - padR, yBase); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Draw Simulated Paths
     paths.forEach(function(pts) {
       var finalV = pts[pts.length - 1];
       ctx.strokeStyle = finalV >= targetCap ? 'rgba(0, 255, 136, 0.35)' : (finalV <= ruinCap ? 'rgba(255, 42, 95, 0.32)' : 'rgba(56, 189, 248, 0.22)');
@@ -8358,46 +8330,38 @@ function handleUpiPayClick() {
   var usdLongPairs  = { USDJPY: 1, USDCAD: 1, USDCHF: 1, USDINR: 1 };
 
   function updateNewsAndCorrelationShield() {
-    // 1. Calculate Net USD Directional Exposure across Open Demo + Open Journal Positions
     var openList = [];
-if (typeof trades !== 'undefined' && Array.isArray(trades)) {
-trades.forEach(function(t) { if (t.open) openList.push({ sym: t.sym, side: t.side === 'Long' ? 'BUY' : 'SELL' }); });
-}
-if (typeof demoState !== 'undefined' && demoState && Array.isArray(demoState.positions)) {
-demoState.positions.forEach(function(p) { openList.push({ sym: p.sym, side: p.side }); });
-}
-var usdBullCount = 0, usdBearCount = 0;
-openList.forEach(function(pos) {
-var s = String(pos.sym || '').toUpperCase();
-if (usdShortPairs[s]) {
-if (pos.side === 'BUY') usdBearCount++; else usdBullCount++;
-} else if (usdLongPairs[s]) {
-if (pos.side === 'BUY') usdBullCount++; else usdBearCount++;
-}
+    if (typeof trades !== 'undefined' && Array.isArray(trades)) {
+      trades.forEach(function(t) { if (t.open) openList.push({ sym: t.sym, side: t.side === 'Long' ? 'BUY' : 'SELL' }); });
+    }
+    if (typeof demoState !== 'undefined' && demoState && Array.isArray(demoState.positions)) {
+      demoState.positions.forEach(function(p) { openList.push({ sym: p.sym, side: p.side }); });
+    }
+
+    var usdBull = 0, usdBear = 0;
+    openList.forEach(function(pos) {
+      var s = String(pos.sym || '').toUpperCase();
+if (usdShortPairs[s]) { if (pos.side === 'BUY') usdBear++; else usdBull++; }
+else if (usdLongPairs[s]) { if (pos.side === 'BUY') usdBull++; else usdBear++; }
 });
-var maxStack = Math.max(usdBullCount, usdBearCount);
-var corrWarnHtml = '';
+var maxStack = Math.max(usdBull, usdBear);
+var warns = [];
 if (maxStack >= 2) {
-var dirTxt = usdBearCount >= 2 ? 'SHORT USD (' + usdBearCount + ' correlated positions)' : 'LONG USD (' + usdBullCount + ' correlated positions)';
-corrWarnHtml = '⚠️ Correlation Alert: You have stacked ' + dirTxt + ' simultaneously—your effective USD risk is multiplied ' + maxStack + 'x!';
+var dirTxt = usdBear >= 2 ? 'SHORT USD (' + usdBear + ' correlated positions)' : 'LONG USD (' + usdBull + ' correlated positions)';
+warns.push('⚠️ Correlation Alert: You have stacked ' + dirTxt + ' simultaneously — effective USD risk is ' + maxStack + 'x!');
 }
-// 2. Check Cached Forex Factory Feed for High-Impact News within 30 Minutes
-var newsWarnHtml = '';
 if (typeof ffCache !== 'undefined' && Array.isArray(ffCache)) {
 var nowMs = Date.now();
 for (var i = 0; i < ffCache.length; i++) {
 var ev = ffCache[i];
 if ((ev.impact || '').toUpperCase() !== 'HIGH' || !ev.date) continue;
-var evMs = new Date(ev.date).getTime();
-var diffMins = Math.round((evMs - nowMs) / 60000);
+var diffMins = Math.round((new Date(ev.date).getTime() - nowMs) / 60000);
 if (diffMins >= -10 && diffMins <= 30) {
-newsWarnHtml = '🚨 RED-FOLDER NEWS LOCK (' + ev.country + '): "' + ev.title + '" ' +
-(diffMins > 0 ? 'in ' + diffMins + ' mins' : 'JUST RELEASED') + ' — Avoid market orders to prevent spread spikes!';
+warns.push('🚨 RED-FOLDER NEWS LOCK (' + ev.country + '): "' + ev.title + '" ' + (diffMins > 0 ? 'in ' + diffMins + ' mins' : 'JUST RELEASED') + ' — Avoid market orders to prevent spread spikes!');
 break;
 }
 }
 }
-// Render Guard Banner inside Demo Account & Add Trade Modal
 var demoWrap = document.getElementById('demoTerminalWrap');
 if (demoWrap) {
 var guardEl = document.getElementById('p2pNewsCorrGuard');
@@ -8406,9 +8370,9 @@ guardEl = document.createElement('div');
 guardEl.id = 'p2pNewsCorrGuard';
 demoWrap.insertBefore(guardEl, demoWrap.firstChild);
 }
-if (newsWarnHtml || corrWarnHtml) {
-guardEl.style.cssText = 'background:rgba(255,42,95,0.14); border:1px solid var(--red); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; line-height:1.5; color:var(--text);';
-guardEl.innerHTML = [newsWarnHtml, corrWarnHtml].filter(Boolean).join('
+if (warns.length) {
+guardEl.style.cssText = 'display:block; background:rgba(255,42,95,0.14); border:1px solid var(--red); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; line-height:1.5; color:var(--text);';
+guardEl.innerHTML = warns.join('
 ');
 } else {
 guardEl.style.display = 'none';
@@ -8424,27 +8388,32 @@ var hrRow = document.createElement('div');
 hrRow.id = 'p2pHabitRecoveryRow';
 hrRow.className = 'g2';
 hrRow.style.marginBottom = '16px';
-hrRow.innerHTML =
-'' +
+var hmCard = document.createElement('div');
+hmCard.className = 'card';
+hmCard.style.marginBottom = '0';
+hmCard.innerHTML =
 '' +
 '🟩 30-Day Discipline & Consistency Heatmap' +
-'0d Streak' +
+'0 / 30 Days' +
 '' +
 '' +
 '' +
 '■ Disciplined Win' +
-'■ Disciplined Loss' +
+'■ Controlled Loss' +
 '■ FOMO / Rule Break' +
 '■ No Trades' +
-'' +
-'' +
-'' +
+'';
+var recCard = document.createElement('div');
+recCard.className = 'card';
+recCard.style.marginBottom = '0';
+recCard.innerHTML =
 '' +
 '🩹 Drawdown Recovery Action Plan' +
 'AT PEAK EQUITY' +
 '' +
-'' +
 '';
+hrRow.appendChild(hmCard);
+hrRow.appendChild(recCard);
 var streakStrip = document.getElementById('dashStreakStrip');
 if (streakStrip && streakStrip.nextSibling) {
 dashView.insertBefore(hrRow, streakStrip.nextSibling);
@@ -8462,13 +8431,11 @@ var dayInfo = {};
 for (var i = 0; i < list.length; i++) {
 var d = list[i].dat;
 if (!d) continue;
-if (!dayInfo[d]) dayInfo[d] = { pnl: 0, tilt: false, count: 0 };
+if (!dayInfo[d]) dayInfo[d] = { pnl: 0, tilt: false };
 dayInfo[d].pnl += (parseFloat(list[i].pnl) || 0);
-dayInfo[d].count++;
 var emo = String(list[i].emo || '').toLowerCase();
 if (emo === 'fomo' || emo === 'revenge') dayInfo[d].tilt = true;
 }
-// Build last 30 calendar days
 var cellsHtml = '';
 var disciplinedDays = 0;
 for (var offset = 29; offset >= 0; offset--) {
@@ -8496,7 +8463,6 @@ cellsHtml += '' + dayNum + '';
 grid.innerHTML = cellsHtml;
 var hmBadge = document.getElementById('hmStreakBadge');
 if (hmBadge) hmBadge.textContent = disciplinedDays + ' / 30 Disciplined Days';
-// Drawdown Recovery Calculator
 var chronological = list.slice().reverse();
 var cum = 0, peak = 0;
 for (var c = 0; c < chronological.length; c++) {
@@ -8528,7 +8494,6 @@ recBody.innerHTML =
 'Never double lot sizes to recover losses. Cutting risk to ' + safeRiskPct + '% protects your account while ' + winsNeededAt2R + ' disciplined 1:2 trades restore peak equity.';
 }
 }
-// Hook cleanly into renderAll and periodic timers
 var prevRender2027 = window.renderAll;
 window.renderAll = function() {
 if (typeof prevRender2027 === 'function') prevRender2027();
