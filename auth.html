@@ -116,7 +116,7 @@
 </script>
 </head>
 <body>
-  <!-- App Launch Candlestick Splash Screen (App Mode Only — Zero Website Impact) -->
+  <!-- App Launch Candlestick Splash Screen (App Mode Only) -->
 <div id="p2pCandleSplash" style="display:none;">
   <canvas id="p2pSplashCanvas"></canvas>
   <div class="p2p-splash-sub" id="p2pSplashSub">INSTITUTIONAL TRADING TERMINAL</div>
@@ -133,7 +133,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.55s ease, transform 0.55s ease;
+      transition: opacity 0.5s ease, transform 0.5s ease;
     }
     #p2pCandleSplash.hide {
       opacity: 0;
@@ -154,7 +154,7 @@
       color: #00e699;
       opacity: 0;
       transform: translateY(8px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.45s ease, transform 0.45s ease;
       text-shadow: 0 0 14px rgba(0, 230, 153, 0.45);
     }
     .p2p-splash-sub.show {
@@ -166,16 +166,24 @@
 
 <script>
   (function() {
-    var isApp = window.matchMedia('(display-mode: standalone)').matches;
-    if (!isApp || sessionStorage.getItem('p2p_splash_played') === '1') return;
-    sessionStorage.setItem('p2p_splash_played', '1');
-
     var splash = document.getElementById('p2pCandleSplash');
     var canvas = document.getElementById('p2pSplashCanvas');
     var sub = document.getElementById('p2pSplashSub');
-    if (!splash || !canvas) return;
-
+    var isApp = window.matchMedia('(display-mode: standalone)').matches;
+    if (!isApp || !splash || !canvas || sessionStorage.getItem('p2p_splash_played') === '1') {
+      if (splash) splash.remove();
+      return;
+    }
+    sessionStorage.setItem('p2p_splash_played', '1');
     splash.style.display = 'flex';
+
+    // Failsafe: guarantee splash always closes within 2.5s
+    setTimeout(function() {
+      if (document.getElementById('p2pCandleSplash')) {
+        splash.classList.add('hide');
+        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 520);
+      }
+    }, 2200);
 
     var dpr = window.devicePixelRatio || 1;
     var W = 440, H = 170;
@@ -184,61 +192,38 @@
     var ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
-    // 4x5 Pixel Grid for "P 2 P   F X" rendered as individual candlesticks
+    // 4x5 candlestick pixel map for "P 2 P   F X"
     var glyphs = {
-      'P': [,
- ,
- ,
- ,
-        [1,0,0,0]
-      ],
-      '2': [,
- ,
- ,
- ,
-        [1,1,1,1]
-      ],
-      'F': [,
- ,
- ,
- ,
-        [1,0,0,0]
-      ],
-      'X': [,
- ,
- ,
- ,
-        [1,0,0,1]
-      ]
+      'P': ['1110', '1001', '1110', '1000', '1000'],
+      '2': ['1110', '0001', '0110', '1000', '1111'],
+      'F': ['1111', '1000', '1110', '1000', '1000'],
+      'X': ['1001', '1001', '0110', '1001', '1001']
     };
 
     var word = ['P', '2', 'P', ' ', 'F', 'X'];
     var candles = [];
-    var startX = 48, startY = 42;
-    var cellW = 12, cellH = 18, letterGap = 16;
-    var cursorX = startX;
+    var cursorX = 48, startY = 42, cellW = 12, cellH = 18, letterGap = 16;
 
-    word.forEach(function(ch) {
-      if (ch === ' ') { cursorX += 20; return; }
-      var grid = glyphs[ch];
-      for (var col = 0; col < grid[0].length; col++) {
-        for (var row = 0; row < grid.length; row++) {
-          if (grid[row][col] === 1) {
-            var bullish = (row + col) % 3 !== 0;
+    for (var w = 0; w < word.length; w++) {
+      var ch = word[w];
+      if (ch === ' ') { cursorX += 20; continue; }
+      var rows = glyphs[ch];
+      for (var col = 0; col < 4; col++) {
+        for (var row = 0; row < 5; row++) {
+          if (rows[row].charAt(col) === '1') {
             candles.push({
               x: cursorX + col * cellW,
               y: startY + row * cellH,
-              bullish: bullish,
-              delay: candles.length * 18
+              bullish: (row + col) % 3 !== 0,
+              delay: candles.length * 16
             });
           }
         }
       }
-      cursorX += grid[0].length * cellW + letterGap;
-    });
+      cursorX += 4 * cellW + letterGap;
+    }
 
     var startTime = performance.now();
-
     function drawFrame(now) {
       var elapsed = now - startTime;
       ctx.clearRect(0, 0, W, H);
@@ -252,25 +237,20 @@
         ctx.stroke();
       }
 
-      var allDone = true;
-      candles.forEach(function(c) {
-        var t = (elapsed - c.delay) / 260;
-        if (t <= 0) { allDone = false; return; }
-        if (t < 1) allDone = false;
-        var p = Math.min(1, t);
-        var ease = 1 - Math.pow(1 - p, 3);
-
+      for (var i = 0; i < candles.length; i++) {
+        var c = candles[i];
+        var t = (elapsed - c.delay) / 240;
+        if (t <= 0) continue;
+        var ease = 1 - Math.pow(1 - Math.min(1, t), 3);
         var color = c.bullish ? '#00e699' : '#ff4d6d';
-        var glow = c.bullish ? 'rgba(0, 230, 153, 0.55)' : 'rgba(255, 77, 109, 0.45)';
         var bodyH = 11 * ease;
         var wickH = 16 * ease;
         var cx = c.x + 4;
         var cy = c.y + 8;
 
         ctx.save();
-        ctx.shadowColor = glow;
+        ctx.shadowColor = c.bullish ? 'rgba(0,230,153,0.55)' : 'rgba(255,77,109,0.45)';
         ctx.shadowBlur = 10;
-
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -281,22 +261,11 @@
         ctx.fillStyle = color;
         ctx.fillRect(c.x + 1, cy - bodyH / 2, 6, Math.max(2, bodyH));
         ctx.restore();
-      });
-
-      if (elapsed > 650 && sub) {
-        sub.classList.add('show');
       }
 
-      if (!allDone || elapsed < 1950) {
-        requestAnimationFrame(drawFrame);
-      } else {
-        splash.classList.add('hide');
-        setTimeout(function() {
-          splash.remove();
-        }, 580);
-      }
+      if (elapsed > 600 && sub) sub.classList.add('show');
+      if (elapsed < 1900) requestAnimationFrame(drawFrame);
     }
-
     requestAnimationFrame(drawFrame);
   })();
 </script>
