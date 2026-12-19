@@ -3,7 +3,10 @@
 <head>
 <script>
   if (window.matchMedia('(display-mode: standalone)').matches) {
-    window.location.replace('./auth.html');
+    var hasSession = Object.keys(localStorage).some(function(k) {
+      return k.indexOf('supabase') !== -1 || k.indexOf('p2p') !== -1 || k.indexOf('user') !== -1;
+    });
+    window.location.replace(hasSession ? './dashboard.html' : './auth.html');
   }
 </script>
   <meta charset="UTF-8">
