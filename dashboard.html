@@ -7592,7 +7592,7 @@ function handleUpiPayClick() {
 </script>
   <!-- Native App 5-Tab Bottom Bar & Bottom Sheet Drawer (Hidden on Website) -->
 <nav class="app-bottom-nav" style="display:none;" id="appBottomNav">
-  <button type="button" class="active" data-sec="v-overview" onclick="appNav('v-overview', this)">
+  <button type="button" class="active" data-sec="v-dash" onclick="appNav('v-dash', this)">
     <div class="ico-wrap">📊</div><span>Overview</span>
   </button>
   <button type="button" data-sec="v-backtest" onclick="appNav('v-backtest', this)">
@@ -7620,7 +7620,7 @@ function handleUpiPayClick() {
   function appNav(sectionId, btn) {
     toggleAppMore(false);
 
-    // Highlight active tab
+    // 1. Highlight active tab
     document.querySelectorAll('#appBottomNav button').forEach(function(b) {
       b.classList.remove('active');
     });
@@ -7631,21 +7631,36 @@ function handleUpiPayClick() {
       if (moreBtn) moreBtn.classList.add('active');
     }
 
-    // Trigger existing navigation button so charts/tables initialize properly
-    var triggers = document.querySelectorAll('[onclick*="' + sectionId + '"]');
-    var clicked = false;
-    for (var i = 0; i < triggers.length; i++) {
-      if (!triggers[i].closest('#appBottomNav') && !triggers[i].closest('#appMoreSheet')) {
-        triggers[i].click();
-        clicked = true;
-        break;
-      }
-    }
-    if (!clicked && typeof go === 'function') {
-      go(sectionId);
+    // 2. Find matching sidebar item or fallback to first overview/dash section
+    var targetId = sectionId;
+    if (!document.getElementById(targetId)) {
+      var firstView = document.querySelector('section[id^="v-"], div[id^="v-"]');
+      if (firstView) targetId = firstView.id;
     }
 
-    // Subtle haptic vibration on supported Android devices
+    var sideBtn = null;
+    document.querySelectorAll('[onclick*="go("]').forEach(function(el) {
+      if (el.closest('#appBottomNav') || el.closest('#appMoreSheet')) return;
+      var oc = el.getAttribute('onclick') || '';
+      if (oc.indexOf("'" + targetId + "'") !== -1 || oc.indexOf('"' + targetId + '"') !== -1) {
+        sideBtn = el;
+      }
+    });
+
+    if (typeof go === 'function') {
+      go(targetId, sideBtn);
+    } else if (sideBtn) {
+      sideBtn.click();
+    }
+
+    // 3. Force visible in case a wrapper stayed hidden & trigger resize for charts
+    var secEl = document.getElementById(targetId);
+    if (secEl) {
+      secEl.style.display = 'block';
+      secEl.classList.add('active');
+    }
+    window.dispatchEvent(new Event('resize'));
+
     if (navigator.vibrate) navigator.vibrate(10);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -7668,7 +7683,7 @@ function handleUpiPayClick() {
     var grid = document.getElementById('appMoreGrid');
     if (!grid || grid.dataset.built === '1') return;
 
-    var mainSecs = ['v-overview', 'v-backtest', 'v-demo', 'v-journal'];
+    var mainSecs = ['v-dash', 'v-overview', 'v-backtest', 'v-demo', 'v-journal'];
     var seen = {};
     var html = '';
 
@@ -7681,14 +7696,32 @@ function handleUpiPayClick() {
       if (mainSecs.indexOf(secId) !== -1 || seen[secId]) return;
       seen[secId] = true;
 
-      var rawTxt = (el.textContent || '').trim().replace(/\s+/g, ' ');
-      var parts = rawTxt.split(' ');
-      var ico = parts[0] && parts[0].length <= 3 ? parts[0] : '⚡';
-      var label = parts[0] && parts[0].length <= 3 ? parts.slice(1).join(' ') : rawTxt;
+      // Clone the exact SVG or icon element from the website sidebar button
+      var iconHtml = '';
+      var svgEl = el.querySelector('svg');
+      var iconSpan = el.querySelector('i, .icon, .nav-ico, span:first-child');
+      if (svgEl) {
+        var clonedSvg = svgEl.cloneNode(true);
+        clonedSvg.style.width = '22px';
+        clonedSvg.style.height = '22px';
+        iconHtml = clonedSvg.outerHTML;
+      } else if (iconSpan && iconSpan.textContent.trim().length <= 4) {
+        iconHtml = iconSpan.innerHTML;
+      } else {
+        var rawTxt = (el.textContent || '').trim().replace(/\s+/g, ' ');
+        var firstToken = rawTxt.split(' ')[0];
+        iconHtml = (firstToken && firstToken.length <= 3) ? firstToken : '⚡';
+      }
+
+      // Extract clean label text without duplicating the icon
+      var clone = el.cloneNode(true);
+      clone.querySelectorAll('svg, i, .icon, .nav-ico').forEach(function(n) { n.remove(); });
+      var label = (clone.textContent || '').trim().replace(/\s+/g, ' ');
       if (!label) label = secId.replace('v-', '').toUpperCase();
 
       html += '<button type="button" class="app-sheet-item" onclick="appNav(\'' + secId + '\', null)">' +
-        '<span class="s-ico">' + ico + '</span><span>' + label + '</span></button>';
+        '<span class="s-ico" style="display:flex;align-items:center;justify-content:center;height:24px;">' + iconHtml + '</span>' +
+        '<span>' + label + '</span></button>';
     });
 
     if (html) {
