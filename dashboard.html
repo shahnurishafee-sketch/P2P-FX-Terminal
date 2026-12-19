@@ -504,6 +504,70 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(0, 230, 153, 0.45); }
+  /* === NATIVE ANDROID APP MODE (STANDALONE) === */
+@media (display-mode: standalone) {
+  /* 1. Disable web text selection & browser pull-to-refresh */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    padding-bottom: 72px !important; /* Space for bottom app bar */
+  }
+  input, textarea, select {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* 2. Hide website-only footers & install buttons */
+  footer, .web-only, #pwaInstallBtn {
+    display: none !important;
+  }
+
+  /* 3. Sticky Native Top App Bar */
+  header, .topbar {
+    position: sticky !important;
+    top: 0;
+    z-index: 999;
+    padding-top: env(safe-area-inset-top, 8px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* 4. Native Android Bottom Navigation Bar */
+  .app-bottom-nav {
+    display: flex !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: #080f0c;
+    border-top: 1px solid #172821;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1000;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .app-bottom-nav button {
+    background: none;
+    border: none;
+    color: #8fa89e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .app-bottom-nav button.active {
+    color: #00e699;
+  }
+  .app-bottom-nav button span.ico {
+    font-size: 1.2rem;
+  }
+}
   </style>
 <script src="lightweight-charts.standalone.production.js"></script>
 <script>
@@ -7432,6 +7496,31 @@ function handleUpiPayClick() {
     inp.click();
   };
 })();
+</script>
+  <!-- Native App Bottom Tab Bar (Hidden on Website, Visible in App) -->
+<nav class="app-bottom-nav" style="display:none;" id="appBottomNav">
+  <button type="button" class="active" onclick="appNav('v-dash', this)">
+    <span class="ico">📊</span><span>Terminal</span>
+  </button>
+  <button type="button" onclick="appNav('v-backtest', this)">
+    <span class="ico">✂️</span><span>Backtest</span>
+  </button>
+  <button type="button" onclick="appNav('v-demo', this)">
+    <span class="ico">💹</span><span>Demo</span>
+  </button>
+  <button type="button" onclick="appNav('v-journal', this)">
+    <span class="ico">📒</span><span>Journal</span>
+  </button>
+</nav>
+
+<script>
+  function appNav(sectionId, btn) {
+    if (typeof go === 'function') go(sectionId);
+    document.querySelectorAll('#appBottomNav button').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    if (btn) btn.classList.add('active');
+  }
 </script>
 </body>
 </html>
