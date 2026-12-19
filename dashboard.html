@@ -8142,12 +8142,9 @@ function handleUpiPayClick() {
   })();
 </script>
  <!-- === P2P FX TERMINAL: 2027 COMPETITIVE EDGE SUITE (ALL 4 FEATURES) === -->
-<script id="p2p-2027-edge-suite">
-(function initP2P2027EdgeSuite() {
-
-  /* =========================================================================
-     FEATURE 1: VOICE-TO-TEXT JOURNAL MIC (ADD TRADE MODAL & JOURNAL EDITOR)
-     ========================================================================= */
+<!-- === PART 1: VOICE-TO-TEXT TRADE JOURNAL MIC === -->
+<script id="p2p-part1-voice">
+(function() {
   function attachVoiceMic(textareaId, btnId) {
     var ta = document.getElementById(textareaId);
     if (!ta || document.getElementById(btnId)) return;
@@ -8162,7 +8159,7 @@ function handleUpiPayClick() {
 
     if (!SpeechRec) {
       btn.onclick = function() {
-        alert('Voice-to-Text works on Chrome, Edge, and Android App browsers. Please use your keyboard mic on this device.');
+        alert('Voice-to-Text works in Chrome, Edge, and Android App browsers.');
       };
       ta.parentNode.insertBefore(btn, ta.nextSibling);
       return;
@@ -8183,7 +8180,7 @@ function handleUpiPayClick() {
     };
 
     rec.onresult = function(ev) {
-      var transcript = ev.results[0][0].transcript || '';
+      var transcript = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : '';
       if (transcript) {
         ta.value = (ta.value ? ta.value.trim() + ' ' : '') + transcript.charAt(0).toUpperCase() + transcript.slice(1) + '.';
       }
@@ -8207,16 +8204,16 @@ function handleUpiPayClick() {
   }
 
   attachVoiceMic('tNot', 'p2pVoiceAddTradeBtn');
-  var origOpenJournal2027 = window.openJournalDetailPane;
+  var origOpen = window.openJournalDetailPane;
   window.openJournalDetailPane = function(idx) {
-    if (typeof origOpenJournal2027 === 'function') origOpenJournal2027(idx);
+    if (typeof origOpen === 'function') origOpen(idx);
     attachVoiceMic('jNoteEditor', 'p2pVoiceJournalBtn');
   };
-
-
-  /* =========================================================================
-     FEATURE 2: MONTE CARLO & RISK OF RUIN SIMULATOR (#v-tools)
-     ========================================================================= */
+})();
+</script>
+<!-- === PART 2: MONTE CARLO & RISK OF RUIN SIMULATOR === -->
+<script id="p2p-part2-montecarlo">
+(function() {
   var toolsView = document.getElementById('v-tools');
   if (toolsView && !document.getElementById('monteCarloCard')) {
     var mcCard = document.createElement('div');
@@ -8283,9 +8280,14 @@ function handleUpiPayClick() {
     document.getElementById('mcMaxLossStreak').textContent = Math.round(worstStreakSum / numPaths) + ' Trades';
 
     ctx.clearRect(0, 0, cvs.width, cvs.height);
-    var allVals = [].concat.apply([], paths);
-    var minV = Math.min(ruinCap * 0.96, Math.min.apply(null, allVals));
-    var maxV = Math.max(targetCap * 1.04, Math.max.apply(null, allVals));
+    var minV = ruinCap * 0.96, maxV = targetCap * 1.04;
+    for (var i = 0; i < paths.length; i++) {
+      for (var j = 0; j < paths[i].length; j++) {
+        if (paths[i][j] < minV) minV = paths[i][j];
+        if (paths[i][j] > maxV) maxV = paths[i][j];
+      }
+    }
+
     var padL = 58, padR = 16, padT = 16, padB = 20;
     var w = cvs.width - padL - padR, h = cvs.height - padT - padB;
     function yPos(v) { return padT + ((maxV - v) / Math.max(1, maxV - minV)) * h; }
@@ -8313,23 +8315,25 @@ function handleUpiPayClick() {
       ctx.strokeStyle = finalV >= targetCap ? 'rgba(0, 255, 136, 0.35)' : (finalV <= ruinCap ? 'rgba(255, 42, 95, 0.32)' : 'rgba(56, 189, 248, 0.22)');
       ctx.lineWidth = 1.3;
       ctx.beginPath();
-      for (var i = 0; i < pts.length; i++) {
-        var x = padL + (i / numTrades) * w;
-        var y = yPos(pts[i]);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      for (var k = 0; k < pts.length; k++) {
+        var x = padL + (k / numTrades) * w;
+        var y = yPos(pts[k]);
+        if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
     });
   };
 
-
-  /* =========================================================================
-     FEATURE 3: RED-FOLDER NEWS LOCK & MULTI-PAIR USD CORRELATION GUARD
-     ========================================================================= */
+  setTimeout(runMonteCarloSim, 300);
+})();
+</script>
+<!-- === PART 3: RED-FOLDER NEWS LOCK & USD CORRELATION GUARD === -->
+<script id="p2p-part3-shield">
+(function() {
   var usdShortPairs = { EURUSD: 1, GBPUSD: 1, AUDUSD: 1, NZDUSD: 1, XAUUSD: 1, XAGUSD: 1, BTCUSD: 1, ETHUSD: 1 };
   var usdLongPairs  = { USDJPY: 1, USDCAD: 1, USDCHF: 1, USDINR: 1 };
 
-  function updateNewsAndCorrelationShield() {
+  window.updateNewsAndCorrelationShield = function() {
     var openList = [];
     if (typeof trades !== 'undefined' && Array.isArray(trades)) {
       trades.forEach(function(t) { if (t.open) openList.push({ sym: t.sym, side: t.side === 'Long' ? 'BUY' : 'SELL' }); });
@@ -8341,171 +8345,177 @@ function handleUpiPayClick() {
     var usdBull = 0, usdBear = 0;
     openList.forEach(function(pos) {
       var s = String(pos.sym || '').toUpperCase();
-if (usdShortPairs[s]) { if (pos.side === 'BUY') usdBear++; else usdBull++; }
-else if (usdLongPairs[s]) { if (pos.side === 'BUY') usdBull++; else usdBear++; }
-});
-var maxStack = Math.max(usdBull, usdBear);
-var warns = [];
-if (maxStack >= 2) {
-var dirTxt = usdBear >= 2 ? 'SHORT USD (' + usdBear + ' correlated positions)' : 'LONG USD (' + usdBull + ' correlated positions)';
-warns.push('⚠️ Correlation Alert: You have stacked ' + dirTxt + ' simultaneously — effective USD risk is ' + maxStack + 'x!');
-}
-if (typeof ffCache !== 'undefined' && Array.isArray(ffCache)) {
-var nowMs = Date.now();
-for (var i = 0; i < ffCache.length; i++) {
-var ev = ffCache[i];
-if ((ev.impact || '').toUpperCase() !== 'HIGH' || !ev.date) continue;
-var diffMins = Math.round((new Date(ev.date).getTime() - nowMs) / 60000);
-if (diffMins >= -10 && diffMins <= 30) {
-warns.push('🚨 RED-FOLDER NEWS LOCK (' + ev.country + '): "' + ev.title + '" ' + (diffMins > 0 ? 'in ' + diffMins + ' mins' : 'JUST RELEASED') + ' — Avoid market orders to prevent spread spikes!');
-break;
-}
-}
-}
-var demoWrap = document.getElementById('demoTerminalWrap');
-if (demoWrap) {
-var guardEl = document.getElementById('p2pNewsCorrGuard');
-if (!guardEl) {
-guardEl = document.createElement('div');
-guardEl.id = 'p2pNewsCorrGuard';
-demoWrap.insertBefore(guardEl, demoWrap.firstChild);
-}
-if (warns.length) {
-guardEl.style.cssText = 'display:block; background:rgba(255,42,95,0.14); border:1px solid var(--red); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; line-height:1.5; color:var(--text);';
-guardEl.innerHTML = warns.join('
-');
-} else {
-guardEl.style.display = 'none';
-}
-}
-}
-/* =========================================================================
-FEATURE 4: 30-DAY DISCIPLINE HEATMAP & DRAWDOWN RECOVERY ENGINE (#v-dashboard)
-========================================================================= */
-var dashView = document.getElementById('v-dashboard');
-if (dashView && !document.getElementById('p2pHabitRecoveryRow')) {
-var hrRow = document.createElement('div');
-hrRow.id = 'p2pHabitRecoveryRow';
-hrRow.className = 'g2';
-hrRow.style.marginBottom = '16px';
-var hmCard = document.createElement('div');
-hmCard.className = 'card';
-hmCard.style.marginBottom = '0';
-hmCard.innerHTML =
-'' +
-'🟩 30-Day Discipline & Consistency Heatmap' +
-'0 / 30 Days' +
-'' +
-'' +
-'' +
-'■ Disciplined Win' +
-'■ Controlled Loss' +
-'■ FOMO / Rule Break' +
-'■ No Trades' +
-'';
-var recCard = document.createElement('div');
-recCard.className = 'card';
-recCard.style.marginBottom = '0';
-recCard.innerHTML =
-'' +
-'🩹 Drawdown Recovery Action Plan' +
-'AT PEAK EQUITY' +
-'' +
-'';
-hrRow.appendChild(hmCard);
-hrRow.appendChild(recCard);
-var streakStrip = document.getElementById('dashStreakStrip');
-if (streakStrip && streakStrip.nextSibling) {
-dashView.insertBefore(hrRow, streakStrip.nextSibling);
-} else {
-dashView.insertBefore(hrRow, dashView.children[1] || null);
-}
-}
-function renderHeatmapAndRecovery() {
-var grid = document.getElementById('p2pHeatmapGrid');
-var recBody = document.getElementById('p2pRecoveryBody');
-var recTag = document.getElementById('recStatusTag');
-if (!grid || !recBody) return;
-var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
-var dayInfo = {};
-for (var i = 0; i < list.length; i++) {
-var d = list[i].dat;
-if (!d) continue;
-if (!dayInfo[d]) dayInfo[d] = { pnl: 0, tilt: false };
-dayInfo[d].pnl += (parseFloat(list[i].pnl) || 0);
-var emo = String(list[i].emo || '').toLowerCase();
-if (emo === 'fomo' || emo === 'revenge') dayInfo[d].tilt = true;
-}
-var cellsHtml = '';
-var disciplinedDays = 0;
-for (var offset = 29; offset >= 0; offset--) {
-var dt = new Date(Date.now() - offset * 86400000);
-var iso = dt.toISOString().slice(0, 10);
-var dayNum = dt.getDate();
-var info = dayInfo[iso];
-var bg = 'rgba(255,255,255,0.04)', bdr = 'var(--border)', tip = iso + ': No trades';
-if (info) {
-if (info.tilt) {
-bg = 'rgba(255, 42, 95, 0.35)'; bdr = '#ff2a5f';
-tip = iso + ': Rule Break / Tilt (' + (info.pnl >= 0 ? '+$' : '-$') + Math.abs(info.pnl).toFixed(0) + ')';
-} else if (info.pnl >= 0) {
-bg = 'rgba(0, 255, 136, 0.32)'; bdr = '#00ff88';
-disciplinedDays++;
-tip = iso + ': Disciplined Win (+$' + info.pnl.toFixed(0) + ')';
-} else {
-bg = 'rgba(56, 189, 248, 0.28)'; bdr = '#38bdf8';
-disciplinedDays++;
-tip = iso + ': Controlled Loss (-$' + Math.abs(info.pnl).toFixed(0) + ')';
-}
-}
-cellsHtml += '' + dayNum + '';
-}
-grid.innerHTML = cellsHtml;
-var hmBadge = document.getElementById('hmStreakBadge');
-if (hmBadge) hmBadge.textContent = disciplinedDays + ' / 30 Disciplined Days';
-var chronological = list.slice().reverse();
-var cum = 0, peak = 0;
-for (var c = 0; c < chronological.length; c++) {
-cum += (parseFloat(chronological[c].pnl) || 0);
-if (cum > peak) peak = cum;
-}
-var currentDd = Math.max(0, peak - cum);
-var baseCap = 10000;
-var ddPct = (currentDd / baseCap) * 100;
-if (currentDd <= 0) {
-recTag.textContent = '✅ AT PEAK EQUITY';
-recTag.className = 'tag-g';
-recBody.innerHTML =
-'' +
-'Zero Drawdown Detected! Your equity is at an all-time high (+$' + cum.toFixed(2) + '). ' +
-'Maintain your standard 1.0% risk per trade and stick strictly to your A+ setups.' +
-'';
-} else {
-recTag.textContent = '-$' + currentDd.toFixed(2) + ' DRAWDOWN (' + ddPct.toFixed(1) + '%)';
-recTag.className = 'tag-r';
-var safeRiskPct = ddPct > 5 ? 0.5 : 0.75;
-var safeRiskUsd = +(baseCap * (safeRiskPct / 100)).toFixed(2);
-var winsNeededAt2R = Math.ceil(currentDd / Math.max(1, safeRiskUsd * 2));
-recBody.innerHTML =
-'' +
-'RECOMMENDED RECOVERY RISK' + safeRiskPct + '% ($' + safeRiskUsd + '/trade)' +
-'WINS TO BREAKEVEN (@ 1:2 R:R)' + winsNeededAt2R + ' Clean Wins' +
-'' +
-'Never double lot sizes to recover losses. Cutting risk to ' + safeRiskPct + '% protects your account while ' + winsNeededAt2R + ' disciplined 1:2 trades restore peak equity.';
-}
-}
-var prevRender2027 = window.renderAll;
-window.renderAll = function() {
-if (typeof prevRender2027 === 'function') prevRender2027();
-renderHeatmapAndRecovery();
-updateNewsAndCorrelationShield();
-};
-setTimeout(function() {
-runMonteCarloSim();
-renderHeatmapAndRecovery();
-updateNewsAndCorrelationShield();
-}, 500);
-setInterval(updateNewsAndCorrelationShield, 30000);
+      if (usdShortPairs[s]) { if (pos.side === 'BUY') usdBear++; else usdBull++; }
+      else if (usdLongPairs[s]) { if (pos.side === 'BUY') usdBull++; else usdBear++; }
+    });
+
+    var maxStack = Math.max(usdBull, usdBear);
+    var warns = [];
+    if (maxStack >= 2) {
+      var dirTxt = usdBear >= 2 ? 'SHORT USD (' + usdBear + ' correlated positions)' : 'LONG USD (' + usdBull + ' correlated positions)';
+      warns.push('⚠️ <strong>Correlation Alert:</strong> You have stacked <strong>' + dirTxt + '</strong> simultaneously — effective USD risk is ' + maxStack + 'x!');
+    }
+
+    if (typeof ffCache !== 'undefined' && Array.isArray(ffCache)) {
+      var nowMs = Date.now();
+      for (var i = 0; i < ffCache.length; i++) {
+        var ev = ffCache[i];
+        if ((ev.impact || '').toUpperCase() !== 'HIGH' || !ev.date) continue;
+        var diffMins = Math.round((new Date(ev.date).getTime() - nowMs) / 60000);
+        if (diffMins >= -10 && diffMins <= 30) {
+          warns.push('🚨 <strong>RED-FOLDER NEWS LOCK (' + ev.country + '):</strong> "' + ev.title + '" ' + (diffMins > 0 ? 'in <strong>' + diffMins + ' mins</strong>' : '<strong>JUST RELEASED</strong>') + ' — Avoid market orders to prevent spread spikes!');
+          break;
+        }
+      }
+    }
+
+    var demoWrap = document.getElementById('demoTerminalWrap');
+    if (demoWrap) {
+      var guardEl = document.getElementById('p2pNewsCorrGuard');
+      if (!guardEl) {
+        guardEl = document.createElement('div');
+        guardEl.id = 'p2pNewsCorrGuard';
+        demoWrap.insertBefore(guardEl, demoWrap.firstChild);
+      }
+      if (warns.length) {
+        guardEl.style.cssText = 'display:block; background:rgba(255,42,95,0.14); border:1px solid var(--red); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:0.82rem; line-height:1.5; color:var(--text);';
+        guardEl.innerHTML = warns.join('<br>');
+      } else {
+        guardEl.style.display = 'none';
+      }
+    }
+  };
+
+  setTimeout(updateNewsAndCorrelationShield, 400);
+  setInterval(updateNewsAndCorrelationShield, 25000);
+})();
+</script>
+<!-- === PART 4: 30-DAY DISCIPLINE HEATMAP & DRAWDOWN RECOVERY PLAN === -->
+<script id="p2p-part4-heatmap">
+(function() {
+  var dashView = document.getElementById('v-dashboard');
+  if (dashView && !document.getElementById('p2pHabitRecoveryRow')) {
+    var hrRow = document.createElement('div');
+    hrRow.id = 'p2pHabitRecoveryRow';
+    hrRow.className = 'g2';
+    hrRow.style.marginBottom = '16px';
+
+    var hmCard = document.createElement('div');
+    hmCard.className = 'card';
+    hmCard.style.marginBottom = '0';
+    hmCard.innerHTML =
+      '<div class="card-h"><span>🟩 30-Day Discipline & Consistency Heatmap</span><span id="hmStreakBadge" class="tag-g">0 / 30 Days</span></div>' +
+      '<div id="p2pHeatmapGrid" style="display:grid; grid-template-columns:repeat(10, 1fr); gap:6px; margin-bottom:10px;"></div>' +
+      '<div style="font-size:0.72rem; color:var(--muted);">■ Green: Disciplined Win &nbsp;•&nbsp; ■ Blue: Controlled Loss &nbsp;•&nbsp; ■ Red: FOMO / Tilt</div>';
+
+    var recCard = document.createElement('div');
+    recCard.className = 'card';
+    recCard.style.marginBottom = '0';
+    recCard.innerHTML =
+      '<div class="card-h"><span>🩹 Drawdown Recovery Action Plan</span><span id="recStatusTag" class="tag-g">AT PEAK EQUITY</span></div>' +
+      '<div id="p2pRecoveryBody" style="font-size:0.84rem; line-height:1.55;"></div>';
+
+    hrRow.appendChild(hmCard);
+    hrRow.appendChild(recCard);
+
+    var streakStrip = document.getElementById('dashStreakStrip');
+    if (streakStrip && streakStrip.nextSibling) {
+      dashView.insertBefore(hrRow, streakStrip.nextSibling);
+    } else {
+      dashView.insertBefore(hrRow, dashView.children[1] || null);
+    }
+  }
+
+  window.renderHeatmapAndRecovery = function() {
+    var grid = document.getElementById('p2pHeatmapGrid');
+    var recBody = document.getElementById('p2pRecoveryBody');
+    var recTag = document.getElementById('recStatusTag');
+    if (!grid || !recBody) return;
+
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var dayInfo = {};
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i].dat;
+      if (!d) continue;
+      if (!dayInfo[d]) dayInfo[d] = { pnl: 0, tilt: false };
+      dayInfo[d].pnl += (parseFloat(list[i].pnl) || 0);
+      var emo = String(list[i].emo || '').toLowerCase();
+      if (emo === 'fomo' || emo === 'revenge') dayInfo[d].tilt = true;
+    }
+
+    grid.innerHTML = '';
+    var disciplinedDays = 0;
+    for (var offset = 29; offset >= 0; offset--) {
+      var dt = new Date(Date.now() - offset * 86400000);
+      var iso = dt.toISOString().slice(0, 10);
+      var info = dayInfo[iso];
+      var cell = document.createElement('div');
+      var bg = 'rgba(255,255,255,0.04)', bdr = 'var(--border)', tip = iso + ': No trades';
+
+      if (info) {
+        if (info.tilt) {
+          bg = 'rgba(255, 42, 95, 0.35)'; bdr = '#ff2a5f';
+          tip = iso + ': Rule Break / Tilt (' + (info.pnl >= 0 ? '+$' : '-$') + Math.abs(info.pnl).toFixed(0) + ')';
+        } else if (info.pnl >= 0) {
+          bg = 'rgba(0, 255, 136, 0.32)'; bdr = '#00ff88';
+          disciplinedDays++;
+          tip = iso + ': Disciplined Win (+$' + info.pnl.toFixed(0) + ')';
+        } else {
+          bg = 'rgba(56, 189, 248, 0.28)'; bdr = '#38bdf8';
+          disciplinedDays++;
+          tip = iso + ': Controlled Loss (-$' + Math.abs(info.pnl).toFixed(0) + ')';
+        }
+      }
+      cell.title = tip;
+      cell.textContent = String(dt.getDate());
+      cell.style.cssText = 'height:28px; border-radius:6px; border:1px solid ' + bdr + '; background:' + bg + '; display:grid; place-items:center; font-size:0.7rem; font-family:monospace;';
+      grid.appendChild(cell);
+    }
+
+    var hmBadge = document.getElementById('hmStreakBadge');
+    if (hmBadge) hmBadge.textContent = disciplinedDays + ' / 30 Disciplined Days';
+
+    var chronological = list.slice().reverse();
+    var cum = 0, peak = 0;
+    for (var c = 0; c < chronological.length; c++) {
+      cum += (parseFloat(chronological[c].pnl) || 0);
+      if (cum > peak) peak = cum;
+    }
+    var currentDd = Math.max(0, peak - cum);
+    var baseCap = 10000;
+    var ddPct = (currentDd / baseCap) * 100;
+
+    if (currentDd <= 0) {
+      recTag.textContent = '✅ AT PEAK EQUITY';
+      recTag.className = 'tag-g';
+      recBody.innerHTML =
+        '<div class="mini" style="border-color:var(--green);">' +
+          '<strong>Zero Drawdown Detected!</strong> Your equity is at an all-time high (<strong>+$' + cum.toFixed(2) + '</strong>). ' +
+          'Maintain your standard <strong>1.0% risk per trade</strong> and stick strictly to your A+ setups.' +
+        '</div>';
+    } else {
+      recTag.textContent = '-$' + currentDd.toFixed(2) + ' DRAWDOWN (' + ddPct.toFixed(1) + '%)';
+      recTag.className = 'tag-r';
+      var safeRiskPct = ddPct > 5 ? 0.5 : 0.75;
+      var safeRiskUsd = +(baseCap * (safeRiskPct / 100)).toFixed(2);
+      var winsNeededAt2R = Math.ceil(currentDd / Math.max(1, safeRiskUsd * 2));
+      recBody.innerHTML =
+        '<div class="g2" style="gap:8px; margin-bottom:8px;">' +
+          '<div class="mini"><small>RECOMMENDED RECOVERY RISK</small><strong class="win">' + safeRiskPct + '% ($' + safeRiskUsd + '/trade)</strong></div>' +
+          '<div class="mini"><small>WINS TO BREAKEVEN (@ 1:2 R:R)</small><strong>' + winsNeededAt2R + ' Clean Wins</strong></div>' +
+        '</div>' +
+        '<small style="color:var(--muted);">Never double lot sizes to recover losses. Cutting risk to <strong>' + safeRiskPct + '%</strong> protects your account while ' + winsNeededAt2R + ' disciplined 1:2 trades restore peak equity.</small>';
+    }
+  };
+
+  var prevRender = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRender === 'function') prevRender();
+    renderHeatmapAndRecovery();
+    if (typeof updateNewsAndCorrelationShield === 'function') updateNewsAndCorrelationShield();
+  };
+
+  setTimeout(renderHeatmapAndRecovery, 400);
 })();
 </script>
 </body>
