@@ -7590,18 +7590,18 @@ function handleUpiPayClick() {
   };
 })();
 </script>
-  <!-- Native App 5-Tab Bottom Bar & Bottom Sheet Drawer (Hidden on Website) -->
+  <!-- Native App 5-Tab Bottom Bar & Bottom Sheet Drawer (Zero Website Impact) -->
 <nav class="app-bottom-nav" style="display:none;" id="appBottomNav">
-  <button type="button" class="active" data-sec="v-dash" onclick="appNav('v-dash', this)">
+  <button type="button" class="active" data-key="overview" onclick="appNav('overview', this)">
     <div class="ico-wrap">📊</div><span>Overview</span>
   </button>
-  <button type="button" data-sec="v-backtest" onclick="appNav('v-backtest', this)">
+  <button type="button" data-key="backtest" onclick="appNav('backtest', this)">
     <div class="ico-wrap">✂️</div><span>Backtest</span>
   </button>
-  <button type="button" data-sec="v-demo" onclick="appNav('v-demo', this)">
+  <button type="button" data-key="demo" onclick="appNav('demo', this)">
     <div class="ico-wrap">💹</div><span>Demo</span>
   </button>
-  <button type="button" data-sec="v-journal" onclick="appNav('v-journal', this)">
+  <button type="button" data-key="journal" onclick="appNav('journal', this)">
     <div class="ico-wrap">📒</div><span>Journal</span>
   </button>
   <button type="button" id="appMoreBtn" onclick="toggleAppMore(true)">
@@ -7617,10 +7617,70 @@ function handleUpiPayClick() {
 </div>
 
 <script>
-  function appNav(sectionId, btn) {
+  // Collect all real sidebar/header navigation items from the page
+  function getSiteNavItems() {
+    var items = [];
+    var seen = {};
+    var selectors = [
+      'aside a, aside button, nav:not(#appBottomNav) a, nav:not(#appBottomNav) button',
+      '[data-view], [data-tab], [data-target], [data-section]',
+      '[onclick*="go("], [onclick*="show"], [onclick*="switch"], [onclick*="openView"]'
+    ].join(',');
+
+    document.querySelectorAll(selectors).forEach(function(el) {
+      if (el.closest('#appBottomNav') || el.closest('#appMoreSheet')) return;
+      var clone = el.cloneNode(true);
+      clone.querySelectorAll('svg, i, .icon, .nav-ico, .badge').forEach(function(n) { n.remove(); });
+      var label = (clone.textContent || '').trim().replace(/\s+/g, ' ');
+      if (!label || label.length > 26) return;
+      if (/logout|sign out|login|close|menu|buy|sell/i.test(label)) return;
+
+      var targetId = el.getAttribute('data-view') ||
+                     el.getAttribute('data-tab') ||
+                     el.getAttribute('data-target') ||
+                     el.getAttribute('data-section') || '';
+      if (!targetId) {
+        var oc = el.getAttribute('onclick') || '';
+        var m = oc.match(/\(\s*['"]([^'"]+)['"]/);
+        if (m) targetId = m[1];
+      }
+      if (!targetId) {
+        var href = el.getAttribute('href') || '';
+        if (href.startsWith('#') && href.length > 1) targetId = href.slice(1);
+      }
+
+      var key = (targetId || label).toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+
+      items.push({ el: el, label: label, targetId: targetId });
+    });
+    return items;
+  }
+
+  // Show ONLY the active view container & hide all sibling views
+  function enforceSingleView(activeId) {
+    if (!window.matchMedia('(display-mode: standalone)').matches) return;
+    if (!activeId) return;
+    var activeEl = document.getElementById(activeId);
+    if (!activeEl || !activeEl.parentElement) return;
+
+    Array.from(activeEl.parentElement.children).forEach(function(sib) {
+      if (sib.tagName === 'SCRIPT' || sib.tagName === 'STYLE') return;
+      if (sib.id === activeId) {
+        sib.style.setProperty('display', 'block', 'important');
+        sib.classList.add('active');
+      } else if (sib.id || sib.classList.contains('view') || sib.classList.contains('tab-pane') || sib.tagName === 'SECTION') {
+        sib.style.setProperty('display', 'none', 'important');
+        sib.classList.remove('active');
+      }
+    });
+  }
+
+  function appNav(keyword, btn) {
     toggleAppMore(false);
 
-    // 1. Highlight active tab
+    // Highlight active tab
     document.querySelectorAll('#appBottomNav button').forEach(function(b) {
       b.classList.remove('active');
     });
@@ -7631,35 +7691,28 @@ function handleUpiPayClick() {
       if (moreBtn) moreBtn.classList.add('active');
     }
 
-    // 2. Find matching sidebar item or fallback to first overview/dash section
-    var targetId = sectionId;
-    if (!document.getElementById(targetId)) {
-      var firstView = document.querySelector('section[id^="v-"], div[id^="v-"]');
-      if (firstView) targetId = firstView.id;
-    }
+    // Find matching original navigation button by keyword or exact targetId
+    var items = getSiteNavItems();
+    var match = null;
+    var kw = keyword.toLowerCase();
 
-    var sideBtn = null;
-    document.querySelectorAll('[onclick*="go("]').forEach(function(el) {
-      if (el.closest('#appBottomNav') || el.closest('#appMoreSheet')) return;
-      var oc = el.getAttribute('onclick') || '';
-      if (oc.indexOf("'" + targetId + "'") !== -1 || oc.indexOf('"' + targetId + '"') !== -1) {
-        sideBtn = el;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].targetId.toLowerCase() === kw || items[i].label.toLowerCase().indexOf(kw) !== -1) {
+        match = items[i];
+        break;
       }
-    });
-
-    if (typeof go === 'function') {
-      go(targetId, sideBtn);
-    } else if (sideBtn) {
-      sideBtn.click();
+    }
+    if (!match && kw === 'overview' && items.length > 0) {
+      match = items[0];
     }
 
-    // 3. Force visible in case a wrapper stayed hidden & trigger resize for charts
-    var secEl = document.getElementById(targetId);
-    if (secEl) {
-      secEl.style.display = 'block';
-      secEl.classList.add('active');
+    if (match) {
+      match.el.click();
+      setTimeout(function() {
+        enforceSingleView(match.targetId);
+        window.dispatchEvent(new Event('resize'));
+      }, 30);
     }
-    window.dispatchEvent(new Event('resize'));
 
     if (navigator.vibrate) navigator.vibrate(10);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -7683,23 +7736,18 @@ function handleUpiPayClick() {
     var grid = document.getElementById('appMoreGrid');
     if (!grid || grid.dataset.built === '1') return;
 
-    var mainSecs = ['v-dash', 'v-overview', 'v-backtest', 'v-demo', 'v-journal'];
-    var seen = {};
-    var html = '';
+    var items = getSiteNavItems();
+    var primaryWords = ['overview', 'dashboard', 'backtest', 'demo', 'journal'];
+    grid.innerHTML = '';
 
-    document.querySelectorAll('[onclick*="go("]').forEach(function(el) {
-      if (el.closest('#appBottomNav') || el.closest('#appMoreSheet')) return;
-      var oc = el.getAttribute('onclick') || '';
-      var m = oc.match(/go\(\s*['"]([^'"]+)['"]/);
-      if (!m) return;
-      var secId = m[1];
-      if (mainSecs.indexOf(secId) !== -1 || seen[secId]) return;
-      seen[secId] = true;
+    items.forEach(function(item) {
+      var low = item.label.toLowerCase();
+      var isPrimary = primaryWords.some(function(w) { return low.indexOf(w) !== -1; });
+      if (isPrimary) return;
 
-      // Clone the exact SVG or icon element from the website sidebar button
       var iconHtml = '';
-      var svgEl = el.querySelector('svg');
-      var iconSpan = el.querySelector('i, .icon, .nav-ico, span:first-child');
+      var svgEl = item.el.querySelector('svg');
+      var iconSpan = item.el.querySelector('i, .icon, .nav-ico, span:first-child');
       if (svgEl) {
         var clonedSvg = svgEl.cloneNode(true);
         clonedSvg.style.width = '22px';
@@ -7708,27 +7756,47 @@ function handleUpiPayClick() {
       } else if (iconSpan && iconSpan.textContent.trim().length <= 4) {
         iconHtml = iconSpan.innerHTML;
       } else {
-        var rawTxt = (el.textContent || '').trim().replace(/\s+/g, ' ');
-        var firstToken = rawTxt.split(' ')[0];
+        var firstToken = (item.el.textContent || '').trim().split(/\s+/)[0];
         iconHtml = (firstToken && firstToken.length <= 3) ? firstToken : '⚡';
       }
 
-      // Extract clean label text without duplicating the icon
-      var clone = el.cloneNode(true);
-      clone.querySelectorAll('svg, i, .icon, .nav-ico').forEach(function(n) { n.remove(); });
-      var label = (clone.textContent || '').trim().replace(/\s+/g, ' ');
-      if (!label) label = secId.replace('v-', '').toUpperCase();
+      var cardBtn = document.createElement('button');
+      cardBtn.type = 'button';
+      cardBtn.className = 'app-sheet-item';
+      cardBtn.innerHTML = '<span class="s-ico" style="display:flex;align-items:center;justify-content:center;height:24px;">' +
+        iconHtml + '</span><span>' + item.label + '</span>';
 
-      html += '<button type="button" class="app-sheet-item" onclick="appNav(\'' + secId + '\', null)">' +
-        '<span class="s-ico" style="display:flex;align-items:center;justify-content:center;height:24px;">' + iconHtml + '</span>' +
-        '<span>' + label + '</span></button>';
+      // Directly trigger the exact original sidebar button on tap
+      cardBtn.addEventListener('click', function() {
+        toggleAppMore(false);
+        document.querySelectorAll('#appBottomNav button').forEach(function(b) { b.classList.remove('active'); });
+        var moreBtn = document.getElementById('appMoreBtn');
+        if (moreBtn) moreBtn.classList.add('active');
+
+        item.el.click();
+        setTimeout(function() {
+          enforceSingleView(item.targetId);
+          window.dispatchEvent(new Event('resize'));
+        }, 30);
+        if (navigator.vibrate) navigator.vibrate(10);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+
+      grid.appendChild(cardBtn);
     });
 
-    if (html) {
-      grid.innerHTML = html;
-      grid.dataset.built = '1';
-    }
+    if (grid.children.length > 0) grid.dataset.built = '1';
   }
+
+  // Enforce single-view mode right when the app opens
+  window.addEventListener('load', function() {
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      var items = getSiteNavItems();
+      if (items.length > 0 && items[0].targetId) {
+        enforceSingleView(items[0].targetId);
+      }
+    }
+  });
 </script>
 </body>
 </html>
