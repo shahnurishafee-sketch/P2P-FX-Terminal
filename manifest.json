@@ -2,13 +2,24 @@
   "id": "/P2P-FX-Terminal/",
   "name": "P2P FX Terminal",
   "short_name": "P2P FX",
-  "description": "Institutional Forex, Gold & Crypto Trading Journal, Backtester & Live Terminal",
+  "description": "Institutional Forex, Gold & Crypto Trading Journal, Bar Replay Backtester, Live Demo Account & AI Performance Analytics.",
   "start_url": "/P2P-FX-Terminal/index.html",
   "scope": "/P2P-FX-Terminal/",
   "display": "standalone",
-  "orientation": "any",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "dir": "ltr",
+  "lang": "en",
   "background_color": "#040706",
   "theme_color": "#00e699",
+  "categories": ["finance", "business", "productivity"],
+  "iarc_rating_id": "e84b072d-71b3-4d3e-86ae-31a8ce4e53b7",
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "launch_handler": {
+    "client_mode": ["focus-existing", "auto"]
+  },
+  "handle_links": "preferred",
   "icons": [
     {
       "src": "/P2P-FX-Terminal/icon-192.png",
@@ -27,6 +38,45 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Terminal & Journal",
+      "short_name": "Terminal",
+      "description": "Open your live trading dashboard and journal",
+      "url": "/P2P-FX-Terminal/dashboard.html",
+      "icons": [{ "src": "/P2P-FX-Terminal/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Bar Replay Backtester",
+      "short_name": "Backtest",
+      "description": "Test Forex and Gold strategies with Bar Replay",
+      "url": "/P2P-FX-Terminal/dashboard.html#backtest",
+      "icons": [{ "src": "/P2P-FX-Terminal/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Demo Trading Account",
+      "short_name": "Demo",
+      "description": "Trade live market prices risk-free",
+      "url": "/P2P-FX-Terminal/dashboard.html#demo",
+      "icons": [{ "src": "/P2P-FX-Terminal/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/P2P-FX-Terminal/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "P2P FX Terminal Mobile Trading Suite"
+    },
+    {
+      "src": "/P2P-FX-Terminal/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "P2P FX Terminal Desktop Analytics"
     }
   ]
 }
