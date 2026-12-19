@@ -721,73 +721,9 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
 </script>
 </head>
 <body>
-  <!-- Energetic Borderless Vector Splash Screen (P -> 2 -> P -> Emerald Breakout Arrow | App Mode Only) -->
+  <!-- Energetic Borderless Vector Splash Screen (P -> 2 -> P -> Emerald Arrow | App Mode Only) -->
 <div id="p2pCandleSplash" style="display:none;">
-  <!-- Ambient Expanding Shockwave Rings -->
-  <div class="p2p-ring p2p-ring-1"></div>
-  <div class="p2p-ring p2p-ring-2"></div>
-
-  <!-- Energetic Sparks Canvas Behind Vector Logo -->
   <canvas id="p2pSparksCanvas"></canvas>
-
-  <!-- Seamless Borderless Brushed Platinum & Emerald Vector Logo -->
-  <div class="p2p-vec-wrap" id="p2pVecWrap">
-    <svg viewBox="0 0 260 220" class="p2p-logo-svg" id="p2pLogoSvg" xmlns="http://w3.org">
-      <defs>
-        <!-- Brushed Platinum Silver Gradient for P - 2 - P -->
-        <linearGradient id="p2pSilver" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="40%" stop-color="#e3ece8"/>
-          <stop offset="72%" stop-color="#98a8a2"/>
-          <stop offset="100%" stop-color="#ffffff"/>
-        </linearGradient>
-
-        <!-- High-Energy Emerald Mint Gradient for Breakout Arrow -->
-        <linearGradient id="p2pEmerald" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#00b377"/>
-          <stop offset="50%" stop-color="#00ff9d"/>
-          <stop offset="100%" stop-color="#9effd8"/>
-        </linearGradient>
-
-        <!-- Neon Glow Filter -->
-        <filter id="p2pGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="5" result="blur"/>
-          <feMerge>
-            <feMergeNode in="blur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-
-        <!-- Subtle Metallic Drop Shadow -->
-        <filter id="p2pMetalShadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.65"/>
-        </filter>
-      </defs>
-
-      <!-- 1. First Letter: P (Left) -->
-      <path class="p2p-stroke p2p-p1" filter="url(#p2pMetalShadow)"
-        d="M 56 164 L 56 62 L 94 62 C 114 62, 124 73, 124 90 C 124 107, 114 118, 94 118 L 56 118"
-        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
-
-      <!-- 2. Interlocking Center: 2 -->
-      <path class="p2p-stroke p2p-two" filter="url(#p2pMetalShadow)"
-        d="M 96 76 C 106 60, 136 58, 148 74 C 160 90, 152 110, 132 126 L 100 154 L 154 154"
-        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
-
-      <!-- 3. Second Letter: P (Right) -->
-      <path class="p2p-stroke p2p-p2" filter="url(#p2pMetalShadow)"
-        d="M 156 164 L 156 62 L 194 62 C 214 62, 224 73, 224 90 C 224 107, 214 118, 194 118 L 156 118"
-        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
-
-      <!-- 4. Energetic Diagonal Emerald Breakout Arrow -->
-      <path class="p2p-stroke p2p-arrow-line" filter="url(#p2pGlow)"
-        d="M 42 172 L 108 112 L 136 138 L 214 54"
-        fill="none" stroke="url(#p2pEmerald)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-      <polygon class="p2p-arrow-head" filter="url(#p2pGlow)"
-        points="226,41 194,48 218,73" fill="url(#p2pEmerald)"/>
-    </svg>
-  </div>
-
   <div class="p2p-splash-title" id="p2pSplashTitle">P2P <span>FX</span> TERMINAL</div>
   <div class="p2p-splash-sub" id="p2pSplashSub">INSTITUTIONAL TRADING SUITE</div>
 </div>
@@ -803,8 +739,6 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: none !important;
-      outline: none !important;
       overflow: hidden;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -813,100 +747,13 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
       transform: scale(1.06);
       pointer-events: none;
     }
-
-    /* Expanding Energy Shockwave Rings */
-    .p2p-ring {
-      position: absolute;
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(0, 255, 157, 0.45);
-      box-shadow: 0 0 24px rgba(0, 255, 157, 0.25);
-      opacity: 0;
-      pointer-events: none;
-    }
-    #p2pCandleSplash.play .p2p-ring-1 {
-      animation: p2pShockwave 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1.15s forwards;
-    }
-    #p2pCandleSplash.play .p2p-ring-2 {
-      animation: p2pShockwave 1.6s cubic-bezier(0.16, 1, 0.3, 1) 1.45s forwards;
-    }
-    @keyframes p2pShockwave {
-      0%   { transform: scale(0.5); opacity: 0.85; }
-      100% { transform: scale(3.2); opacity: 0; }
-    }
-
     #p2pSparksCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .p2p-vec-wrap {
-      position: relative;
-      width: 260px;
+      width: 280px;
       height: 220px;
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      z-index: 2;
+      display: block;
     }
-    #p2pCandleSplash.play .p2p-vec-wrap {
-      animation: p2pImpactPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.55s;
-    }
-    @keyframes p2pImpactPulse {
-      0%   { transform: scale(1); }
-      45%  { transform: scale(1.07); filter: drop-shadow(0 0 26px rgba(0, 255, 157, 0.75)); }
-      100% { transform: scale(1); }
-    }
-
-    .p2p-logo-svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-    .p2p-stroke {
-      stroke-dasharray: 420;
-      stroke-dashoffset: 420;
-    }
-
-    /* Fast, Snappy Sequential Choreography: P -> 2 -> P -> Breakout Arrow */
-    #p2pCandleSplash.play .p2p-p1 {
-      animation: p2pDrawStroke 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
-    }
-    #p2pCandleSplash.play .p2p-two {
-      animation: p2pDrawStroke 0.60s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
-    }
-    #p2pCandleSplash.play .p2p-p2 {
-      animation: p2pDrawStroke 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
-    }
-    #p2pCandleSplash.play .p2p-arrow-line {
-      animation: p2pDrawStroke 0.55s cubic-bezier(0.16, 1, 0.3, 1) 1.08s forwards;
-    }
-    .p2p-arrow-head {
-      opacity: 0;
-      transform-origin: 214px 54px;
-      transform: scale(0.2);
-    }
-    #p2pCandleSplash.play .p2p-arrow-head {
-      animation: p2pPopHead 0.32s cubic-bezier(0.16, 1, 0.3, 1) 1.48s forwards;
-    }
-    @keyframes p2pDrawStroke {
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes p2pPopHead {
-      0%   { opacity: 0; transform: scale(0.2); }
-      70%  { opacity: 1; transform: scale(1.22); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
     .p2p-splash-title {
-      position: relative;
-      z-index: 2;
-      margin-top: 8px;
+      margin-top: 6px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 1.38rem;
       font-weight: 900;
@@ -914,17 +761,17 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
       color: #f2fbf7;
       opacity: 0;
       transform: translateY(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .p2p-splash-title.show {
+      opacity: 1;
+      transform: translateY(0);
     }
     .p2p-splash-title span {
       color: #00ff9d;
       text-shadow: 0 0 18px rgba(0, 255, 157, 0.75);
     }
-    #p2pCandleSplash.play .p2p-splash-title {
-      animation: p2pFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.35s forwards;
-    }
     .p2p-splash-sub {
-      position: relative;
-      z-index: 2;
       margin-top: 6px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 0.66rem;
@@ -933,12 +780,11 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
       color: #88b5a2;
       opacity: 0;
       transform: translateY(8px);
+      transition: opacity 0.45s ease 0.12s, transform 0.45s ease 0.12s;
     }
-    #p2pCandleSplash.play .p2p-splash-sub {
-      animation: p2pFadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.50s forwards;
-    }
-    @keyframes p2pFadeUp {
-      to { opacity: 1; transform: translateY(0); }
+    .p2p-splash-sub.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 </style>
@@ -947,72 +793,186 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
   (function() {
     var splash = document.getElementById('p2pCandleSplash');
     var canvas = document.getElementById('p2pSparksCanvas');
+    var titleEl = document.getElementById('p2pSplashTitle');
+    var subEl = document.getElementById('p2pSplashSub');
     var isApp = window.matchMedia('(display-mode: standalone)').matches;
-    if (!isApp || !splash || sessionStorage.getItem('p2p_splash_played') === '1') {
+
+    if (!isApp || !splash || !canvas || sessionStorage.getItem('p2p_splash_played') === '1') {
       if (splash) splash.remove();
       return;
     }
     sessionStorage.setItem('p2p_splash_played', '1');
     splash.style.display = 'flex';
-    requestAnimationFrame(function() { splash.classList.add('play'); });
 
-    // Energetic Emerald Particle Sparks Burst on Arrow Breakout
-    if (canvas) {
-      var dpr = window.devicePixelRatio || 1;
-      var W = window.innerWidth, H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      var ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
+    // Failsafe auto-close
+    setTimeout(function() {
+      if (document.getElementById('p2pCandleSplash')) {
+        splash.classList.add('hide');
+        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
+      }
+    }, 2800);
 
-      var cx = W / 2, cy = H / 2 - 20;
-      var sparks = [];
-      for (var i = 0; i < 36; i++) {
-        var angle = Math.random() * Math.PI * 2;
-        var speed = 1.4 + Math.random() * 4.2;
-        sparks.push({
-          x: cx + (Math.random() - 0.5) * 90,
-          y: cy + (Math.random() - 0.5) * 70,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.6,
-          r: 1.2 + Math.random() * 2.2,
-          alpha: 0.7 + Math.random() * 0.3,
-          spawnAt: 950 + Math.random() * 550
-        });
+    var dpr = window.devicePixelRatio || 1;
+    var W = 280, H = 220;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    // Helper to draw a polyline progressively from t = 0..1
+    function drawPolyProgress(pts, t) {
+      if (t <= 0 || pts.length < 2) return;
+      var lens = [], total = 0;
+      for (var i = 1; i < pts.length; i++) {
+        var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        lens.push(d);
+        total += d;
+      }
+      var target = total * Math.min(1, t);
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      var acc = 0;
+      for (var j = 0; j < lens.length; j++) {
+        if (acc + lens[j] <= target) {
+          ctx.lineTo(pts[j + 1][0], pts[j + 1][1]);
+          acc += lens[j];
+        } else {
+          var rem = (target - acc) / (lens[j] || 1);
+          var nx = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * rem;
+          var ny = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * rem;
+          ctx.lineTo(nx, ny);
+          break;
+        }
+      }
+      ctx.stroke();
+    }
+
+    // Exact Vector Points: First P -> Center 2 -> Second P -> Emerald Breakout Arrow
+    var p1Pts = [[62,164], [62,62], [102,62], [118,68], [124,84], [118,104], [102,114], [62,114]];
+    var twoPts = [[104,76], [118,62], [142,62], [156,76], [154,96], [134,118], [106,154], [160,154]];
+    var p2Pts = [[164,164], [164,62], [204,62], [220,68], [226,84], [220,104], [204,114], [164,114]];
+    var arrowPts = [[46,174], [114,112], [142,138], [222,52]];
+
+    var sparks = [];
+    for (var s = 0; s < 32; s++) {
+      var ang = Math.random() * Math.PI * 2;
+      var spd = 1.2 + Math.random() * 3.5;
+      sparks.push({
+        x: 140 + (Math.random() - 0.5) * 90,
+        y: 110 + (Math.random() - 0.5) * 60,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.5,
+        r: 1.2 + Math.random() * 2,
+        a: 0.9,
+        at: 1050 + Math.random() * 450
+      });
+    }
+
+    var start = performance.now();
+    function renderFrame(now) {
+      var el = now - start;
+      ctx.clearRect(0, 0, W, H);
+
+      // Expanding Shockwave Ring on Arrow Breakout (1250ms+)
+      if (el > 1250) {
+        var rProg = Math.min(1, (el - 1250) / 900);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0, 255, 157, ' + (0.55 * (1 - rProg)) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(140, 110, 30 + rProg * 105, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
 
-      var start = performance.now();
-      function animSparks(now) {
-        var el = now - start;
-        ctx.clearRect(0, 0, W, H);
-        for (var j = 0; j < sparks.length; j++) {
-          var s = sparks[j];
-          if (el < s.spawnAt || s.alpha <= 0) continue;
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vx *= 0.97;
-          s.vy *= 0.97;
-          s.alpha -= 0.018;
-          ctx.save();
-          ctx.shadowColor = '#00ff9d';
-          ctx.shadowBlur = 10;
-          ctx.fillStyle = 'rgba(0, 255, 157, ' + Math.max(0, s.alpha) + ')';
+      // Metallic Silver Gradient for P -> 2 -> P
+      var silverGrad = ctx.createLinearGradient(50, 50, 230, 170);
+      silverGrad.addColorStop(0, '#ffffff');
+      silverGrad.addColorStop(0.45, '#dce6e2');
+      silverGrad.addColorStop(0.75, '#95a69f');
+      silverGrad.addColorStop(1, '#ffffff');
+
+      ctx.save();
+      ctx.strokeStyle = silverGrad;
+      ctx.lineWidth = 15;
+      ctx.lineCap = 'square';
+      ctx.lineJoin = 'miter';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 3;
+
+      drawPolyProgress(p1Pts, (el - 40) / 420);
+      drawPolyProgress(twoPts, (el - 360) / 460);
+      drawPolyProgress(p2Pts, (el - 700) / 420);
+      ctx.restore();
+
+      // Glowing Emerald Breakout Arrow (1020ms+)
+      var aProg = Math.min(1, Math.max(0, (el - 1020) / 480));
+      if (aProg > 0) {
+        var emGrad = ctx.createLinearGradient(46, 174, 226, 42);
+        emGrad.addColorStop(0, '#00b377');
+        emGrad.addColorStop(0.55, '#00ff9d');
+        emGrad.addColorStop(1, '#a6ffdc');
+
+        ctx.save();
+        ctx.strokeStyle = emGrad;
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.shadowColor = '#00ff9d';
+        ctx.shadowBlur = 18;
+        drawPolyProgress(arrowPts, aProg);
+
+        // Arrowhead Pop at Tip
+        if (aProg > 0.85) {
+          var hScale = Math.min(1, (aProg - 0.85) / 0.15);
+          ctx.translate(222, 52);
+          ctx.scale(hScale, hScale);
+          ctx.fillStyle = emGrad;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.moveTo(12, -13);
+          ctx.lineTo(-20, -6);
+          ctx.lineTo(4, 19);
+          ctx.closePath();
           ctx.fill();
-          ctx.restore();
         }
-if (el < 2450) requestAnimationFrame(animSparks);
-}
-requestAnimationFrame(animSparks);
-}
-setTimeout(function() {
-splash.classList.add('hide');
-setTimeout(function() {
-if (splash.parentNode) splash.remove();
-}, 560);
-}, 2450);
-})();
+        ctx.restore();
+      }
+
+      // Floating Emerald Energy Sparks
+      for (var i = 0; i < sparks.length; i++) {
+        var sp = sparks[i];
+        if (el < sp.at || sp.a <= 0) continue;
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.a -= 0.022;
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 255, 157, ' + Math.max(0, sp.a) + ')';
+        ctx.shadowColor = '#00ff9d';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (el > 1300) {
+        if (titleEl) titleEl.classList.add('show');
+        if (subEl) subEl.classList.add('show');
+      }
+
+      if (el < 2350) {
+        requestAnimationFrame(renderFrame);
+      } else {
+        splash.classList.add('hide');
+        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
+      }
+    }
+
+    requestAnimationFrame(renderFrame);
+  })();
 </script>
 <div class="app">
   <aside class="sidebar">
@@ -8114,11 +8074,28 @@ function handleUpiPayClick() {
       }
     }
   });
-    // 1. Android App Back-Button Guard (returns to Overview instead of website landing page)
+     // 1. Android App Back-Button Guard (returns to Overview instead of closing app)
   if (window.matchMedia('(display-mode: standalone)').matches) {
-    history.pushState({ p2pApp: true }, '', location.href);
+    history.replaceState({ p2pRoot: true }, '', location.href);
+    history.pushState({ p2pGuard1: true }, '', location.href);
+    history.pushState({ p2pGuard2: true }, '', location.href);
+
     window.addEventListener('popstate', function() {
-      history.pushState({ p2pApp: true }, '', location.href);
+      history.pushState({ p2pGuard2: true }, '', location.href);
+
+      // 1. Close "More" drawer or open dialog first if open
+      var moreSheet = document.getElementById('appMoreSheet');
+      if (moreSheet && moreSheet.classList.contains('open')) {
+        toggleAppMore(false);
+        return;
+      }
+      var openDlg = document.querySelector('dialog[open]');
+      if (openDlg) {
+        openDlg.close();
+        return;
+      }
+
+      // 2. Otherwise switch back to Overview tab
       var ovBtn = document.querySelector('#appBottomNav button[data-key="overview"]');
       if (ovBtn && !ovBtn.classList.contains('active')) {
         appNav('overview', ovBtn);
