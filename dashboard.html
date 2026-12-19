@@ -8097,24 +8097,36 @@ function handleUpiPayClick() {
     });
   }
 
-  // 2. Backtesting Chart Auto-Resize & Render Fix (works on Site, Mobile & App)
+    // 2. Load TradingView Lightweight Charts Library & Auto-Render Backtesting Chart
   (function() {
+    function ensureLightweightCharts(cb) {
+      if (typeof LightweightCharts !== 'undefined') { cb(); return; }
+      if (document.getElementById('tvLwcCdnScript')) {
+        setTimeout(function() { ensureLightweightCharts(cb); }, 200);
+        return;
+      }
+      var s = document.createElement('script');
+      s.id = 'tvLwcCdnScript';
+      s.src = 'https://unpkg.com';
+      s.onload = cb;
+      document.head.appendChild(s);
+    }
+
     var origGo = window.go;
     window.go = function(id, el) {
       if (typeof origGo === 'function') origGo(id, el);
-      if (id === 'v-backtest') {
+      if (id === 'backtest' || id === 'v-backtest') {
         setTimeout(function() {
-          var btBox = document.getElementById('btChart') || document.querySelector('#v-backtest [id*="chart" i], #v-backtest canvas');
-          if (btBox && btBox.offsetHeight < 120) {
-            btBox.style.minHeight = '380px';
-          }
-          window.dispatchEvent(new Event('resize'));
-          if (typeof initBacktestChart === 'function') initBacktestChart();
-          if (typeof renderBtChart === 'function') renderBtChart();
-          if (typeof loadBtData === 'function') loadBtData();
-        }, 60);
+          ensureLightweightCharts(function() {
+            if (typeof loadFreeReplayChart === 'function') loadFreeReplayChart();
+            window.dispatchEvent(new Event('resize'));
+          });
+        }, 80);
       }
     };
+
+    // Preload library immediately on page load so Backtesting opens instantaneously
+    ensureLightweightCharts(function() {});
   })();
 </script>
 </body>
