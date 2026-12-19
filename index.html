@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    window.location.replace('./auth.html');
+  }
+</script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>P2P FX Terminal — Track Trades. Analyze PnL. Master Markets.</title>
    <script>
     (function() {
