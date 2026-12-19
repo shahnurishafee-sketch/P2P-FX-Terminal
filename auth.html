@@ -116,59 +116,11 @@
 </script>
 </head>
 <body>
-  <!-- Candlestick-to-Vector Logo Splash Screen (P -> 2 -> P -> Green Arrow | App Mode Only) -->
+  <!-- High-Glow Pure Candlestick Splash Screen (P -> 2 -> P -> Breakout Arrow | App Mode Only) -->
 <div id="p2pCandleSplash" style="display:none;">
   <div class="p2p-vec-wrap" id="p2pVecWrap">
-    <!-- Layer 1: Individual Candlesticks building P -> 2 -> P -> Arrow -->
     <canvas id="p2pSplashCanvas"></canvas>
-
-    <!-- Layer 2: Seamless Brushed Platinum & Emerald Vector Logo -->
-    <svg viewBox="0 0 260 220" class="p2p-logo-svg" id="p2pLogoSvg" xmlns="http://w3.org">
-      <defs>
-        <linearGradient id="p2pSilver" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="45%" stop-color="#dce4e1"/>
-          <stop offset="75%" stop-color="#9aa8a3"/>
-          <stop offset="100%" stop-color="#eef5f2"/>
-        </linearGradient>
-        <linearGradient id="p2pEmerald" x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#00b377"/>
-          <stop offset="55%" stop-color="#00e699"/>
-          <stop offset="100%" stop-color="#6effc8"/>
-        </linearGradient>
-        <filter id="p2pGlow" x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur stdDeviation="4.5" result="blur"/>
-          <feMerge>
-            <feMergeNode in="blur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-      </defs>
-
-      <!-- 1. First Letter: P -->
-      <path class="p2p-stroke p2p-p1"
-        d="M 56 164 L 56 62 L 94 62 C 114 62, 124 73, 124 90 C 124 107, 114 118, 94 118 L 56 118"
-        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
-
-      <!-- 2. Center: 2 -->
-      <path class="p2p-stroke p2p-two"
-        d="M 96 76 C 106 60, 136 58, 148 74 C 160 90, 152 110, 132 126 L 100 154 L 154 154"
-        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
-
-      <!-- 3. Second Letter: P -->
-      <path class="p2p-stroke p2p-p2"
-        d="M 156 164 L 156 62 L 194 62 C 214 62, 224 73, 224 90 C 224 107, 214 118, 194 118 L 156 118"
-        fill="none" stroke="url(#p2pSilver)" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter"/>
-
-      <!-- 4. Diagonal Emerald Breakout Chart Arrow -->
-      <path class="p2p-stroke p2p-arrow-line" filter="url(#p2pGlow)"
-        d="M 42 172 L 108 112 L 136 138 L 214 54"
-        fill="none" stroke="url(#p2pEmerald)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-      <polygon class="p2p-arrow-head" filter="url(#p2pGlow)"
-        points="226,41 194,48 218,73" fill="url(#p2pEmerald)"/>
-    </svg>
   </div>
-
   <div class="p2p-splash-title" id="p2pSplashTitle">P2P <span>FX</span> TERMINAL</div>
   <div class="p2p-splash-sub" id="p2pSplashSub">INSTITUTIONAL TRADING SUITE</div>
 </div>
@@ -178,7 +130,7 @@
     #p2pCandleSplash {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 44%, #091d16 0%, #030605 82%);
+      background: radial-gradient(circle at 50% 42%, #0c2b20 0%, #030706 78%);
       z-index: 99999;
       display: flex;
       flex-direction: column;
@@ -200,56 +152,14 @@
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
+      filter: drop-shadow(0 0 18px rgba(0, 255, 157, 0.45));
     }
-    #p2pSplashCanvas, .p2p-logo-svg {
+    #p2pSplashCanvas {
       position: absolute;
       inset: 0;
       width: 260px;
       height: 220px;
-      overflow: visible;
     }
-    #p2pSplashCanvas {
-      z-index: 2;
-      transition: opacity 0.45s ease;
-    }
-    #p2pSplashCanvas.fade {
-      opacity: 0;
-    }
-    .p2p-logo-svg {
-      z-index: 1;
-    }
-    .p2p-stroke {
-      stroke-dasharray: 420;
-      stroke-dashoffset: 420;
-    }
-    /* Solid platinum/emerald strokes fuse right behind the forming candlesticks */
-    #p2pCandleSplash.play .p2p-p1 {
-      animation: p2pDrawStroke 0.65s cubic-bezier(0.25, 1, 0.5, 1) 0.18s forwards;
-    }
-    #p2pCandleSplash.play .p2p-two {
-      animation: p2pDrawStroke 0.70s cubic-bezier(0.25, 1, 0.5, 1) 0.55s forwards;
-    }
-    #p2pCandleSplash.play .p2p-p2 {
-      animation: p2pDrawStroke 0.65s cubic-bezier(0.25, 1, 0.5, 1) 0.92s forwards;
-    }
-    #p2pCandleSplash.play .p2p-arrow-line {
-      animation: p2pDrawStroke 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.30s forwards;
-    }
-    .p2p-arrow-head {
-      opacity: 0;
-      transform-origin: 214px 54px;
-      transform: scale(0.3);
-    }
-    #p2pCandleSplash.play .p2p-arrow-head {
-      animation: p2pPopHead 0.32s cubic-bezier(0.16, 1, 0.3, 1) 1.72s forwards;
-    }
-    @keyframes p2pDrawStroke {
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes p2pPopHead {
-      to { opacity: 1; transform: scale(1); }
-    }
-
     .p2p-splash-title {
       margin-top: 8px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -261,11 +171,11 @@
       transform: translateY(10px);
     }
     .p2p-splash-title span {
-      color: #00e699;
-      text-shadow: 0 0 16px rgba(0, 230, 153, 0.55);
+      color: #00ff9d;
+      text-shadow: 0 0 18px rgba(0, 255, 157, 0.85), 0 0 34px rgba(0, 230, 153, 0.55);
     }
     #p2pCandleSplash.play .p2p-splash-title {
-      animation: p2pFadeUp 0.5s ease 1.55s forwards;
+      animation: p2pFadeUp 0.5s ease 1.45s forwards;
     }
     .p2p-splash-sub {
       margin-top: 6px;
@@ -273,12 +183,12 @@
       font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 0.26em;
-      color: #7da192;
+      color: #8ab8a5;
       opacity: 0;
       transform: translateY(6px);
     }
     #p2pCandleSplash.play .p2p-splash-sub {
-      animation: p2pFadeUp 0.5s ease 1.72s forwards;
+      animation: p2pFadeUp 0.5s ease 1.62s forwards;
     }
     @keyframes p2pFadeUp {
       to { opacity: 1; transform: translateY(0); }
@@ -314,47 +224,53 @@
     var ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
 
-    // Exact candlestick coordinates mapped along P -> 2 -> P -> Diagonal Arrow
+    // Pure candlestick sequence forming P -> 2 -> P -> Diagonal Breakout Arrow
     var candles = [
-      // Stage 1: First P (0ms - 360ms)
-      { x: 56,  y: 156, bull: true,  delay: 0   },
-      { x: 56,  y: 132, bull: true,  delay: 45  },
-      { x: 56,  y: 108, bull: true,  delay: 90  },
-      { x: 56,  y: 84,  bull: true,  delay: 135 },
-      { x: 56,  y: 62,  bull: true,  delay: 180 },
-      { x: 84,  y: 62,  bull: true,  delay: 225 },
-      { x: 112, y: 74,  bull: false, delay: 270 },
-      { x: 116, y: 98,  bull: false, delay: 315 },
-      { x: 88,  y: 118, bull: true,  delay: 360 },
+      // Stage 1: First P (Left)
+      { x: 48,  y: 158, bull: true,  delay: 0   },
+      { x: 48,  y: 134, bull: true,  delay: 42  },
+      { x: 48,  y: 110, bull: true,  delay: 84  },
+      { x: 48,  y: 86,  bull: true,  delay: 126 },
+      { x: 48,  y: 62,  bull: true,  delay: 168 },
+      { x: 66,  y: 62,  bull: true,  delay: 210 },
+      { x: 84,  y: 66,  bull: false, delay: 252 },
+      { x: 92,  y: 86,  bull: false, delay: 294 },
+      { x: 82,  y: 106, bull: false, delay: 336 },
+      { x: 64,  y: 110, bull: true,  delay: 378 },
 
-      // Stage 2: Center 2 (420ms - 780ms)
-      { x: 102, y: 72,  bull: true,  delay: 420 },
-      { x: 132, y: 66,  bull: true,  delay: 470 },
-      { x: 150, y: 84,  bull: false, delay: 520 },
-      { x: 142, y: 112, bull: false, delay: 570 },
-      { x: 120, y: 134, bull: false, delay: 620 },
-      { x: 102, y: 154, bull: true,  delay: 670 },
-      { x: 136, y: 154, bull: true,  delay: 720 },
+      // Stage 2: Center 2
+      { x: 108, y: 74,  bull: true,  delay: 440 },
+      { x: 126, y: 62,  bull: true,  delay: 485 },
+      { x: 146, y: 68,  bull: true,  delay: 530 },
+      { x: 150, y: 90,  bull: false, delay: 575 },
+      { x: 136, y: 112, bull: false, delay: 620 },
+      { x: 120, y: 134, bull: false, delay: 665 },
+      { x: 108, y: 156, bull: true,  delay: 710 },
+      { x: 128, y: 156, bull: true,  delay: 755 },
+      { x: 148, y: 156, bull: true,  delay: 800 },
 
-      // Stage 3: Second P (800ms - 1160ms)
-      { x: 156, y: 156, bull: true,  delay: 800 },
-      { x: 156, y: 132, bull: true,  delay: 845 },
-      { x: 156, y: 108, bull: true,  delay: 890 },
-      { x: 156, y: 84,  bull: true,  delay: 935 },
-      { x: 156, y: 62,  bull: true,  delay: 980 },
-      { x: 184, y: 62,  bull: true,  delay: 1025 },
-      { x: 212, y: 74,  bull: false, delay: 1070 },
-      { x: 216, y: 98,  bull: false, delay: 1115 },
-      { x: 188, y: 118, bull: true,  delay: 1160 },
+      // Stage 3: Second P (Right)
+      { x: 168, y: 158, bull: true,  delay: 860 },
+      { x: 168, y: 134, bull: true,  delay: 902 },
+      { x: 168, y: 110, bull: true,  delay: 944 },
+      { x: 168, y: 86,  bull: true,  delay: 986 },
+      { x: 168, y: 62,  bull: true,  delay: 1028 },
+      { x: 186, y: 62,  bull: true,  delay: 1070 },
+      { x: 204, y: 66,  bull: false, delay: 1112 },
+      { x: 212, y: 86,  bull: false, delay: 1154 },
+      { x: 202, y: 106, bull: false, delay: 1196 },
+      { x: 184, y: 110, bull: true,  delay: 1238 },
 
-      // Stage 4: Diagonal Emerald Breakout Arrow (1220ms - 1650ms)
-      { x: 48,  y: 166, bull: true,  delay: 1220 },
-      { x: 74,  y: 142, bull: true,  delay: 1280 },
-      { x: 104, y: 115, bull: true,  delay: 1340 },
-      { x: 134, y: 135, bull: false, delay: 1400 },
-      { x: 162, y: 108, bull: true,  delay: 1460 },
-      { x: 188, y: 80,  bull: true,  delay: 1520 },
-      { x: 214, y: 54,  bull: true,  delay: 1580 }
+      // Stage 4: Diagonal Breakout Chart Arrow (Pure Glowing Emerald Candles + Arrow Tip)
+      { x: 40,  y: 174, bull: true,  delay: 1300 },
+      { x: 66,  y: 150, bull: true,  delay: 1355 },
+      { x: 94,  y: 124, bull: true,  delay: 1410 },
+      { x: 122, y: 136, bull: false, delay: 1465 },
+      { x: 150, y: 110, bull: true,  delay: 1520 },
+      { x: 178, y: 82,  bull: true,  delay: 1575 },
+      { x: 206, y: 54,  bull: true,  delay: 1630 },
+      { x: 192, y: 48,  bull: true,  delay: 1685 },
+      { x: 214, y: 68,  bull: true,  delay: 1720 }
     ];
 
     var startTime = performance.now();
@@ -362,47 +278,66 @@
       var elapsed = now - startTime;
       ctx.clearRect(0, 0, W, H);
 
+      // Breathing neon pulse multiplier after candles ignite
+      var pulse = 0.85 + 0.25 * Math.sin(elapsed * 0.012);
+
       for (var i = 0; i < candles.length; i++) {
         var c = candles[i];
-        var t = (elapsed - c.delay) / 260;
+        var t = (elapsed - c.delay) / 240;
         if (t <= 0) continue;
         var p = Math.min(1, t);
         var ease = 1 - Math.pow(1 - p, 3);
 
-        var color = c.bull ? '#00e699' : '#ff4d6d';
+        var color = c.bull ? '#00ff9d' : '#ff3b6b';
+        var coreColor = c.bull ? '#c8ffea' : '#ffc2d1';
         var bodyH = 14 * ease;
         var wickH = 22 * ease;
 
         ctx.save();
-        ctx.shadowColor = c.bull ? 'rgba(0, 230, 153, 0.7)' : 'rgba(255, 77, 109, 0.55)';
-        ctx.shadowBlur = 12;
 
-        // Candlestick Wick
+        // 1. Soft Radial Ambient Aura behind each candle
+        var aura = ctx.createRadialGradient(c.x, c.y, 1, c.x, c.y, 22 * ease);
+        aura.addColorStop(0, c.bull ? 'rgba(0, 255, 157, ' + (0.42 * pulse) + ')' : 'rgba(255, 59, 107, ' + (0.38 * pulse) + ')');
+        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 22 * ease, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Intense Outer Neon Bloom
+        ctx.shadowColor = c.bull ? '#00ff9d' : '#ff3b6b';
+        ctx.shadowBlur = 18 * pulse;
+
+        // Glowing Candlestick Wick
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(c.x, c.y - wickH / 2);
         ctx.lineTo(c.x, c.y + wickH / 2);
         ctx.stroke();
 
-        // Candlestick Body
+        // Glowing Candlestick Body
         ctx.fillStyle = color;
         ctx.fillRect(c.x - 4, c.y - bodyH / 2, 8, Math.max(2, bodyH));
+
+        // 3. Bright Inner Filament Core (gives true neon tube radiance)
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = coreColor;
+        ctx.fillRect(c.x - 1.5, c.y - (bodyH * 0.65) / 2, 3, Math.max(1.5, bodyH * 0.65));
+
         ctx.restore();
       }
 
-      if (elapsed > 1750) {
-canvas.classList.add('fade');
-}
-if (elapsed < 2250) {
-requestAnimationFrame(drawCandles);
-} else {
-splash.classList.add('hide');
-setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
-}
-}
-requestAnimationFrame(drawCandles);
-})();
+      if (elapsed < 2350) {
+        requestAnimationFrame(drawCandles);
+      } else {
+        splash.classList.add('hide');
+        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
+      }
+    }
+
+    requestAnimationFrame(drawCandles);
+  })();
 </script>
   <div class="left-box">
     <a href="index.html" class="logo"><span class="badge">P2PFXT</span> P2P <span style="color:var(--green);">FX</span> <span style="color:var(--red);">Terminal</span></a>
