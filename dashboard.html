@@ -7950,6 +7950,37 @@ function handleUpiPayClick() {
       }
     }
   });
+    // 1. Android App Back-Button Guard (returns to Overview instead of website landing page)
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    history.pushState({ p2pApp: true }, '', location.href);
+    window.addEventListener('popstate', function() {
+      history.pushState({ p2pApp: true }, '', location.href);
+      var ovBtn = document.querySelector('#appBottomNav button[data-key="overview"]');
+      if (ovBtn && !ovBtn.classList.contains('active')) {
+        appNav('overview', ovBtn);
+      }
+    });
+  }
+
+  // 2. Backtesting Chart Auto-Resize & Render Fix (works on Site, Mobile & App)
+  (function() {
+    var origGo = window.go;
+    window.go = function(id, el) {
+      if (typeof origGo === 'function') origGo(id, el);
+      if (id === 'v-backtest') {
+        setTimeout(function() {
+          var btBox = document.getElementById('btChart') || document.querySelector('#v-backtest [id*="chart" i], #v-backtest canvas');
+          if (btBox && btBox.offsetHeight < 120) {
+            btBox.style.minHeight = '380px';
+          }
+          window.dispatchEvent(new Event('resize'));
+          if (typeof initBacktestChart === 'function') initBacktestChart();
+          if (typeof renderBtChart === 'function') renderBtChart();
+          if (typeof loadBtData === 'function') loadBtData();
+        }, 60);
+      }
+    };
+  })();
 </script>
 </body>
 </html>
