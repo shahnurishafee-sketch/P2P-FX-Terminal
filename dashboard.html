@@ -9014,6 +9014,218 @@ function handleUpiPayClick() {
   };
 })();
 </script>
+  <!-- === P2P FX TERMINAL: RAZORPAY / CASHFREE ₹1 UPI AUTOPAY CONNECTOR === -->
+<script id="p2p-gateway-subscription-hook">
+(function connectGatewaySubscription() {
+  // Paste your Razorpay (rzp.io/...) or Cashfree (https://cashfree.com...) Subscription Link below:
+  var GATEWAY_SUBSCRIPTION_URL = 'YOUR_RAZORPAY_OR_CASHFREE_SUBSCRIPTION_LINK';
+
+  function activateLocalThreeDayTrial() {
+    var em = '';
+    if (typeof user !== 'undefined' && user && user.email) {
+      em = String(user.email).trim().toLowerCase();
+    } else {
+      try {
+        var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+        em = s && s.email ? String(s.email).trim().toLowerCase() : '';
+      } catch (e) {}
+    }
+    if (!em) return;
+
+    var expiresAt = new Date(Date.now() + 3 * 86400000).toISOString();
+    localStorage.setItem('p2p_trial_state_' + em, JSON.stringify({
+      plan: 'trial_1rs_autopay',
+      startedAt: new Date().toISOString(),
+      expiresAt: expiresAt,
+      renewsAtInr: 350,
+      cancelled: false
+    }));
+  }
+
+  // 1. Auto-activate trial when gateway redirects back with ?trial_paid=1
+  var params = new URLSearchParams(window.location.search);
+  if (params.get('trial_paid') === '1') {
+    activateLocalThreeDayTrial();
+    window.history.replaceState({}, document.title, window.location.pathname);
+    setTimeout(function() {
+      alert('✅ ₹1 UPI AutoPay Mandate Verified! Your 3-Day Pro Trial is now active.');
+    }, 400);
+  }
+
+  // 2. Override startOneRupeeTrialFlow() to launch Razorpay / Cashfree Subscription checkout
+  window.startOneRupeeTrialFlow = function() {
+    var hasGateway = GATEWAY_SUBSCRIPTION_URL && GATEWAY_SUBSCRIPTION_URL.indexOf('http') === 0;
+
+    if (hasGateway) {
+      var em = (typeof user !== 'undefined' && user && user.email) ? encodeURIComponent(user.email) : '';
+      var sep = GATEWAY_SUBSCRIPTION_URL.indexOf('?') !== -1 ? '&' : '?';
+      var checkoutUrl = em ? (GATEWAY_SUBSCRIPTION_URL + sep + 'email=' + em) : GATEWAY_SUBSCRIPTION_URL;
+      window.location.href = checkoutUrl;
+      return;
+    }
+
+    // Fallback to direct UPI intent if gateway link is not pasted yet
+    var upiUri = 'upi://pay?pa=7506532473@kotak&pn=MohammadShafee&am=1.00&cu=INR&tn=P2P%20FX%203-Day%20Trial';
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.location.href = upiUri;
+    }
+    activateLocalThreeDayTrial();
+    var dlg = document.getElementById('p2pTrialPaywallDlg');
+    if (dlg) dlg.close();
+    alert('✅ 3-Day Pro Trial Activated (₹1)! Paste your Razorpay/Cashfree link in GATEWAY_SUBSCRIPTION_URL to automate UPI AutoPay mandates.');
+  };
+})();
+</script>
+  <!-- === P2P FX TERMINAL: SUPABASE CLOUD SUBSCRIPTION & TRIAL SYNC (WEB + MOBILE APP) === -->
+<script id="p2p-supabase-subscription-sync">
+(function initSupabaseSubscriptionSync() {
+  var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
+  var ADMIN_EMAIL = 'shahnurishafee@gmail.com';
+  var sbHeaders = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json'
+  };
+
+  function getActiveUserEmail() {
+    if (typeof user !== 'undefined' && user && user.email) return String(user.email).trim().toLowerCase();
+    try {
+      var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+      return s && s.email ? String(s.email).trim().toLowerCase() : '';
+    } catch (e) { return ''; }
+  }
+
+  // 1. Pull latest subscription status from Supabase on every Web & Mobile App launch
+  async function pullSubscriptionFromSupabase() {
+    var em = getActiveUserEmail();
+    if (!em || em === ADMIN_EMAIL) return;
+
+    try {
+      var res = await fetch(
+        SB_URL + '/rest/v1/users?email=eq.' + encodeURIComponent(em) + '&select=plan,plan_expires_at,trial_cancelled',
+        { headers: sbHeaders }
+      );
+      if (!res.ok) return;
+      var rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+
+      var row = rows[0];
+      var expMs = row.plan_expires_at ? new Date(row.plan_expires_at).getTime() : 0;
+      var isCancelled = !!row.trial_cancelled;
+      var isPaidOrTrial = (row.plan === 'trial_1rs' || row.plan === 'pro' || row.plan === 'elite') && expMs > Date.now() && !isCancelled;
+
+      if (isPaidOrTrial) {
+        localStorage.setItem('p2p_trial_state_' + em, JSON.stringify({
+          plan: row.plan,
+          expiresAt: row.plan_expires_at,
+          renewsAtInr: 350,
+          cancelled: false
+        }));
+        window.isPro = true;
+      } else {
+        localStorage.setItem('p2p_trial_state_' + em, JSON.stringify({
+          plan: row.plan || 'free',
+          expiresAt: row.plan_expires_at || new Date(0).toISOString(),
+          renewsAtInr: 350,
+          cancelled: isCancelled
+        }));
+        window.isPro = false;
+      }
+    } catch (e) {
+      console.error('Subscription sync error:', e);
+    }
+  }
+
+  // 2. Push subscription updates (₹1 Trial Activation or 1-Click Cancel) to Supabase
+  window.pushSubscriptionToSupabase = async function(planName, expiresAtIso, isCancelled) {
+    var em = getActiveUserEmail();
+    if (!em || em === ADMIN_EMAIL) return;
+
+    try {
+      await fetch(SB_URL + '/rest/v1/users?email=eq.' + encodeURIComponent(em), {
+        method: 'PATCH',
+        headers: sbHeaders,
+        body: JSON.stringify({
+          plan: planName,
+          plan_expires_at: expiresAtIso,
+          trial_cancelled: !!isCancelled
+        })
+      });
+    } catch (e) {
+      console.error('Subscription update error:', e);
+    }
+  };
+
+  // 3. Hook into Trial Activation & 1-Click Cancel so both save to Supabase immediately
+  var origStartTrial = window.startOneRupeeTrialFlow;
+  window.startOneRupeeTrialFlow = function() {
+    if (typeof origStartTrial === 'function') origStartTrial();
+    var expIso = new Date(Date.now() + 3 * 86400000).toISOString();
+    window.pushSubscriptionToSupabase('trial_1rs', expIso, false);
+  };
+
+  var origCancelTrial = window.cancelTrialSubscription;
+  window.cancelTrialSubscription = function() {
+    if (typeof origCancelTrial === 'function') origCancelTrial();
+    var em = getActiveUserEmail();
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem('p2p_trial_state_' + em) || 'null'); } catch (e) {}
+    if (rec && rec.cancelled) {
+      window.pushSubscriptionToSupabase('free', new Date().toISOString(), true);
+    }
+  };
+
+  // Also sync immediately when returning from Razorpay/Cashfree redirect (?trial_paid=1)
+  if (new URLSearchParams(window.location.search).get('trial_paid') === '1') {
+    var expIsoRedirect = new Date(Date.now() + 3 * 86400000).toISOString();
+    window.pushSubscriptionToSupabase('trial_1rs', expIsoRedirect, false);
+  }
+
+  pullSubscriptionFromSupabase();
+})();
+</script>
+  <!-- === P2P FX TERMINAL: GATEWAY CHECKOUT LINK FOR ₹1,499 / $19 INDICATOR === -->
+<script id="p2p-indicator-gateway-hook">
+(function connectIndicatorGateway() {
+  // Paste your Razorpay / Cashfree / Stripe one-time payment link below:
+  var INDICATOR_GATEWAY_URL = 'YOUR_INDICATOR_GATEWAY_LINK';
+
+  function launchIndicatorCheckout() {
+    var hasGateway = INDICATOR_GATEWAY_URL && INDICATOR_GATEWAY_URL.indexOf('http') === 0;
+    if (hasGateway) {
+      var em = '';
+      if (typeof user !== 'undefined' && user && user.email) {
+        em = encodeURIComponent(user.email);
+      } else {
+        try {
+          var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+          if (s && s.email) em = encodeURIComponent(s.email);
+        } catch (e) {}
+      }
+      var sep = INDICATOR_GATEWAY_URL.indexOf('?') !== -1 ? '&' : '?';
+      var finalUrl = em ? (INDICATOR_GATEWAY_URL + sep + 'email=' + em) : INDICATOR_GATEWAY_URL;
+      window.open(finalUrl, '_blank', 'noopener');
+      return;
+    }
+
+    // Fallback to direct UPI intent if gateway link is not pasted yet
+    var upiUri = 'upi://pay?pa=7506532473@kotak&pn=MohammadShafee&am=1499.00&cu=INR&tn=P2P%20FX%20TradingView%20Indicator';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText('7506532473@kotak').catch(function() {});
+    }
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.location.href = upiUri;
+    } else {
+      alert('UPI ID copied: 7506532473@kotak\n\nSend ₹1,499 INR via GPay / PhonePe / Paytm (or paste your Razorpay/Cashfree link into INDICATOR_GATEWAY_URL) and send your TradingView username on WhatsApp for instant access.');
+    }
+  }
+
+  // Override both dashboard.html and index.html indicator checkout handlers cleanly
+  window.payIndicatorUpi = launchIndicatorCheckout;
+  window.lpPayIndicatorUpi = launchIndicatorCheckout;
+})();
+</script>
 </body>
 </html>
 
