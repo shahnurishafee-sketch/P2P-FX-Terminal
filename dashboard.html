@@ -9657,7 +9657,7 @@ function handleUpiPayClick() {
     await pushCapitalToSupabase(data);
   };
 
-  window.renderWithdrawalHistoryTable = function() {
+   window.renderWithdrawalHistoryTable = function() {
     var body = document.getElementById('wdHistoryBody');
     var badge = document.getElementById('wdCountBadge');
     if (!body) return;
@@ -9665,84 +9665,90 @@ function handleUpiPayClick() {
     if (badge) badge.textContent = data.withdrawals.length + ' Payout' + (data.withdrawals.length === 1 ? '' : 's');
 
     if (!data.withdrawals.length) {
-body.innerHTML = 'No withdrawals logged yet. Click "+ Log Withdrawal" to track payouts.';
-return;
-}
-body.innerHTML = data.withdrawals.map(function(w) {
-return '' +
-'' + (w.date || '') + '' +
-'-$' + Number(w.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '' +
-'' + String(w.note || '').replace(/</g, '<') + '' +
-'Delete' +
-'';
-}).join('');
-};
-window.renderAccountCapitalStrip = function() {
-var data = getCapData();
-var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
-var netPnl = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
-var currentBal = data.initial + netPnl - data.withdrawn;
-var fmtDate = data.createdDate;
-try {
-var dObj = new Date(data.createdDate + 'T12:00:00');
-if (!isNaN(dObj.getTime())) {
-fmtDate = dObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-} catch (e) {}
-if (document.getElementById('capInitVal')) {
-document.getElementById('capInitVal').textContent = '$' + data.initial.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-if (document.getElementById('capWithdrawnVal')) {
-document.getElementById('capWithdrawnVal').textContent = '-$' + data.withdrawn.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-if (document.getElementById('capCurrentBal')) {
-var balEl = document.getElementById('capCurrentBal');
-balEl.textContent = (currentBal >= 0 ? '$' : '-$') + Math.abs(currentBal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-balEl.className = currentBal >= data.initial ? 'win' : 'loss';
-}
-if (document.getElementById('capCreatedVal')) document.getElementById('capCreatedVal').textContent = fmtDate;
-if (document.getElementById('capCreatedTag')) document.getElementById('capCreatedTag').textContent = 'Created: ' + fmtDate;
-};
-var origLoadAdminStats = window.loadSelectedUserStats;
-window.loadSelectedUserStats = async function() {
-if (typeof origLoadAdminStats === 'function') await origLoadAdminStats();
-var sel = document.getElementById('adminUserFilter');
-if (!sel || !sel.value) return;
-try {
-var res = await fetch(
-SB_URL + '/rest/v1/users?email=eq.' + encodeURIComponent(sel.value) + '&select=created_at,initial_deposit,withdrawals_json',
-{ headers: sbHeaders }
-);
-if (!res.ok) return;
-var rows = await res.json();
-if (!rows || !rows.length) return;
-var row = rows[0];
-var createdStr = row.created_at
-? new Date(row.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-: 'Unknown';
-var initAmt = row.initial_deposit !== null ? Number(row.initial_deposit).toFixed(0) : '10000';
-var wdList = Array.isArray(row.withdrawals_json) ? row.withdrawals_json : [];
-var wdTotal = wdList.reduce(function(s, w) { return s + (parseFloat(w.amount) || 0); }, 0);
-var emailEl = document.getElementById('admUsrEmail');
-if (emailEl) {
-emailEl.innerHTML = sel.value +
-'
-Joined: ' + createdStr + ' • Init: $' + initAmt + ' • Withdrawn: $' + wdTotal.toFixed(0) + '';
-}
-} catch (e) {}
-};
-var prevRenderCap = window.renderAll;
-window.renderAll = function() {
-if (typeof prevRenderCap === 'function') prevRenderCap();
-renderAccountCapitalStrip();
-renderWithdrawalHistoryTable();
-};
-renderAccountCapitalStrip();
-renderWithdrawalHistoryTable();
-pullCapitalFromSupabase();
+      body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:12px;">No withdrawals logged yet. Click "+ Log Withdrawal" to track payouts.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = data.withdrawals.map(function(w) {
+      return '<tr>' +
+        '<td>' + (w.date || '') + '</td>' +
+        '<td class="loss">-$' + Number(w.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
+        '<td>' + String(w.note || '').replace(/</g, '&lt;') + '</td>' +
+        '<td><button type="button" class="btn-o" style="padding:3px 8px; font-size:0.72rem; color:var(--red);" onclick="deleteWithdrawalRecord(' + w.id + ')">Delete</button></td>' +
+      '</tr>';
+    }).join('');
+  };
+
+  window.renderAccountCapitalStrip = function() {
+    var data = getCapData();
+    var closed = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var netPnl = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var currentBal = data.initial + netPnl - data.withdrawn;
+
+    var fmtDate = data.createdDate;
+    try {
+      var dObj = new Date(data.createdDate + 'T12:00:00');
+      if (!isNaN(dObj.getTime())) {
+        fmtDate = dObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+    } catch (e) {}
+
+    if (document.getElementById('capInitVal')) {
+      document.getElementById('capInitVal').textContent = '$' + data.initial.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    if (document.getElementById('capWithdrawnVal')) {
+      document.getElementById('capWithdrawnVal').textContent = '-$' + data.withdrawn.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    if (document.getElementById('capCurrentBal')) {
+      var balEl = document.getElementById('capCurrentBal');
+      balEl.textContent = (currentBal >= 0 ? '$' : '-$') + Math.abs(currentBal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      balEl.className = currentBal >= data.initial ? 'win' : 'loss';
+    }
+    if (document.getElementById('capCreatedVal')) document.getElementById('capCreatedVal').textContent = fmtDate;
+    if (document.getElementById('capCreatedTag')) document.getElementById('capCreatedTag').textContent = 'Created: ' + fmtDate;
+  };
+
+  var origLoadAdminStats = window.loadSelectedUserStats;
+  window.loadSelectedUserStats = async function() {
+    if (typeof origLoadAdminStats === 'function') await origLoadAdminStats();
+    var sel = document.getElementById('adminUserFilter');
+    if (!sel || !sel.value) return;
+
+    try {
+      var res = await fetch(
+        SB_URL + '/rest/v1/users?email=eq.' + encodeURIComponent(sel.value) + '&select=created_at,initial_deposit,withdrawals_json',
+        { headers: sbHeaders }
+      );
+      if (!res.ok) return;
+      var rows = await res.json();
+      if (!rows || !rows.length) return;
+      var row = rows[0];
+      var createdStr = row.created_at
+        ? new Date(row.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+        : 'Unknown';
+      var initAmt = row.initial_deposit !== null ? Number(row.initial_deposit).toFixed(0) : '10000';
+      var wdList = Array.isArray(row.withdrawals_json) ? row.withdrawals_json : [];
+      var wdTotal = wdList.reduce(function(s, w) { return s + (parseFloat(w.amount) || 0); }, 0);
+
+      var emailEl = document.getElementById('admUsrEmail');
+      if (emailEl) {
+        emailEl.innerHTML = sel.value +
+          '<br><small style="color:var(--cyan); font-weight:700;">Joined: ' + createdStr + ' • Init: $' + initAmt + ' • Withdrawn: $' + wdTotal.toFixed(0) + '</small>';
+      }
+    } catch (e) {}
+  };
+
+  var prevRenderCap = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRenderCap === 'function') prevRenderCap();
+    renderAccountCapitalStrip();
+    renderWithdrawalHistoryTable();
+  };
+
+  renderAccountCapitalStrip();
+  renderWithdrawalHistoryTable();
+  pullCapitalFromSupabase();
 })();
 </script>
 </body>
 </html>
-
-
