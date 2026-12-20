@@ -856,5 +856,46 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
   }
 })();
 </script>
+  <!-- === P2P FX TERMINAL: GATEWAY CHECKOUT LINK FOR ₹1,499 / $19 INDICATOR === -->
+<script id="p2p-indicator-gateway-hook">
+(function connectIndicatorGateway() {
+  // Paste your Razorpay / Cashfree / Stripe one-time payment link below:
+  var INDICATOR_GATEWAY_URL = 'YOUR_INDICATOR_GATEWAY_LINK';
+
+  function launchIndicatorCheckout() {
+    var hasGateway = INDICATOR_GATEWAY_URL && INDICATOR_GATEWAY_URL.indexOf('http') === 0;
+    if (hasGateway) {
+      var em = '';
+      if (typeof user !== 'undefined' && user && user.email) {
+        em = encodeURIComponent(user.email);
+      } else {
+        try {
+          var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+          if (s && s.email) em = encodeURIComponent(s.email);
+        } catch (e) {}
+      }
+      var sep = INDICATOR_GATEWAY_URL.indexOf('?') !== -1 ? '&' : '?';
+      var finalUrl = em ? (INDICATOR_GATEWAY_URL + sep + 'email=' + em) : INDICATOR_GATEWAY_URL;
+      window.open(finalUrl, '_blank', 'noopener');
+      return;
+    }
+
+    // Fallback to direct UPI intent if gateway link is not pasted yet
+    var upiUri = 'upi://pay?pa=7506532473@kotak&pn=MohammadShafee&am=1499.00&cu=INR&tn=P2P%20FX%20TradingView%20Indicator';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText('7506532473@kotak').catch(function() {});
+    }
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.location.href = upiUri;
+    } else {
+      alert('UPI ID copied: 7506532473@kotak\n\nSend ₹1,499 INR via GPay / PhonePe / Paytm (or paste your Razorpay/Cashfree link into INDICATOR_GATEWAY_URL) and send your TradingView username on WhatsApp for instant access.');
+    }
+  }
+
+  // Override both dashboard.html and index.html indicator checkout handlers cleanly
+  window.payIndicatorUpi = launchIndicatorCheckout;
+  window.lpPayIndicatorUpi = launchIndicatorCheckout;
+})();
+</script>
 </body>
 </html>
