@@ -9334,6 +9334,109 @@ function handleUpiPayClick() {
   };
 })();
 </script>
+  <!-- === P2P FX TERMINAL: MULTI-ADMIN ACCESS CONTROLLER === -->
+<script id="p2p-multi-admin-controller">
+(function initMultiAdminAccess() {
+  var ADMIN_LIST = [
+    'shahnurishafee@gmail.com',
+    'pipetoprofit@gmail.com' // <-- Replace with your 2nd admin's exact email
+  ];
+
+  function getCurLoggedEmail() {
+    if (typeof user !== 'undefined' && user && user.email) {
+      return String(user.email).trim().toLowerCase();
+    }
+    try {
+      var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+      return s && s.email ? String(s.email).trim().toLowerCase() : '';
+    } catch (e) { return ''; }
+  }
+
+  var curEmail = getCurLoggedEmail();
+  var isCoAdmin = ADMIN_LIST.indexOf(curEmail) !== -1;
+  if (!isCoAdmin) return;
+
+  // 1. Unlock all Pro/Elite tools & set Admin badge
+  window.isAdmin = true;
+  window.isPro = true;
+  window.hasActiveProAccess = function() { return true; };
+
+  function applyCoAdminUi() {
+    var tag = document.getElementById('trialTag');
+    if (tag) { tag.textContent = '👑 ELITE ADMIN'; tag.className = 'tag-g'; }
+    var setTag = document.getElementById('setPlanTag');
+    if (setTag) { setTag.textContent = '👑 ELITE ADMIN'; setTag.className = 'tag-g'; }
+
+    // 2. Ensure Admin Panel button is visible in sidebar
+    if (!document.getElementById('navAdminBtn')) {
+      var signOutBtn = document.querySelector('button[onclick*="logout"]');
+      var sb = signOutBtn ? signOutBtn.parentNode : (document.querySelector('aside') || document.querySelector('.sidebar'));
+      if (sb) {
+        var btn = document.createElement('button');
+        btn.id = 'navAdminBtn';
+        btn.className = signOutBtn ? signOutBtn.className : 'nav-btn';
+        btn.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;';
+        btn.innerHTML = '<span>🛡️ Admin Panel</span> <span class="tag-g">ADMIN</span>';
+        btn.onclick = function() {
+          if (typeof go === 'function') go('admin', btn);
+        };
+        if (signOutBtn && signOutBtn.parentNode) {
+          signOutBtn.parentNode.insertBefore(btn, signOutBtn);
+        } else {
+          sb.appendChild(btn);
+        }
+      }
+    }
+
+    // 3. Ensure #v-admin section & User Stats Filter are mounted
+    var adminSec = document.getElementById('v-admin');
+    if (!adminSec) {
+      var refView = document.querySelector('section.view');
+      if (refView && refView.parentNode) {
+        adminSec = document.createElement('section');
+        adminSec.id = 'v-admin';
+        adminSec.className = 'view';
+        refView.parentNode.appendChild(adminSec);
+      }
+    }
+    if (adminSec) {
+      adminSec.style.display = '';
+      if (!document.getElementById('adminInspectorCard')) {
+        var card = document.createElement('div');
+        card.id = 'adminInspectorCard';
+        card.className = 'card';
+        card.style.cssText = 'border:1px solid var(--green);';
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">' +
+            '<div>' +
+              '<h3 style="margin:0 0 4px 0;">🛡️ Admin User Stats Filter</h3>' +
+              '<small style="color:var(--muted);">Select a signed-up user to view summary stats & subscription controls:</small>' +
+            '</div>' +
+            '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+              '<select id="adminUserFilter" onchange="loadSelectedUserStats()" style="width:auto; min-width:260px; margin:0; padding:7px 10px;">' +
+                '<option value="">-- Select a User --</option>' +
+              '</select>' +
+              '<button type="button" class="btn-g" style="padding:7px 12px; font-size:0.78rem;" onclick="refreshAdminUserDropdown()">↻ Load Users</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="adminSelectedUserBox" style="display:none; padding-top:12px; border-top:1px solid var(--border);">' +
+            '<div class="g4" style="margin-bottom:0;">' +
+              '<div class="mini"><small>SELECTED USER</small><strong id="admUsrEmail">—</strong></div>' +
+              '<div class="mini"><small>TOTAL TRADES</small><strong id="admUsrTrades">0</strong></div>' +
+              '<div class="mini"><small>WIN RATE</small><strong id="admUsrWinRate">0%</strong></div>' +
+              '<div class="mini"><small>NET P&L</small><strong id="admUsrPnl">$0.00</strong></div>' +
+            '</div>' +
+          '</div>';
+        adminSec.appendChild(card);
+        if (typeof refreshAdminUserDropdown === 'function') refreshAdminUserDropdown();
+      }
+    }
+  }
+
+  applyCoAdminUi();
+  setInterval(applyCoAdminUi, 650);
+})();
+</script>
 </body>
 </html>
 
