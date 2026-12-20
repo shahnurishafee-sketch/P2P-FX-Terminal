@@ -1,412 +1,281 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (function() {
+      var existing = sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session');
+      if (existing && existing.indexOf('@') !== -1) {
+        window.location.replace('./dashboard.html');
+      }
+    })();
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Sign In — P2P FX Terminal</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#00e699">
+  <script>
+    (function() {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://' + 'fonts.googleapis' + '.com/css2?family=JetBrains+Mono:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap';
+      document.head.appendChild(l);
+    })();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
   <style>
-    :root { --bg: #040706; --border: #172b23; --text: #f8fafc; --muted: #94a3b8; --green: #00ff88; --red: #ff2a5f; }
+    :root { --bg: #03060a; --border: rgba(255, 255, 255, 0.11); --text: #f8fafc; --muted: #94a3b8; --green: #00e699; --cyan: #38bdf8; --red: #ff3b6b; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
-    @media (max-width: 850px) { body { grid-template-columns: 1fr; } .right-box { display: none !important; } }
-    .left-box { padding: 40px; display: flex; flex-direction: column; justify-content: space-between; }
-    .logo { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; }
-    .badge { background: linear-gradient(135deg, #00ff88, #ff2a5f); color: #040706; padding: 4px 8px; border-radius: 6px; font-weight: 900; font-size: 0.8rem; }
-    .form-wrap { max-width: 380px; width: 100%; margin: auto; }
-    input { width: 100%; background: #08100d; border: 1px solid var(--border); color: #fff; padding: 13px; border-radius: 10px; margin: 8px 0 16px; font-size: 0.95rem; }
-    input:focus { outline: none; border-color: var(--green); }
-    .btn { width: 100%; padding: 13px; border-radius: 10px; border: none; background: linear-gradient(135deg, #00ff88, #00c46a); color: #03150c; font-weight: 800; cursor: pointer; font-size: 0.95rem; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .msg { padding: 10px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 14px; display: none; }
-    .msg.err { display: block; background: rgba(255,42,95,0.15); border: 1px solid var(--red); color: #fda4af; }
-    .msg.ok { display: block; background: rgba(0,255,136,0.15); border: 1px solid var(--green); color: #6ee7b7; }
-    .step { display: none; }
-    .step.active { display: block; }
-    .right-box { margin: 20px; border-radius: 20px; padding: 40px; background: radial-gradient(circle at top right, rgba(255,42,95,0.16), #08110e 70%); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; }
-  </style>
-  <style id="pro-auth-theme">
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-      background-color: #03060a !important;
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
       background-image:
         radial-gradient(circle at 22% 18%, rgba(0, 230, 153, 0.2), transparent 48%),
         radial-gradient(circle at 80% 82%, rgba(56, 189, 248, 0.16), transparent 52%),
         linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
-      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px !important;
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      -webkit-font-smoothing: antialiased;
     }
-    .badge {
-      background: linear-gradient(135deg, #00e699 0%, #38bdf8 100%) !important;
-      box-shadow: 0 0 24px rgba(0, 230, 153, 0.5);
-    }
+    @media (max-width: 880px) { body { grid-template-columns: 1fr; } .right-box { display: none !important; } }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .left-box { padding: 32px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+    .logo { font-weight: 800; font-size: 1.12rem; display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; }
+    .badge { background: linear-gradient(135deg, #00e699 0%, #38bdf8 100%); color: #02120c; padding: 4px 8px; border-radius: 7px; font-weight: 900; font-size: 0.78rem; box-shadow: 0 0 22px rgba(0, 230, 153, 0.45); }
     .form-wrap {
-      max-width: 440px !important;
-      background: linear-gradient(165deg, rgba(18, 28, 42, 0.92) 0%, rgba(8, 13, 20, 0.98) 100%) !important;
-      backdrop-filter: blur(22px) !important;
-      -webkit-backdrop-filter: blur(22px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
-      border-radius: 24px !important;
-      padding: 38px 34px !important;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 230, 153, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
-      position: relative;
-      overflow: hidden;
+      max-width: 440px; width: 100%; margin: auto;
+      background: linear-gradient(165deg, rgba(18, 28, 42, 0.92) 0%, rgba(8, 13, 20, 0.98) 100%);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px; padding: 34px 30px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 230, 153, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      position: relative; overflow: hidden;
     }
     .form-wrap::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 4px;
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
       background: linear-gradient(90deg, #00e699, #38bdf8, #ff3b6b);
     }
-    .form-wrap h2 {
-      font-size: 1.55rem !important;
-      font-weight: 800 !important;
-      margin-bottom: 6px;
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: rgba(4, 8, 14, 0.85); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; margin-bottom: 20px;
     }
+    .auth-tab {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px; border-radius: 9px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: all 0.2s;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(0, 230, 153, 0.2), rgba(56, 189, 248, 0.18));
+      color: var(--green); border: 1px solid rgba(0, 230, 153, 0.35);
+    }
+    .form-wrap h2 { font-size: 1.5rem; font-weight: 800; margin: 0 0 6px; }
+    label { font-size: 0.82rem; font-weight: 700; color: #cbd5e1; }
     input {
-      background: rgba(4, 8, 14, 0.95) !important;
-      border: 1px solid rgba(255, 255, 255, 0.13) !important;
-      border-radius: 12px !important;
-      padding: 14px 16px !important;
+      width: 100%; background: rgba(4, 8, 14, 0.95); border: 1px solid rgba(255, 255, 255, 0.13);
+      color: #fff; padding: 13px 15px; border-radius: 12px; margin: 7px 0 16px; font-size: 0.95rem;
+      font-family: inherit; transition: all 0.2s ease;
+    }
+    input:focus { outline: none; border-color: #00e699; box-shadow: 0 0 0 4px rgba(0, 230, 153, 0.18); }
+    .btn {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #00e699 0%, #0ea5e9 100%);
+      color: #02120c; font-weight: 800; cursor: pointer; font-size: 0.96rem;
+      box-shadow: 0 8px 28px rgba(0, 230, 153, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.6);
       transition: all 0.2s ease;
     }
-    input:focus {
-      border-color: #00e699 !important;
-      box-shadow: 0 0 0 4px rgba(0, 230, 153, 0.2) !important;
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0, 230, 153, 0.55); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-link {
+      background: transparent; border: none; color: var(--cyan); font-weight: 700;
+      font-size: 0.82rem; cursor: pointer; padding: 6px 0; text-decoration: underline;
     }
-    .btn {
-      background: linear-gradient(135deg, #00e699 0%, #0ea5e9 100%) !important;
-      color: #02120c !important;
-      font-weight: 800 !important;
-      border-radius: 12px !important;
-      padding: 14px !important;
-      font-size: 0.98rem !important;
-      box-shadow: 0 8px 28px rgba(0, 230, 153, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-      transition: all 0.2s ease !important;
-    }
-    .btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 36px rgba(0, 230, 153, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
-    }
+    .msg { padding: 11px 13px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px; display: none; line-height: 1.45; }
+    .msg.err { display: block; background: rgba(255, 59, 107, 0.15); border: 1px solid var(--red); color: #fda4af; }
+    .msg.ok { display: block; background: rgba(0, 230, 153, 0.15); border: 1px solid var(--green); color: #6ee7b7; }
+    .step { display: none; }
+    .step.active { display: block; }
     .right-box {
-      margin: 24px !important;
-      border-radius: 26px !important;
-      padding: 52px !important;
+      margin: 24px; border-radius: 26px; padding: 48px;
       background:
-        radial-gradient(circle at 82% 15%, rgba(0, 230, 153, 0.26), transparent 55%),
-        radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.2), transparent 55%),
-        linear-gradient(160deg, #0e1826 0%, #050910 100%) !important;
-      border: 1px solid rgba(0, 230, 153, 0.3) !important;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        radial-gradient(circle at 82% 15%, rgba(0, 230, 153, 0.24), transparent 55%),
+        radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.18), transparent 55%),
+        linear-gradient(160deg, #0e1826 0%, #050910 100%);
+      border: 1px solid rgba(0, 230, 153, 0.3);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; justify-content: center;
     }
-    .right-box h1 {
-      font-size: 2.5rem !important;
-      font-weight: 800 !important;
-      line-height: 1.15 !important;
+    .right-box h1 { font-size: 2.35rem; font-weight: 800; line-height: 1.15; margin: 14px 0; }
+    .perk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+    .perk-card {
+      background: rgba(5, 9, 14, 0.78); border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px; padding: 14px;
     }
+    .perk-card strong { display: block; font-size: 0.9rem; color: var(--green); margin-bottom: 3px; }
+    .perk-card span { font-size: 0.78rem; color: var(--muted); }
   </style>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#00e699">
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
-</script>
 </head>
 <body>
-  <!-- Energetic Borderless Vector Splash Screen (P -> 2 -> P -> Emerald Arrow | App Mode Only) -->
-<div id="p2pCandleSplash" style="display:none;">
-  <canvas id="p2pSparksCanvas"></canvas>
-  <div class="p2p-splash-title" id="p2pSplashTitle">P2P <span>FX</span> TERMINAL</div>
-  <div class="p2p-splash-sub" id="p2pSplashSub">INSTITUTIONAL TRADING SUITE</div>
-</div>
-
-<style>
-  @media (display-mode: standalone) {
-    #p2pCandleSplash {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at 50% 44%, #0b241b 0%, #030605 80%);
-      z-index: 99999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #p2pCandleSplash.hide {
-      opacity: 0;
-      transform: scale(1.06);
-      pointer-events: none;
-    }
-    #p2pSparksCanvas {
-      width: 280px;
-      height: 220px;
-      display: block;
-    }
-    .p2p-splash-title {
-      margin-top: 6px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 1.38rem;
-      font-weight: 900;
-      letter-spacing: 0.15em;
-      color: #f2fbf7;
-      opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-    .p2p-splash-title.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .p2p-splash-title span {
-      color: #00ff9d;
-      text-shadow: 0 0 18px rgba(0, 255, 157, 0.75);
-    }
-    .p2p-splash-sub {
-      margin-top: 6px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.28em;
-      color: #88b5a2;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.45s ease 0.12s, transform 0.45s ease 0.12s;
-    }
-    .p2p-splash-sub.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>
-
-<script>
-  (function() {
-    var splash = document.getElementById('p2pCandleSplash');
-    var canvas = document.getElementById('p2pSparksCanvas');
-    var titleEl = document.getElementById('p2pSplashTitle');
-    var subEl = document.getElementById('p2pSplashSub');
-    var isApp = window.matchMedia('(display-mode: standalone)').matches;
-
-    if (!isApp || !splash || !canvas || sessionStorage.getItem('p2p_splash_played') === '1') {
-      if (splash) splash.remove();
-      return;
-    }
-    sessionStorage.setItem('p2p_splash_played', '1');
-    splash.style.display = 'flex';
-
-    // Failsafe auto-close
-    setTimeout(function() {
-      if (document.getElementById('p2pCandleSplash')) {
-        splash.classList.add('hide');
-        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
+  <div id="p2pCandleSplash" style="display:none;">
+    <canvas id="p2pSparksCanvas"></canvas>
+    <div class="p2p-splash-title" id="p2pSplashTitle">P2P <span>FX</span> TERMINAL</div>
+    <div class="p2p-splash-sub" id="p2pSplashSub">INSTITUTIONAL TRADING SUITE</div>
+  </div>
+  <style>
+    @media (display-mode: standalone) {
+      #p2pCandleSplash {
+        position: fixed; inset: 0; background: radial-gradient(circle at 50% 44%, #0b241b 0%, #030605 80%);
+        z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        overflow: hidden; transition: opacity 0.55s ease, transform 0.55s ease;
       }
-    }, 2800);
-
-    var dpr = window.devicePixelRatio || 1;
-    var W = 280, H = 220;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    var ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-
-    // Helper to draw a polyline progressively from t = 0..1
-    function drawPolyProgress(pts, t) {
-      if (t <= 0 || pts.length < 2) return;
-      var lens = [], total = 0;
-      for (var i = 1; i < pts.length; i++) {
-        var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-        lens.push(d);
-        total += d;
+      #p2pCandleSplash.hide { opacity: 0; transform: scale(1.06); pointer-events: none; }
+      #p2pSparksCanvas { width: 280px; height: 220px; display: block; }
+      .p2p-splash-title { margin-top: 6px; font-size: 1.38rem; font-weight: 900; letter-spacing: 0.15em; color: #f2fbf7; opacity: 0; transform: translateY(12px); transition: all 0.45s ease; }
+      .p2p-splash-title.show { opacity: 1; transform: translateY(0); }
+      .p2p-splash-title span { color: #00ff9d; text-shadow: 0 0 18px rgba(0, 255, 157, 0.75); }
+      .p2p-splash-sub { margin-top: 6px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.28em; color: #88b5a2; opacity: 0; transform: translateY(8px); transition: all 0.45s ease 0.12s; }
+      .p2p-splash-sub.show { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script>
+    (function() {
+      var splash = document.getElementById('p2pCandleSplash');
+      var canvas = document.getElementById('p2pSparksCanvas');
+      var titleEl = document.getElementById('p2pSplashTitle');
+      var subEl = document.getElementById('p2pSplashSub');
+      var isApp = window.matchMedia('(display-mode: standalone)').matches;
+      if (!isApp || !splash || !canvas || sessionStorage.getItem('p2p_splash_played') === '1') {
+        if (splash) splash.remove();
+        return;
       }
-      var target = total * Math.min(1, t);
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      var acc = 0;
-      for (var j = 0; j < lens.length; j++) {
-        if (acc + lens[j] <= target) {
-          ctx.lineTo(pts[j + 1][0], pts[j + 1][1]);
-          acc += lens[j];
-        } else {
-          var rem = (target - acc) / (lens[j] || 1);
-          var nx = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * rem;
-          var ny = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * rem;
-          ctx.lineTo(nx, ny);
-          break;
+      sessionStorage.setItem('p2p_splash_played', '1');
+      splash.style.display = 'flex';
+      setTimeout(function() {
+        if (document.getElementById('p2pCandleSplash')) {
+          splash.classList.add('hide');
+          setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
         }
-      }
-      ctx.stroke();
-    }
-
-    // Exact Vector Points: First P -> Center 2 -> Second P -> Emerald Breakout Arrow
-    var p1Pts = [[62,164], [62,62], [102,62], [118,68], [124,84], [118,104], [102,114], [62,114]];
-    var twoPts = [[104,76], [118,62], [142,62], [156,76], [154,96], [134,118], [106,154], [160,154]];
-    var p2Pts = [[164,164], [164,62], [204,62], [220,68], [226,84], [220,104], [204,114], [164,114]];
-    var arrowPts = [[46,174], [114,112], [142,138], [222,52]];
-
-    var sparks = [];
-    for (var s = 0; s < 32; s++) {
-      var ang = Math.random() * Math.PI * 2;
-      var spd = 1.2 + Math.random() * 3.5;
-      sparks.push({
-        x: 140 + (Math.random() - 0.5) * 90,
-        y: 110 + (Math.random() - 0.5) * 60,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 0.5,
-        r: 1.2 + Math.random() * 2,
-        a: 0.9,
-        at: 1050 + Math.random() * 450
-      });
-    }
-
-    var start = performance.now();
-    function renderFrame(now) {
-      var el = now - start;
-      ctx.clearRect(0, 0, W, H);
-
-      // Expanding Shockwave Ring on Arrow Breakout (1250ms+)
-      if (el > 1250) {
-        var rProg = Math.min(1, (el - 1250) / 900);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(0, 255, 157, ' + (0.55 * (1 - rProg)) + ')';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(140, 110, 30 + rProg * 105, 0, Math.PI * 2);
+      }, 2800);
+      var dpr = window.devicePixelRatio || 1, W = 280, H = 220;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      var ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+      function drawPolyProgress(pts, t) {
+        if (t <= 0 || pts.length < 2) return;
+        var lens = [], total = 0;
+        for (var i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(d); total += d; }
+        var target = total * Math.min(1, t);
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        var acc = 0;
+        for (var j = 0; j < lens.length; j++) {
+          if (acc + lens[j] <= target) { ctx.lineTo(pts[j + 1][0], pts[j + 1][1]); acc += lens[j]; }
+          else { var rem = (target - acc) / (lens[j] || 1); ctx.lineTo(pts[j][0] + (pts[j + 1][0] - pts[j][0]) * rem, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * rem); break; }
+        }
         ctx.stroke();
-        ctx.restore();
       }
-
-      // Metallic Silver Gradient for P -> 2 -> P
-      var silverGrad = ctx.createLinearGradient(50, 50, 230, 170);
-      silverGrad.addColorStop(0, '#ffffff');
-      silverGrad.addColorStop(0.45, '#dce6e2');
-      silverGrad.addColorStop(0.75, '#95a69f');
-      silverGrad.addColorStop(1, '#ffffff');
-
-      ctx.save();
-      ctx.strokeStyle = silverGrad;
-      ctx.lineWidth = 15;
-      ctx.lineCap = 'square';
-      ctx.lineJoin = 'miter';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-      ctx.shadowBlur = 8;
-      ctx.shadowOffsetY = 3;
-
-      drawPolyProgress(p1Pts, (el - 40) / 420);
-      drawPolyProgress(twoPts, (el - 360) / 460);
-      drawPolyProgress(p2Pts, (el - 700) / 420);
-      ctx.restore();
-
-      // Glowing Emerald Breakout Arrow (1020ms+)
-      var aProg = Math.min(1, Math.max(0, (el - 1020) / 480));
-      if (aProg > 0) {
-        var emGrad = ctx.createLinearGradient(46, 174, 226, 42);
-        emGrad.addColorStop(0, '#00b377');
-        emGrad.addColorStop(0.55, '#00ff9d');
-        emGrad.addColorStop(1, '#a6ffdc');
-
-        ctx.save();
-        ctx.strokeStyle = emGrad;
-        ctx.lineWidth = 12;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.shadowColor = '#00ff9d';
-        ctx.shadowBlur = 18;
-        drawPolyProgress(arrowPts, aProg);
-
-        // Arrowhead Pop at Tip
-        if (aProg > 0.85) {
-          var hScale = Math.min(1, (aProg - 0.85) / 0.15);
-          ctx.translate(222, 52);
-          ctx.scale(hScale, hScale);
-          ctx.fillStyle = emGrad;
-          ctx.beginPath();
-          ctx.moveTo(12, -13);
-          ctx.lineTo(-20, -6);
-          ctx.lineTo(4, 19);
-          ctx.closePath();
-          ctx.fill();
+      var p1Pts = [[62,164],[62,62],[102,62],[118,68],[124,84],[118,104],[102,114],[62,114]];
+      var twoPts = [[104,76],[118,62],[142,62],[156,76],[154,96],[134,118],[106,154],[160,154]];
+      var p2Pts = [[164,164],[164,62],[204,62],[220,68],[226,84],[220,104],[204,114],[164,114]];
+      var arrowPts = [[46,174],[114,112],[142,138],[222,52]];
+      var start = performance.now();
+      function renderFrame(now) {
+        var el = now - start;
+        ctx.clearRect(0, 0, W, H);
+        var silverGrad = ctx.createLinearGradient(50, 50, 230, 170);
+        silverGrad.addColorStop(0, '#ffffff'); silverGrad.addColorStop(0.5, '#dce6e2'); silverGrad.addColorStop(1, '#ffffff');
+        ctx.save(); ctx.strokeStyle = silverGrad; ctx.lineWidth = 15; ctx.lineCap = 'square';
+        drawPolyProgress(p1Pts, (el - 40) / 420); drawPolyProgress(twoPts, (el - 360) / 460); drawPolyProgress(p2Pts, (el - 700) / 420);
+        ctx.restore();
+        var aProg = Math.min(1, Math.max(0, (el - 1020) / 480));
+        if (aProg > 0) {
+          ctx.save(); ctx.strokeStyle = '#00ff9d'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.shadowColor = '#00ff9d'; ctx.shadowBlur = 18;
+          drawPolyProgress(arrowPts, aProg);
+          ctx.restore();
         }
-        ctx.restore();
+        if (el > 1300) { if (titleEl) titleEl.classList.add('show'); if (subEl) subEl.classList.add('show'); }
+        if (el < 2350) requestAnimationFrame(renderFrame);
+        else { splash.classList.add('hide'); setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560); }
       }
-
-      // Floating Emerald Energy Sparks
-      for (var i = 0; i < sparks.length; i++) {
-        var sp = sparks[i];
-        if (el < sp.at || sp.a <= 0) continue;
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.vx *= 0.96;
-        sp.vy *= 0.96;
-        sp.a -= 0.022;
-        ctx.save();
-        ctx.fillStyle = 'rgba(0, 255, 157, ' + Math.max(0, sp.a) + ')';
-        ctx.shadowColor = '#00ff9d';
-        ctx.shadowBlur = 8;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      if (el > 1300) {
-        if (titleEl) titleEl.classList.add('show');
-        if (subEl) subEl.classList.add('show');
-      }
-
-      if (el < 2350) {
-        requestAnimationFrame(renderFrame);
-      } else {
-        splash.classList.add('hide');
-        setTimeout(function() { if (splash.parentNode) splash.remove(); }, 560);
-      }
-    }
-
-    requestAnimationFrame(renderFrame);
-  })();
-</script>
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
   <div class="left-box">
     <a href="index.html" class="logo"><span class="badge">P2PFXT</span> P2P <span style="color:var(--green);">FX</span> <span style="color:var(--red);">Terminal</span></a>
 
     <div class="form-wrap">
+      <div class="auth-tabs">
+        <button type="button" id="tabOtpMode" class="auth-tab active" onclick="setAuthMode('otp')">⚡ Email OTP (New / Fast)</button>
+        <button type="button" id="tabPassMode" class="auth-tab" onclick="setAuthMode('pass')">🔑 Password Sign In</button>
+      </div>
+
       <div id="statusBox" class="msg"></div>
 
       <div id="stepEmail" class="step active">
-        <h2>Sign in or create account</h2>
-        <p style="color:var(--muted); font-size:0.9rem;">Enter your email address to receive a 6-digit verification OTP.</p>
+        <h2>Access Your Terminal</h2>
+        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">Enter your email to sign in or create a <strong>100% Free</strong> account via 6-digit OTP.</p>
         <label>Email address</label>
-        <input type="email" id="userEmail" placeholder="you@example.com">
-        <button type="button" id="sendOtpBtn" class="btn" onclick="sendOtpNow()">Continue with email</button>
+        <input type="email" id="userEmail" placeholder="you@example.com" onkeyup="if(event.key==='Enter') sendOtpNow()">
+        <button type="button" id="sendOtpBtn" class="btn" onclick="sendOtpNow()">Continue with Email OTP →</button>
+      </div>
+
+      <div id="stepPasswordLogin" class="step">
+        <h2>Welcome Back, Trader</h2>
+        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">Sign in directly with your registered email and password.</p>
+        <label>Email address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter your password" onkeyup="if(event.key==='Enter') loginWithPassword()">
+        <button type="button" id="passLoginBtn" class="btn" onclick="loginWithPassword()">Sign In to Terminal →</button>
       </div>
 
       <div id="stepOtp" class="step">
         <h2>Verify your email</h2>
-        <p style="color:var(--muted); font-size:0.9rem;">Enter the 6-digit OTP sent to <strong id="displayEmail" style="color:#fff;"></strong></p>
-        <input type="text" id="otpInput" maxlength="6" placeholder="000000" style="text-align:center; letter-spacing:8px; font-size:1.3rem; font-weight:800;">
+        <p style="color:var(--muted); font-size:0.88rem;">Enter the 6-digit OTP sent to <strong id="displayEmail" style="color:#fff;"></strong></p>
+        <input type="text" id="otpInput" maxlength="6" placeholder="000000" onkeyup="if(event.key==='Enter') verifyOtpNow()" style="text-align:center; letter-spacing:8px; font-size:1.35rem; font-weight:800; font-family:'JetBrains Mono',monospace;">
         <button type="button" id="verifyOtpBtn" class="btn" onclick="verifyOtpNow()">Verify OTP →</button>
+        <div style="display:flex; justify-content:space-between; margin-top:10px;">
+          <button type="button" class="btn-link" onclick="switchStep('stepEmail')">← Change Email</button>
+          <button type="button" class="btn-link" onclick="sendOtpNow()">Resend OTP</button>
+        </div>
       </div>
 
       <div id="stepCreds" class="step">
         <h2>Create your credentials</h2>
-        <p style="color:var(--muted); font-size:0.9rem;">Set your trader handle and password to launch your dashboard.</p>
+        <p style="color:var(--muted); font-size:0.88rem;">Set your trader handle and password to launch your free cloud terminal.</p>
         <label>Trader Name</label>
         <input type="text" id="traderName" placeholder="e.g. Shafee Trader">
         <label>Create Password</label>
-        <input type="password" id="traderPass" placeholder="Minimum 6 characters">
-        <button type="button" id="saveCredsBtn" class="btn" onclick="saveCredsNow()">Open Dashboard →</button>
+        <input type="password" id="traderPass" placeholder="Minimum 6 characters" onkeyup="if(event.key==='Enter') saveCredsNow()">
+        <button type="button" id="saveCredsBtn" class="btn" onclick="saveCredsNow()">Launch Free Dashboard →</button>
+      </div>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:0.74rem; color:var(--muted);">
+        <span>🔒 Cloud Encrypted Sync</span>
+        <span class="mono" style="color:var(--green); font-weight:700;">$0.00 / Forever Free</span>
       </div>
     </div>
 
-    <a href="index.html" style="color:var(--muted); font-size:0.82rem; text-decoration:none;">← Back to Home</a>
+    <a href="index.html" style="color:var(--muted); font-size:0.84rem; text-decoration:none; font-weight:600;">← Back to Home</a>
   </div>
 
   <div class="right-box">
-    <h1 style="font-size:2.1rem; line-height:1.2;">Track every trade. <span style="color:var(--green);">Master the markets.</span></h1>
-    <p style="color:var(--muted);">Journal setups, analyze win rate, run TradingView-style bar replay backtests, and get AI performance reports.</p>
+    <span class="mono" style="color:var(--green); font-size:0.76rem; font-weight:800; letter-spacing:0.1em;">● INSTITUTIONAL TRADING TERMINAL</span>
+    <h1>Track every trade. <span style="color:var(--green);">Master the markets.</span></h1>
+    <p style="color:var(--muted); font-size:0.96rem; line-height:1.6;">All-in-one cloud trading journal, free TradingView-style Bar Replay, $1,000,000 live demo desk, and Prop Firm 30% consistency protection.</p>
+
+    <div class="perk-grid">
+      <div class="perk-card"><strong>✂️ Free Bar Replay</strong><span>Backtest XAUUSD, Forex & Crypto candles at $0 cost</span></div>
+      <div class="perk-card"><strong>📸 Ctrl+V & Voice</strong><span>Instant chart paste & Voice-to-Text trade notes</span></div>
+      <div class="perk-card"><strong>🏆 Prop Guardian</strong><span>30% rule auditor & 250-path Monte Carlo sim</span></div>
+      <div class="perk-card"><strong>📱 Web + Mobile App</strong><span>Real-time cloud sync across PC, Android & iOS</span></div>
+    </div>
   </div>
   <script>
     const EMAILJS_PUBLIC_KEY = "ovm_wHPnH-QlyxZfN";
@@ -425,6 +294,13 @@
       box.className = 'msg ' + type;
     }
 
+    function setAuthMode(mode) {
+      document.getElementById('statusBox').className = 'msg';
+      document.getElementById('tabOtpMode').className = mode === 'otp' ? 'auth-tab active' : 'auth-tab';
+      document.getElementById('tabPassMode').className = mode === 'pass' ? 'auth-tab active' : 'auth-tab';
+      switchStep(mode === 'otp' ? 'stepEmail' : 'stepPasswordLogin');
+    }
+
     function switchStep(id) {
       document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
@@ -441,8 +317,48 @@
       window.location.href = "dashboard.html";
     }
 
+    async function loginWithPassword() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      if (!email || !email.includes('@') || !pass) {
+        showStatus("Enter your registered email and password.", "err");
+        return;
+      }
+
+      const btn = document.getElementById('passLoginBtn');
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      try {
+        const cleanUrl = SB_URL.replace(/\/+$/, "");
+        const res = await fetch(`${cleanUrl}/rest/v1/users?email=eq.${encodeURIComponent(email)}&select=email,name,password,created_at`, {
+          headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}`, "Accept": "application/json" }
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const rows = await res.json();
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          showStatus("Account not found. Use the Email OTP tab to create your free account.", "err");
+          return;
+        }
+        if (rows[0].password !== pass) {
+          showStatus("Incorrect password. Try again or sign in via Email OTP.", "err");
+          return;
+        }
+
+        showStatus("Welcome back! Opening your terminal...", "ok");
+        saveSessionAndGo(rows[0]);
+      } catch (err) {
+        showStatus("Login error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Terminal →";
+      }
+    }
+
     async function sendOtpNow() {
-      activeEmail = document.getElementById('userEmail').value.trim().toLowerCase();
+      const inp = document.getElementById('userEmail').value.trim().toLowerCase();
+      if (inp) activeEmail = inp;
       if (!activeEmail || !activeEmail.includes('@')) {
         showStatus("Please enter a valid email address.", "err");
         return;
@@ -452,8 +368,7 @@
       generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
       const expiryTime = new Date(Date.now() + 15 * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-      btn.disabled = true;
-      btn.textContent = "Sending OTP...";
+      if (btn) { btn.disabled = true; btn.textContent = "Sending OTP..."; }
 
       try {
         const apiUrl = ["https://", "api.", "emailjs.com", "/api/v1.0/email/send"].join("");
@@ -474,12 +389,11 @@
       } catch (err) {
         showStatus("Error: " + err.message, "err");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Continue with email";
+        if (btn) { btn.disabled = false; btn.textContent = "Continue with Email OTP →"; }
       }
     }
 
-        async function verifyOtpNow() {
+    async function verifyOtpNow() {
       if (document.getElementById('otpInput').value.trim() !== generatedOtp) {
         showStatus("Invalid OTP. Please check your email and try again.", "err");
         return;
@@ -488,23 +402,14 @@
       const btn = document.getElementById('verifyOtpBtn');
       btn.disabled = true;
       btn.textContent = "Checking account...";
-
       const cleanUrl = SB_URL.replace(/\/+$/, "");
 
       try {
         const res = await fetch(`${cleanUrl}/rest/v1/users?email=eq.${encodeURIComponent(activeEmail)}&select=email,name,created_at`, {
           method: "GET",
-          headers: {
-            "apikey": SB_KEY,
-            "Authorization": `Bearer ${SB_KEY}`,
-            "Accept": "application/json"
-          }
+          headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}`, "Accept": "application/json" }
         });
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
         const rows = await res.json();
 
         if (Array.isArray(rows) && rows.length > 0) {
@@ -515,13 +420,12 @@
           switchStep('stepCreds');
         }
       } catch (err) {
-        showStatus("Connection error (" + cleanUrl + "): " + err.message, "err");
+        showStatus("Connection error: " + err.message, "err");
       } finally {
         btn.disabled = false;
         btn.textContent = "Verify OTP →";
       }
     }
-
 
     async function saveCredsNow() {
       const name = document.getElementById('traderName').value.trim();
@@ -553,14 +457,13 @@
           },
           body: JSON.stringify(newUser)
         });
-
         if (!res.ok) throw new Error(await res.text());
         saveSessionAndGo(newUser);
       } catch (err) {
         showStatus("Could not save account: " + err.message, "err");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Open Dashboard →";
+        btn.textContent = "Launch Free Dashboard →";
       }
     }
   </script>
