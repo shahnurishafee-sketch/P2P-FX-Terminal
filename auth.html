@@ -725,5 +725,32 @@ renderTraderRpgHud();
 setTimeout(renderTraderRpgHud, 500);
 })();
 </script>
+  <!-- === PART 3: P2P FX TERMINAL GAMIFIED AUTH OVERLAY (AUTH.HTML) === -->
+<script id="p2p-auth-gamified-spawn">
+(function enhanceAuthWithRpgSpawn() {
+  var formWrap = document.querySelector('.form-wrap');
+  if (formWrap && !document.getElementById('authRpgSpawnBanner')) {
+    var banner = document.createElement('div');
+    banner.id = 'authRpgSpawnBanner';
+    banner.style.cssText = 'background:linear-gradient(135deg, rgba(245,158,11,0.14), rgba(0,230,153,0.1)); border:1px solid rgba(245,158,11,0.45); border-radius:12px; padding:10px 12px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:8px;';
+    banner.innerHTML =
+      '<div>' +
+        '<strong style="font-size:0.78rem; color:#fbbf24; display:block;">🛡️ PLAYER SPAWN: LEVEL 0 CADET</strong>' +
+        '<small style="color:var(--muted); font-size:0.72rem;">Hit <strong>$100 Profit</strong> to reach Level 1 &amp; unlock Perk Cards</small>' +
+      '</div>' +
+      '<span class="mono" style="background:rgba(0,230,153,0.16); color:#00e699; padding:4px 8px; border-radius:6px; font-size:0.72rem; font-weight:800;">+100 XP</span>';
+    formWrap.insertBefore(banner, formWrap.firstChild);
+  }
+
+  var perkGrid = document.querySelector('.right-box .perk-grid');
+  if (perkGrid) {
+    perkGrid.innerHTML =
+      '<div class="perk-card" style="border-color:rgba(245,158,11,0.45);"><strong>⚡ $100 = Level 1</strong><span>Unlock Profit Pioneer Card &amp; +10% Discipline XP</span></div>' +
+      '<div class="perk-card" style="border-color:rgba(168,85,247,0.45);"><strong>🎯 Collectible Perk Cards</strong><span>Earn Rare, Epic &amp; Legendary Trader Badges</span></div>' +
+      '<div class="perk-card"><strong>✂️ Free Bar Replay</strong><span>Backtest XAUUSD, Forex &amp; Crypto candles at $0 cost</span></div>' +
+      '<div class="perk-card"><strong>🏆 Prop Guardian</strong><span>30% rule auditor &amp; 250-path Monte Carlo sim</span></div>';
+  }
+})();
+</script>
 </body>
 </html>
