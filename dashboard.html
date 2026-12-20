@@ -709,7 +709,6 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
       document.head.appendChild(l);
     })();
   </script>
-  </style>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#00e699">
 <script>
@@ -719,6 +718,163 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
     });
   }
 </script>
+<!-- === P2P FX TERMINAL: STANDALONE MOBILE APP RPG UI (ZERO WEBSITE IMPACT) === -->
+<style id="p2p-app-arena-css">
+ <!-- === P2P FX TERMINAL: STANDALONE MOBILE APP RPG UI (ZERO WEBSITE IMPACT) === -->
+<style id="p2p-app-arena-css">
+@media (display-mode: standalone) {
+  body {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.34), transparent 55%),
+      radial-gradient(circle at 85% 22%, rgba(245, 158, 11, 0.2), transparent 50%),
+      linear-gradient(180deg, #0b071e 0%, #060412 100%) !important;
+    padding-bottom: 88px !important;
+  }
+
+  /* Royal Indigo & Gold Card Frames */
+  .card, .mini {
+    background: linear-gradient(165deg, rgba(24, 17, 56, 0.94) 0%, rgba(12, 9, 32, 0.98) 100%) !important;
+    border: 1px solid rgba(139, 92, 246, 0.45) !important;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+
+  /* App-Only RPG Player Hero Card (Uses P2P FX Terminal Name) */
+  #p2pAppArenaHero {
+    background:
+      radial-gradient(circle at 82% 35%, rgba(245, 158, 11, 0.24), transparent 55%),
+      linear-gradient(135deg, #1c1245 0%, #0e0929 100%);
+    border: 1.5px solid #fbbf24;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 22px rgba(251, 191, 36, 0.18);
+  }
+  .arena-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .arena-brand {
+    font-weight: 900;
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .arena-brand span {
+    background: linear-gradient(90deg, #fde047, #00e699);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .arena-coin-pill {
+    background: rgba(9, 6, 24, 0.88);
+    border: 1px solid #fbbf24;
+    color: #fde047;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 0.78rem;
+  }
+  .arena-player-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .arena-avatar-ring {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, #fde047, #ea580c);
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
+    flex-shrink: 0;
+  }
+  .arena-avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #140d36;
+    display: grid;
+    place-items: center;
+    font-size: 1.55rem;
+  }
+  .arena-rank-pill {
+    display: inline-block;
+    background: linear-gradient(90deg, #f59e0b, #d97706);
+    color: #090514;
+    font-weight: 900;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-right: 6px;
+  }
+  .arena-xp-bar {
+    height: 9px;
+    background: #070414;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .arena-xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    transition: width 0.4s ease;
+  }
+
+  /* 5-Shield Achievement Badges */
+  .arena-shields {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .arena-shield-item {
+    background: rgba(10, 7, 28, 0.92);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .arena-shield-item.active {
+    border-color: #fbbf24;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+  }
+  .arena-shield-item.locked {
+    opacity: 0.42;
+    filter: grayscale(0.8);
+  }
+
+  /* 5-Tab Arena Bottom Bar */
+  .app-bottom-nav {
+    background: linear-gradient(180deg, #160e3b 0%, #0b0721 100%) !important;
+    border-top: 1.5px solid rgba(251, 191, 36, 0.45) !important;
+    height: 72px !important;
+  }
+  .app-bottom-nav button {
+    color: #9b8ec7 !important;
+  }
+  .app-bottom-nav button.active {
+    color: #fde047 !important;
+  }
+  .app-bottom-nav button.active .ico-wrap {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(139, 92, 246, 0.35)) !important;
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.35) !important;
+  }
+  .app-bottom-nav button[data-key="arena"] .ico-wrap {
+    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+    color: #0b0721 !important;
+    width: 48px !important;
+    height: 34px !important;
+    margin-top: -10px;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.55) !important;
+  }
+}
+</style>
 </head>
 <body>
   <!-- Energetic Borderless Vector Splash Screen (P -> 2 -> P -> Emerald Arrow | App Mode Only) -->
@@ -10688,6 +10844,135 @@ getWeeklyStats();
     if (typeof prevRender === 'function') prevRender();
     forcePaintHeatmapAndRecovery();
   };
+})();
+</script>
+  <!-- === P2P FX TERMINAL: STANDALONE MOBILE APP ENGINE (ZERO WEBSITE IMPACT) === -->
+<script id="p2p-app-arena-engine">
+(function initP2PAppArenaMode() {
+  var isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches;
+  if (!isStandaloneApp) return; // Exits immediately on website so site stays 100% untouched
+
+  // 1. Upgrade Bottom Navigation Bar (Home, Journal, Arena, Stats, More)
+  var bottomNav = document.getElementById('appBottomNav');
+  if (bottomNav) {
+    bottomNav.innerHTML =
+      '<button type="button" class="active" data-key="overview" onclick="appNav(\'overview\', this)">' +
+        '<div class="ico-wrap">🏠</div><span>Home</span>' +
+      '</button>' +
+      '<button type="button" data-key="journal" onclick="appNav(\'journal\', this)">' +
+        '<div class="ico-wrap">📒</div><span>Journal</span>' +
+      '</button>' +
+      '<button type="button" data-key="arena" onclick="appNav(\'leaderboard\', this)">' +
+        '<div class="ico-wrap">⚔️</div><span>Arena</span>' +
+      '</button>' +
+      '<button type="button" data-key="perf" onclick="appNav(\'perf\', this)">' +
+        '<div class="ico-wrap">📊</div><span>Stats</span>' +
+      '</button>' +
+      '<button type="button" id="appMoreBtn" onclick="toggleAppMore(true)">' +
+        '<div class="ico-wrap">☰</div><span>More</span>' +
+      '</button>';
+  }
+
+  // 2. Inject P2P FX Terminal Player Hero & Shield Achievements into Mobile App Overview
+  var dashView = document.getElementById('v-dashboard');
+  if (dashView && !document.getElementById('p2pAppArenaHero')) {
+    var uName = (typeof user !== 'undefined' && user && user.name) ? user.name : 'Trader';
+    var hero = document.createElement('div');
+    hero.id = 'p2pAppArenaHero';
+    hero.innerHTML =
+      '<div class="arena-top-row">' +
+        '<div class="arena-brand">👑 <span>P2P FX TERMINAL</span></div>' +
+        '<div id="arenaXpCoins" class="arena-coin-pill">🪙 0 XP</div>' +
+      '</div>' +
+      '<div class="arena-player-row">' +
+        '<div class="arena-avatar-ring"><div class="arena-avatar-inner">🐂</div></div>' +
+        '<div style="flex:1;">' +
+          '<div style="display:flex; align-items:center; justify-content:space-between;">' +
+            '<strong style="font-size:1.05rem; color:#fff;">' + uName + '</strong>' +
+            '<span id="arenaLvlTxt" style="color:#fde047; font-weight:900; font-size:0.84rem;">Level 0</span>' +
+          '</div>' +
+          '<div style="margin-top:3px;">' +
+            '<span id="arenaTierBadge" class="arena-rank-pill">⭐ CADET</span>' +
+            '<small id="arenaNextLvlHint" style="color:#cbd5e1; font-size:0.72rem;">$100 profit to Level 1</small>' +
+          '</div>' +
+          '<div class="arena-xp-bar"><div id="arenaXpFill" class="arena-xp-fill" style="width:10%;"></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1);">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem; color:#fde047; font-weight:800;">' +
+          '<span>🏆 ACHIEVEMENTS &amp; PERKS</span>' +
+          '<span id="arenaShieldCount">0 / 5 UNLOCKED</span>' +
+        '</div>' +
+        '<div id="arenaShieldsRow" class="arena-shields"></div>' +
+      '</div>';
+
+    dashView.insertBefore(hero, dashView.firstChild);
+  }
+
+  function syncAppArenaHud() {
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var netPnl = list.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var wins = list.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; }).length;
+    var disc = list.filter(function(t) {
+      var e = String(t.emo || '').toLowerCase();
+      return e === 'disciplined' || e === 'confident';
+    }).length;
+
+    var xp = Math.max(0, Math.round(netPnl * 10)) + (list.length * 25) + (disc * 35);
+    var tiers = [
+      { lvl: 0, req: 0,    name: 'CADET',      next: 100 },
+      { lvl: 1, req: 100,  name: 'BRONZE I',   next: 300 },
+      { lvl: 2, req: 300,  name: 'SILVER II',  next: 750 },
+      { lvl: 3, req: 750,  name: 'GOLD I',     next: 1500 },
+      { lvl: 4, req: 1500, name: 'GOLD II',    next: 3000 },
+      { lvl: 5, req: 3000, name: 'BULL KING',  next: null }
+    ];
+
+    var cur = tiers[0];
+    for (var i = tiers.length - 1; i >= 0; i--) {
+      if (netPnl >= tiers[i].req) { cur = tiers[i]; break; }
+    }
+
+    var pct = cur.next ? Math.max(8, Math.min(100, ((Math.max(0, netPnl) - cur.req) / (cur.next - cur.req)) * 100)) : 100;
+    if (document.getElementById('arenaXpCoins')) document.getElementById('arenaXpCoins').textContent = '🪙 ' + xp.toLocaleString() + ' XP';
+    if (document.getElementById('arenaLvlTxt')) document.getElementById('arenaLvlTxt').textContent = 'Level ' + cur.lvl;
+    if (document.getElementById('arenaTierBadge')) document.getElementById('arenaTierBadge').textContent = '⭐ ' + cur.name;
+    if (document.getElementById('arenaXpFill')) document.getElementById('arenaXpFill').style.width = pct + '%';
+    if (document.getElementById('arenaNextLvlHint')) {
+      document.getElementById('arenaNextLvlHint').textContent = cur.next
+        ? '$' + Math.max(0, cur.next - netPnl).toFixed(0) + ' profit to Level ' + (cur.lvl + 1)
+        : '👑 Max Prestige Rank';
+    }
+
+    var shields = [
+      { ico: '📊', lbl: 'Disciplined', ok: disc >= 1 },
+      { ico: '👑', lbl: '$100 Lvl 1',  ok: netPnl >= 100 },
+      { ico: '🛡️', lbl: 'Risk Master', ok: list.some(function(t) { return parseFloat(t.sl) > 0; }) },
+      { ico: '🔥', lbl: '3+ Wins',     ok: wins >= 3 },
+      { ico: '🐂', lbl: 'Bull Whale',  ok: netPnl >= 1000 }
+    ];
+    var unlocked = shields.filter(function(s) { return s.ok; }).length;
+    if (document.getElementById('arenaShieldCount')) document.getElementById('arenaShieldCount').textContent = unlocked + ' / 5 UNLOCKED';
+
+    var sBox = document.getElementById('arenaShieldsRow');
+    if (sBox) {
+      sBox.innerHTML = shields.map(function(s) {
+        return '<div class="arena-shield-item ' + (s.ok ? 'active' : 'locked') + '">' +
+          '<div style="font-size:1.25rem;">' + s.ico + '</div>' +
+          '<div style="font-size:0.62rem; font-weight:700; color:#e2e8f0; margin-top:3px;">' + s.lbl + '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+
+  var prevRenderArena = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRenderArena === 'function') prevRenderArena();
+    syncAppArenaHud();
+  };
+
+  syncAppArenaHud();
+  setTimeout(syncAppArenaHud, 600);
 })();
 </script>
 </body>
