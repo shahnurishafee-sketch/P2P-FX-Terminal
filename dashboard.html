@@ -10160,5 +10160,429 @@ function handleUpiPayClick() {
   };
 })();
 </script>
+  <!-- === PART 1: DAILY TRADER MISSIONS & PROGRESSION ROADMAP (DASHBOARD.HTML) === -->
+<style id="p2p-quests-roadmap-css">
+  .rpg-arena-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 860px) { .rpg-arena-grid { grid-template-columns: 1fr; } }
+  .quest-item {
+    background: rgba(5, 9, 15, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .quest-item.done {
+    border-color: rgba(0, 230, 153, 0.5);
+    background: linear-gradient(90deg, rgba(0, 230, 153, 0.12), rgba(5, 9, 15, 0.94));
+  }
+  .rm-track {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    position: relative;
+    padding-top: 10px;
+    overflow-x: auto;
+  }
+  .rm-node {
+    flex: 1;
+    min-width: 82px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .rm-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    margin: 0 auto 6px;
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+    font-weight: 900;
+    background: #0a111a;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    color: var(--muted);
+  }
+  .rm-node.active .rm-dot {
+    border-color: #00e699;
+    background: rgba(0, 230, 153, 0.2);
+    color: #00e699;
+    box-shadow: 0 0 16px rgba(0, 230, 153, 0.45);
+  }
+  .rm-node.next .rm-dot {
+    border-color: #fbbf24;
+    color: #fbbf24;
+    animation: pulseRm 2s infinite;
+  }
+  @keyframes pulseRm {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0); }
+  }
+</style>
+
+<script id="p2p-quests-roadmap-engine">
+(function initDailyQuestsAndRoadmap() {
+  var dashView = document.getElementById('v-dashboard');
+  if (!dashView || document.getElementById('p2pQuestsRoadmapRow')) return;
+
+  var row = document.createElement('div');
+  row.id = 'p2pQuestsRoadmapRow';
+  row.className = 'rpg-arena-grid';
+  row.innerHTML =
+    '<div class="card" style="margin-bottom:0; border-color:rgba(245,158,11,0.4);">' +
+      '<div class="card-h">' +
+        '<span>⚔️ Daily Trader Missions</span>' +
+        '<span id="dqXpBadge" class="tag-g mono">0 / 150 XP</span>' +
+      '</div>' +
+      '<div id="dqMissionList"></div>' +
+    '</div>' +
+    '<div class="card" style="margin-bottom:0; border-color:rgba(56,189,248,0.4);">' +
+      '<div class="card-h">' +
+        '<span>🗺️ Trader Progression Roadmap</span>' +
+        '<span class="tag-g">LEVEL 0 → 5</span>' +
+      '</div>' +
+      '<div id="traderRoadmapTrack" class="rm-track"></div>' +
+      '<div id="rmNextHint" style="margin-top:12px; font-size:0.78rem; color:var(--muted); text-align:center;"></div>' +
+    '</div>';
+
+  var rpgHud = document.getElementById('p2pRpgHudCard');
+  if (rpgHud && rpgHud.nextSibling) {
+    dashView.insertBefore(row, rpgHud.nextSibling);
+  } else {
+    dashView.insertBefore(row, dashView.firstChild);
+  }
+
+  window.renderDailyQuestsAndRoadmap = function() {
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : [];
+    var todayIso = new Date().toISOString().slice(0, 10);
+    var todayTrades = list.filter(function(t) { return t.dat === todayIso; });
+    var closedAll = list.filter(function(t) { return !t.open; });
+    var netPnl = closedAll.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+
+    // 1. Daily Missions Evaluation
+    var m1Done = todayTrades.length >= 1;
+    var m2Done = todayTrades.some(function(t) { return parseFloat(t.sl) > 0; });
+    var m3Done = todayTrades.length >= 1 && !todayTrades.some(function(t) {
+      var e = String(t.emo || '').toLowerCase();
+      return e === 'fomo' || e === 'revenge';
+    });
+
+    var missions = [
+      { title: 'First Strike: Log 1 Trade Today', xp: 50, done: m1Done, sub: 'Journal any setup on your terminal' },
+      { title: 'Risk Shield: Trade With Hard Stop Loss', xp: 50, done: m2Done, sub: 'Protect capital with an SL price' },
+      { title: 'Zen Mind: Zero FOMO / Revenge Today', xp: 50, done: m3Done, sub: 'Execute with disciplined mindset' }
+    ];
+
+    var earnedTodayXp = missions.reduce(function(s, m) { return s + (m.done ? m.xp : 0); }, 0);
+    var dqBadge = document.getElementById('dqXpBadge');
+    if (dqBadge) dqBadge.textContent = earnedTodayXp + ' / 150 XP TODAY';
+
+    var dqBox = document.getElementById('dqMissionList');
+    if (dqBox) {
+      dqBox.innerHTML = missions.map(function(m) {
+        return '<div class="quest-item ' + (m.done ? 'done' : '') + '">' +
+          '<div>' +
+            '<strong style="font-size:0.84rem; display:block;">' + (m.done ? '✅ ' : '⬜ ') + m.title + '</strong>' +
+            '<small style="color:var(--muted); font-size:0.72rem;">' + m.sub + '</small>' +
+          '</div>' +
+          '<span class="' + (m.done ? 'tag-g' : 'btn-o') + ' mono" style="font-size:0.72rem; white-space:nowrap;">+' + m.xp + ' XP</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    // 2. Trader Roadmap Nodes ($100 = Level 1 -> $3000 = Level 5)
+    var nodes = [
+      { lvl: 0, req: 0,    icon: '🛡️', name: 'Cadet',   perk: 'Start' },
+      { lvl: 1, req: 100,  icon: '⚡', name: 'Lvl 1',   perk: '$100' },
+      { lvl: 2, req: 300,  icon: '🎯', name: 'Lvl 2',   perk: '$300' },
+      { lvl: 3, req: 750,  icon: '⚔️', name: 'Lvl 3',   perk: '$750' },
+      { lvl: 4, req: 1500, icon: '🔥', name: 'Lvl 4',   perk: '$1.5K' },
+      { lvl: 5, req: 3000, icon: '👑', name: 'Whale',   perk: '$3K+' }
+    ];
+
+    var nextNode = nodes.find(function(n) { return netPnl < n.req; });
+    var rmBox = document.getElementById('traderRoadmapTrack');
+    if (rmBox) {
+      rmBox.innerHTML = nodes.map(function(n) {
+        var reached = netPnl >= n.req;
+        var isNext = nextNode && nextNode.lvl === n.lvl;
+        var cls = reached ? 'active' : (isNext ? 'next' : '');
+        return '<div class="rm-node ' + cls + '">' +
+          '<div class="rm-dot">' + n.icon + '</div>' +
+          '<strong style="font-size:0.76rem; display:block; color:' + (reached ? '#00e699' : '#cbd5e1') + ';">' + n.name + '</strong>' +
+          '<small style="font-size:0.68rem; color:var(--muted);">' + n.perk + '</small>' +
+        '</div>';
+      }).join('');
+    }
+
+    var hintEl = document.getElementById('rmNextHint');
+    if (hintEl) {
+      hintEl.innerHTML = nextNode
+        ? '🎯 Next Milestone: Earn <strong class="win">$' + Math.max(0, nextNode.req - netPnl).toFixed(2) + '</strong> more net profit to unlock <strong>Level ' + nextNode.lvl + '</strong>!'
+        : '👑 <strong>Legend Status!</strong> You have conquered every milestone on the Trader Roadmap!';
+    }
+  };
+
+  var prevRender = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRender === 'function') prevRender();
+    renderDailyQuestsAndRoadmap();
+  };
+
+  renderDailyQuestsAndRoadmap();
+})();
+</script>
+<!-- === PART 2: WEEKLY TRADER BATTLE & BULL/BEAR SHAREABLE WEEKLY CARD (DASHBOARD.HTML) === -->
+<dialog id="p2pWeeklyCardDlg">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <strong>🐂⚔️🐻 Weekly Battle &amp; Shareable P&amp;L Card</strong>
+    <button type="button" class="btn-o" style="padding:3px 8px;" onclick="document.getElementById('p2pWeeklyCardDlg').close()">✕</button>
+  </div>
+  <canvas id="p2pWeeklyBattleCvs" width="600" height="360" style="width:100%; border-radius:14px; border:1px solid var(--green); display:block; margin-bottom:12px;"></canvas>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="btn-g" style="flex:1;" onclick="downloadWeeklyBattleCard()">⬇️ Download Weekly Battle Card (PNG)</button>
+    <button type="button" class="btn-o" onclick="shareWeeklyBattleText()">📋 Copy Weekly Flex Text</button>
+  </div>
+</dialog>
+
+<script id="p2p-weekly-battle-engine">
+(function initWeeklyTraderBattle() {
+  // 1. Add "Weekly Battle Card" Button to Topbar & Leaderboard
+  var topRight = document.querySelector('.topbar > div:last-child');
+  if (topRight && !document.getElementById('weeklyCardTopBtn')) {
+    var btn = document.createElement('button');
+    btn.id = 'weeklyCardTopBtn';
+    btn.type = 'button';
+    btn.className = 'btn-g';
+    btn.style.cssText = 'padding:6px 11px; font-size:0.78rem;';
+    btn.textContent = '🐂 Weekly Battle Card';
+    btn.onclick = openWeeklyBattleCardModal;
+    topRight.insertBefore(btn, topRight.firstChild);
+  }
+
+  // 2. Inject Live Weekly Trader Battle Arena into Leaderboard (#v-leaderboard)
+  var lbView = document.getElementById('v-leaderboard');
+  if (lbView && !document.getElementById('p2pWeeklyBattleCard')) {
+    var battleCard = document.createElement('div');
+    battleCard.id = 'p2pWeeklyBattleCard';
+    battleCard.className = 'card';
+    battleCard.style.cssText = 'border-color:rgba(245,158,11,0.5); background:linear-gradient(145deg, rgba(16,28,42,0.95), rgba(8,13,20,0.98));';
+    battleCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>⚔️ Weekly Trader Battle Arena (7-Day Sprint)</span> <span class="tag-g" style="margin-left:8px;">LIVE SEASON</span></div>' +
+        '<button type="button" class="btn-g" style="padding:5px 12px; font-size:0.76rem;" onclick="openWeeklyBattleCardModal()">📸 Generate My Weekly Card</button>' +
+      '</div>' +
+      '<div class="g3" style="gap:10px;">' +
+        '<div class="mini" style="text-align:center; border-color:rgba(0,230,153,0.4);">' +
+          '<small>🐂 BULL SQUAD (LONG P&amp;L)</small>' +
+          '<strong id="wbBullPnl" class="win" style="font-size:1.15rem;">+$0.00</strong>' +
+        '</div>' +
+        '<div class="mini" style="text-align:center; border-color:rgba(245,158,11,0.45);">' +
+          '<small>🏆 YOUR 7-DAY BATTLE SCORE</small>' +
+          '<strong id="wbMyWeeklyPnl" class="win" style="font-size:1.15rem;">+$0.00</strong>' +
+        '</div>' +
+        '<div class="mini" style="text-align:center; border-color:rgba(255,59,107,0.4);">' +
+          '<small>🐻 BEAR SQUAD (SHORT P&amp;L)</small>' +
+          '<strong id="wbBearPnl" class="loss" style="font-size:1.15rem;">+$0.00</strong>' +
+        '</div>' +
+      '</div>';
+    lbView.insertBefore(battleCard, lbView.firstChild);
+  }
+
+  function getWeeklyStats() {
+    var weekAgo = Date.now() - 7 * 86400000;
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var weekTrades = list.filter(function(t) {
+      if (!t.dat) return true;
+      return new Date(t.dat).getTime() >= weekAgo;
+    });
+
+    var net = 0, bullPnl = 0, bearPnl = 0, wins = 0;
+    for (var i = 0; i < weekTrades.length; i++) {
+      var p = parseFloat(weekTrades[i].pnl) || 0;
+      net += p;
+      if (p > 0) wins++;
+      if (String(weekTrades[i].side || '').toLowerCase() === 'short') bearPnl += p;
+      else bullPnl += p;
+    }
+
+    var allNet = list.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var lvl = allNet >= 3000 ? 5 : (allNet >= 1500 ? 4 : (allNet >= 750 ? 3 : (allNet >= 300 ? 2 : (allNet >= 100 ? 1 : 0))));
+    var wr = weekTrades.length ? ((wins / weekTrades.length) * 100).toFixed(1) : '0.0';
+
+    if (document.getElementById('wbBullPnl')) {
+      document.getElementById('wbBullPnl').textContent = (bullPnl >= 0 ? '+$' : '-$') + Math.abs(bullPnl).toFixed(2);
+      document.getElementById('wbBullPnl').className = bullPnl >= 0 ? 'win' : 'loss';
+    }
+    if (document.getElementById('wbBearPnl')) {
+      document.getElementById('wbBearPnl').textContent = (bearPnl >= 0 ? '+$' : '-$') + Math.abs(bearPnl).toFixed(2);
+      document.getElementById('wbBearPnl').className = bearPnl >= 0 ? 'win' : 'loss';
+    }
+    if (document.getElementById('wbMyWeeklyPnl')) {
+      document.getElementById('wbMyWeeklyPnl').textContent = (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2);
+      document.getElementById('wbMyWeeklyPnl').className = net >= 0 ? 'win' : 'loss';
+    }
+
+    return { net: net, bullPnl: bullPnl, bearPnl: bearPnl, count: weekTrades.length, wr: wr, lvl: lvl };
+  }
+
+  // Draw Custom Bull & Bear Vector Silhouettes on Canvas
+  function drawBullAndBearArt(ctx) {
+    // Left Green Bull Emblem Glow
+    var bullGrad = ctx.createRadialGradient(95, 225, 10, 95, 225, 85);
+    bullGrad.addColorStop(0, 'rgba(0, 230, 153, 0.28)');
+    bullGrad.addColorStop(1, 'rgba(0, 230, 153, 0)');
+    ctx.fillStyle = bullGrad;
+    ctx.fillRect(10, 140, 170, 170);
+
+    // Bull Horns & Head Graphic
+    ctx.save();
+    ctx.strokeStyle = '#00e699';
+    ctx.fillStyle = 'rgba(0, 230, 153, 0.22)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(52, 200);
+    ctx.quadraticCurveTo(38, 170, 62, 165);
+    ctx.quadraticCurveTo(55, 185, 72, 195);
+    ctx.lineTo(108, 195);
+    ctx.quadraticCurveTo(125, 185, 118, 165);
+    ctx.quadraticCurveTo(142, 170, 128, 200);
+    ctx.lineTo(116, 238);
+    ctx.lineTo(90, 252);
+    ctx.lineTo(64, 238);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#00e699';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('🐂 BULL POWER', 48, 274);
+    ctx.restore();
+
+    // Right Red Bear Emblem Glow
+    var bearGrad = ctx.createRadialGradient(505, 225, 10, 505, 225, 85);
+    bearGrad.addColorStop(0, 'rgba(255, 59, 107, 0.28)');
+    bearGrad.addColorStop(1, 'rgba(255, 59, 107, 0)');
+    ctx.fillStyle = bearGrad;
+    ctx.fillRect(420, 140, 170, 170);
+
+    // Bear Ears & Head Graphic
+    ctx.save();
+    ctx.strokeStyle = '#ff3b6b';
+    ctx.fillStyle = 'rgba(255, 59, 107, 0.22)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(476, 184, 11, 0, Math.PI * 2);
+    ctx.arc(534, 184, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(470, 192);
+    ctx.lineTo(540, 192);
+    ctx.lineTo(546, 228);
+    ctx.lineTo(505, 252);
+    ctx.lineTo(464, 228);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ff3b6b';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('🐻 BEAR FORCE', 462, 274);
+    ctx.restore();
+  }
+
+  window.openWeeklyBattleCardModal = function() {
+    var dlg = document.getElementById('p2pWeeklyCardDlg');
+    var cvs = document.getElementById('p2pWeeklyBattleCvs');
+    if (!dlg || !cvs) return;
+
+    var st = getWeeklyStats();
+    var uName = (typeof user !== 'undefined' && user && user.name) ? user.name : 'P2P Trader';
+    var ctx = cvs.getContext('2d');
+
+    // Background Gradient
+    var bg = ctx.createLinearGradient(0, 0, 600, 360);
+    bg.addColorStop(0, '#050a10');
+    bg.addColorStop(0.5, '#0b1622');
+    bg.addColorStop(1, '#060c12');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 600, 360);
+
+    // Outer Neon Border
+    ctx.strokeStyle = st.net >= 0 ? '#00e699' : '#ff3b6b';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(8, 8, 584, 344);
+
+    // Draw Bull & Bear Illustrations
+    drawBullAndBearArt(ctx);
+
+    // Header Title & Level Badge
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚔️ WEEKLY TRADER BATTLE • LEVEL ' + st.lvl + ' TRADER', 300, 38);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(String(uName).toUpperCase(), 300, 68);
+
+    // Center Weekly Net P&L Hero Display
+    ctx.fillStyle = st.net >= 0 ? '#00e699' : '#ff3b6b';
+    ctx.font = 'bold 50px monospace';
+    ctx.fillText((st.net >= 0 ? '+$' : '-$') + Math.abs(st.net).toFixed(2), 300, 145);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('7-DAY WIN RATE: ' + st.wr + '%   |   TRADES: ' + st.count, 300, 182);
+
+    // Bottom Site Watermark Strip
+    ctx.fillStyle = 'rgba(0, 230, 153, 0.14)';
+    ctx.fillRect(10, 308, 580, 42);
+    ctx.fillStyle = '#00e699';
+    ctx.font = 'bold 14px monospace';
+    ctx.fillText('⚡ VERIFIED BY P2P FX TERMINAL  •  P2PFXTERMINAL.COM', 300, 334);
+
+    ctx.textAlign = 'left';
+    dlg.showModal();
+  };
+
+  window.downloadWeeklyBattleCard = function() {
+    var cvs = document.getElementById('p2pWeeklyBattleCvs');
+    if (!cvs) return;
+    var a = document.createElement('a');
+    a.download = 'P2P-FX-Weekly-Battle-Card.png';
+    a.href = cvs.toDataURL('image/png');
+    a.click();
+  };
+
+  window.shareWeeklyBattleText = function() {
+    var st = getWeeklyStats();
+    var msg = '🐂⚔️🐻 *P2P FX Terminal — Weekly Trader Battle*\n' +
+              '🏆 Trader Level: Level ' + st.lvl + '\n' +
+              '💰 Weekly Net P&L: ' + (st.net >= 0 ? '+$' : '-$') + Math.abs(st.net).toFixed(2) + '\n' +
+              '🎯 Win Rate: ' + st.wr + '% (' + st.count + ' trades)\n' +
+              '⚡ Tracked & Verified on P2P FX Terminal';
+    navigator.clipboard.writeText(msg);
+    alert('Weekly Battle stats copied! Share on WhatsApp, Telegram, or X.');
+  };
+
+  var prevRender = window.renderAll;
+  window.renderAll = function() {
+if (typeof prevRender === 'function') prevRender();
+getWeeklyStats();
+};
+getWeeklyStats();
+})();
+</script>
 </body>
 </html>
