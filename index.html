@@ -937,5 +937,67 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
   });
 })();
 </script>
+  
+  <!-- === P2P FX TERMINAL: LIVE CONTACT FORM EMAILJS DELIVERY === -->
+<script id="p2p-contact-form-delivery">
+(function wireContactFormDelivery() {
+  var contactForm = document.querySelector('#contact form.contact-form-box');
+  if (!contactForm) return;
+
+  var EMAILJS_PUBLIC_KEY = 'ovm_wHPnH-QlyxZfN';
+  var EMAILJS_SERVICE_ID = 'service_jhrexhn';
+  var EMAILJS_TEMPLATE_ID = 'template_nvk725d';
+
+  contactForm.onsubmit = async function(e) {
+    e.preventDefault();
+    var inputs = contactForm.querySelectorAll('input, textarea');
+    var senderName = inputs[0] ? inputs[0].value.trim() : '';
+    var senderEmail = inputs[1] ? inputs[1].value.trim() : '';
+    var messageBody = inputs[2] ? inputs[2].value.trim() : '';
+
+    if (!senderName || !senderEmail || !messageBody) return;
+
+    var btn = contactForm.querySelector('button[type="submit"]');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '⏳ Sending Message...';
+    }
+
+    try {
+      var apiUrl = ['https://', 'api.', 'emailjs.com', '/api/v1.0/email/send'].join('');
+      var res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: EMAILJS_SERVICE_ID,
+          template_id: EMAILJS_TEMPLATE_ID,
+          user_id: EMAILJS_PUBLIC_KEY,
+          template_params: {
+            email: 'pipetoprofit@gmail.com',
+            from_name: senderName,
+            reply_to: senderEmail,
+            otp_code: 'SUPPORT INQUIRY',
+            time: 'From: ' + senderName + ' (' + senderEmail + ') — Message: ' + messageBody
+          }
+        })
+      });
+
+      if (!res.ok) throw new Error('Email service busy');
+
+      alert('✅ Message sent to pipetoprofit@gmail.com! Our team will reply to ' + senderEmail + ' shortly.');
+      contactForm.reset();
+    } catch (err) {
+      // Fallback: Open pre-filled WhatsApp message to +91 7506532473 so no inquiry is ever lost
+      var waText = encodeURIComponent('Hi P2P FX Terminal,\nName: ' + senderName + '\nEmail: ' + senderEmail + '\nMessage: ' + messageBody);
+      window.open('https://wa.me' + waText, '_blank', 'noopener');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Send Message →';
+      }
+    }
+  };
+})();
+</script>
 </body>
 </html>
