@@ -9670,12 +9670,7 @@ function handleUpiPayClick() {
     }
 
     body.innerHTML = data.withdrawals.map(function(w) {
-      return '<tr>' +
-        '<td>' + (w.date || '') + '</td>' +
-        '<td class="loss">-$' + Number(w.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td>' +
-        '<td>' + String(w.note || '').replace(/</g, '&lt;') + '</td>' +
-        '<td><button type="button" class="btn-o" style="padding:3px 8px; font-size:0.72rem; color:var(--red);" onclick="deleteWithdrawalRecord(' + w.id + ')">Delete</button></td>' +
-      '</tr>';
+      return '<tr><td>' + (w.date || '') + '</td><td class="loss">-$' + Number(w.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td>' + String(w.note || '').replace(/</g, '&lt;') + '</td><td><button type="button" class="btn-o" style="padding:3px 8px; font-size:0.72rem; color:var(--red);" onclick="deleteWithdrawalRecord(' + w.id + ')">Delete</button></td></tr>';
     }).join('');
   };
 
@@ -9732,8 +9727,7 @@ function handleUpiPayClick() {
 
       var emailEl = document.getElementById('admUsrEmail');
       if (emailEl) {
-        emailEl.innerHTML = sel.value +
-          '<br><small style="color:var(--cyan); font-weight:700;">Joined: ' + createdStr + ' • Init: $' + initAmt + ' • Withdrawn: $' + wdTotal.toFixed(0) + '</small>';
+        emailEl.innerHTML = sel.value + '<br><small style="color:var(--cyan); font-weight:700;">Joined: ' + createdStr + ' • Init: $' + initAmt + ' • Withdrawn: $' + wdTotal.toFixed(0) + '</small>';
       }
     } catch (e) {}
   };
