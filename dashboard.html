@@ -9784,31 +9784,51 @@ function handleUpiPayClick() {
   });
 })();
 </script>
-  <script id="p2p-stop-sidebar-bounce">
-(function stopSidebarScrollBounce() {
+ <script id="p2p-fix-admin-and-signout">
+(function fixAdminAndSignOut() {
   var BOTH_ADMINS = ['shahnurishafee@gmail.com', 'pipetoprofit@gmail.com'];
+
+  // 1. Force Sign Out to work 100% reliably everywhere (Sidebar, Settings, Mobile App)
+  window.logout = function() {
+    try {
+      sessionStorage.clear();
+      localStorage.removeItem('p2p_fx_session');
+    } catch (e) {}
+    window.location.replace('auth.html');
+  };
+
   var em = '';
   try {
     var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
     em = (s && s.email) ? String(s.email).trim().toLowerCase() : '';
   } catch (e) {}
 
-  // Clear all background 600ms/650ms intervals that were toggling the Admin button
+  // 2. Stop all conflicting 600ms/650ms intervals that were hiding #v-admin and bouncing the sidebar
   var highestId = window.setInterval(function() {}, 999999);
   for (var i = 1; i <= highestId; i++) {
     window.clearInterval(i);
   }
 
-  // Re-attach ONLY the safe 1-second live clocks (Topbar + Killzone Radar + Demo Tick)
+  // Re-attach ONLY the safe live clocks & market price feeds
   if (typeof startClock === 'function') setInterval(startClock, 1000);
   if (typeof syncRealDemoPrices === 'function') setInterval(syncRealDemoPrices, 2000);
   if (typeof tickDemoMarket === 'function') setInterval(tickDemoMarket, 1000);
 
-  // Permanently place the Admin Panel button once (no repeated DOM removal/insertion)
-  if (BOTH_ADMINS.indexOf(em) !== -1 && !document.getElementById('navAdminBtn')) {
+  // 3. Grant full Admin & Pro access to BOTH admins permanently
+  if (BOTH_ADMINS.indexOf(em) !== -1) {
+    window.isAdmin = true;
+    window.isPro = true;
+    window.hasActiveProAccess = function() { return true; };
+
+    var tag = document.getElementById('trialTag');
+    if (tag) { tag.textContent = '👑 ELITE ADMIN'; tag.className = 'tag-g'; }
+    var setTag = document.getElementById('setPlanTag');
+    if (setTag) { setTag.textContent = '👑 ELITE ADMIN'; setTag.className = 'tag-g'; }
+
+    // Ensure Admin Panel sidebar button is mounted once
     var signOutBtn = document.querySelector('button[onclick*="logout"]');
     var sb = signOutBtn ? signOutBtn.parentNode : document.querySelector('aside.sidebar');
-    if (sb) {
+    if (sb && !document.getElementById('navAdminBtn')) {
       var btn = document.createElement('button');
       btn.id = 'navAdminBtn';
       btn.className = 'nav-btn';
@@ -9817,6 +9837,56 @@ function handleUpiPayClick() {
       btn.onclick = function() { if (typeof go === 'function') go('admin', btn); };
       if (signOutBtn) sb.insertBefore(btn, signOutBtn);
       else sb.appendChild(btn);
+    }
+
+    // Ensure #v-admin section is visible and populated
+    var adminSec = document.getElementById('v-admin');
+    if (!adminSec) {
+      var refView = document.querySelector('section.view');
+      if (refView && refView.parentNode) {
+        adminSec = document.createElement('section');
+        adminSec.id = 'v-admin';
+        adminSec.className = 'view';
+        refView.parentNode.appendChild(adminSec);
+      }
+    }
+    if (adminSec) {
+      adminSec.style.removeProperty('display');
+      if (!document.getElementById('adminInspectorCard')) {
+        var card = document.createElement('div');
+        card.id = 'adminInspectorCard';
+        card.className = 'card';
+        card.style.cssText = 'border:1px solid var(--green);';
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">' +
+            '<div>' +
+              '<h3 style="margin:0 0 4px 0;">🛡️ Admin User Stats Filter</h3>' +
+              '<small style="color:var(--muted);">Select a signed-up user to view summary stats &amp; subscription controls:</small>' +
+            '</div>' +
+            '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+              '<select id="adminUserFilter" onchange="loadSelectedUserStats()" style="width:auto; min-width:260px; margin:0; padding:7px 10px;">' +
+                '<option value="">-- Select a User --</option>' +
+              '</select>' +
+              '<button type="button" class="btn-g" style="padding:7px 12px; font-size:0.78rem;" onclick="refreshAdminUserDropdown()">↻ Load Users</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="adminSelectedUserBox" style="display:none; padding-top:12px; border-top:1px solid var(--border);">' +
+            '<div class="g4" style="margin-bottom:0;">' +
+              '<div class="mini"><small>SELECTED USER</small><strong id="admUsrEmail">—</strong></div>' +
+              '<div class="mini"><small>TOTAL TRADES</small><strong id="admUsrTrades">0</strong></div>' +
+              '<div class="mini"><small>WIN RATE</small><strong id="admUsrWinRate">0%</strong></div>' +
+              '<div class="mini"><small>NET P&amp;L</small><strong id="admUsrPnl">$0.00</strong></div>' +
+            '</div>' +
+            '<div id="adminPlanGrantBar" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); align-items:center;">' +
+              '<small style="color:var(--muted); font-weight:700;">SUBSCRIPTION CONTROL:</small>' +
+              '<button type="button" class="btn-g" style="padding:6px 12px; font-size:0.76rem;" onclick="adminGrantUserPlan(\'pro\')">⭐ Activate Pro (30d)</button>' +
+              '<button type="button" class="btn-r" style="padding:6px 12px; font-size:0.76rem;" onclick="adminGrantUserPlan(\'elite\')">👑 Activate Elite (30d)</button>' +
+              '<button type="button" class="btn-o" style="padding:6px 12px; font-size:0.76rem;" onclick="adminGrantUserPlan(\'free\')">Reset to Free</button>' +
+            '</div>' +
+          '</div>';
+        adminSec.appendChild(card);
+        if (typeof refreshAdminUserDropdown === 'function') refreshAdminUserDropdown();
+      }
     }
   }
 })();
