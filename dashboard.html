@@ -718,160 +718,279 @@ border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
     });
   }
 </script>
-<!-- === P2P FX TERMINAL: STANDALONE MOBILE APP RPG UI (ZERO WEBSITE IMPACT) === -->
-<style id="p2p-app-arena-css">
- <!-- === P2P FX TERMINAL: STANDALONE MOBILE APP RPG UI (ZERO WEBSITE IMPACT) === -->
+ <!-- === P2P FX TERMINAL: EXACT MOBILE APP GAMING ARENA UI (ZERO WEBSITE IMPACT) === -->
 <style id="p2p-app-arena-css">
 @media (display-mode: standalone) {
   body {
     background:
-      radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.34), transparent 55%),
-      radial-gradient(circle at 85% 22%, rgba(245, 158, 11, 0.2), transparent 50%),
-      linear-gradient(180deg, #0b071e 0%, #060412 100%) !important;
+      radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.38), transparent 52%),
+      radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.22), transparent 48%),
+      linear-gradient(180deg, #0d0826 0%, #060414 100%) !important;
     padding-bottom: 88px !important;
   }
 
-  /* Royal Indigo & Gold Card Frames */
-  .card, .mini {
-    background: linear-gradient(165deg, rgba(24, 17, 56, 0.94) 0%, rgba(12, 9, 32, 0.98) 100%) !important;
-    border: 1px solid rgba(139, 92, 246, 0.45) !important;
-    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  /* Hide web-only top clutter in standalone mobile app */
+  .topbar, #p2pKillzoneBar, #p2pRpgHudCard, #p2pQuestsRoadmapRow, #dashStreakStrip, #p2pHabitRecoveryRow {
+    display: none !important;
   }
 
-  /* App-Only RPG Player Hero Card (Uses P2P FX Terminal Name) */
-  #p2pAppArenaHero {
-    background:
-      radial-gradient(circle at 82% 35%, rgba(245, 158, 11, 0.24), transparent 55%),
-      linear-gradient(135deg, #1c1245 0%, #0e0929 100%);
-    border: 1.5px solid #fbbf24;
-    border-radius: 18px;
-    padding: 14px;
-    margin-bottom: 14px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 22px rgba(251, 191, 36, 0.18);
+  /* Royal Indigo & Gold Card Borders */
+  .card, .mini {
+    background: linear-gradient(165deg, rgba(26, 18, 64, 0.95) 0%, rgba(13, 9, 36, 0.98) 100%) !important;
+    border: 1px solid rgba(139, 92, 246, 0.5) !important;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
   }
-  .arena-top-row {
+
+  /* 1. Top App Header + Player Hero Banner */
+  #p2pMobileRoyaleWrap {
+    display: block !important;
+    padding-top: env(safe-area-inset-top, 6px);
+  }
+  .mra-topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
   }
-  .arena-brand {
+  .mra-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 900;
-    font-size: 0.92rem;
-    letter-spacing: 0.04em;
-    color: #f8fafc;
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    background: linear-gradient(180deg, #fffbeb 0%, #fbbf24 55%, #d97706 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(245, 158, 11, 0.35));
+  }
+  .mra-coins {
     display: flex;
     align-items: center;
     gap: 6px;
-  }
-  .arena-brand span {
-    background: linear-gradient(90deg, #fde047, #00e699);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .arena-coin-pill {
-    background: rgba(9, 6, 24, 0.88);
-    border: 1px solid #fbbf24;
+    background: rgba(11, 7, 30, 0.9);
+    border: 1.5px solid #fbbf24;
+    border-radius: 10px;
+    padding: 4px 8px;
     color: #fde047;
-    padding: 4px 10px;
-    border-radius: 999px;
     font-family: 'JetBrains Mono', monospace;
     font-weight: 800;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }
-  .arena-player-row {
+  .mra-plus-btn {
+    background: linear-gradient(180deg, #fde047, #d97706);
+    color: #090514;
+    border: none;
+    border-radius: 6px;
+    width: 22px;
+    height: 22px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  /* Player Profile + Charging Bull Stage */
+  .mra-hero-card {
+    background:
+      radial-gradient(circle at 78% 45%, rgba(245, 158, 11, 0.28), transparent 55%),
+      linear-gradient(135deg, #211454 0%, #100930 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.65);
+    border-radius: 18px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  }
+  .mra-hero-flex {
     display: flex;
     align-items: center;
     gap: 12px;
+    position: relative;
+    z-index: 2;
   }
-  .arena-avatar-ring {
-    width: 58px;
-    height: 58px;
+  .mra-av-ring {
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     padding: 3px;
-    background: linear-gradient(135deg, #fde047, #ea580c);
-    box-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
+    background: linear-gradient(135deg, #fde047, #f59e0b, #7c3aed);
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
     flex-shrink: 0;
   }
-  .arena-avatar-inner {
+  .mra-av-inner {
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: #140d36;
+    background: radial-gradient(circle, #2e1d6e, #120b33);
     display: grid;
     place-items: center;
-    font-size: 1.55rem;
+    font-size: 1.75rem;
   }
-  .arena-rank-pill {
-    display: inline-block;
-    background: linear-gradient(90deg, #f59e0b, #d97706);
-    color: #090514;
-    font-weight: 900;
+  .mra-rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: linear-gradient(90deg, #f59e0b, #b45309);
+    color: #fffbeb;
+    border: 1px solid #fde047;
     font-size: 0.68rem;
+    font-weight: 900;
     padding: 2px 8px;
     border-radius: 6px;
-    margin-right: 6px;
   }
-  .arena-xp-bar {
-    height: 9px;
-    background: #070414;
-    border: 1px solid rgba(251, 191, 36, 0.4);
+  .mra-xp-track {
+    height: 10px;
+    background: #070417;
+    border: 1px solid rgba(251, 191, 36, 0.55);
     border-radius: 999px;
     overflow: hidden;
     margin-top: 6px;
   }
-  .arena-xp-fill {
+  .mra-xp-fill {
     height: 100%;
-    background: linear-gradient(90deg, #f59e0b, #fde047);
+    background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
     transition: width 0.4s ease;
   }
 
-  /* 5-Shield Achievement Badges */
-  .arena-shields {
+  /* 2. Asymmetric 2-Column Gaming KPI Bento Grid */
+  .mra-kpi-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mra-pnl-hero {
+    background: linear-gradient(165deg, #1b1548 0%, #0e0a2c 100%);
+    border: 1.5px solid #38bdf8;
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.22);
+  }
+  .mra-right-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mra-stat-tile {
+    background: linear-gradient(165deg, #1c144a 0%, #0f0a2e 100%);
+    border: 1px solid rgba(139, 92, 246, 0.55);
+    border-radius: 14px;
+    padding: 9px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .mra-stat-tile small {
+    font-size: 0.62rem;
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+  .mra-stat-tile strong {
+    font-size: 1.02rem;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+
+  /* 3. Daily Missions Panel with "Completed" / "Go Now >" Pills */
+  .mra-panel {
+    background: linear-gradient(165deg, #1a1245 0%, #0d0829 100%);
+    border: 1.5px solid rgba(139, 92, 246, 0.55);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .mra-panel-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: #fde047;
+  }
+  .mra-quest-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(9, 6, 26, 0.88);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+  }
+  .mra-quest-btn-done {
+    background: linear-gradient(180deg, #10b981, #047857);
+    color: #fff;
+    border: 1px solid #6ee7b7;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .mra-quest-btn-go {
+    background: linear-gradient(180deg, #8b5cf6, #5b21b6);
+    color: #fff;
+    border: 1px solid #c4b5fd;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 4. 5-Shield Achievements Strip */
+  .mra-shields-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px;
-    margin-top: 8px;
   }
-  .arena-shield-item {
-    background: rgba(10, 7, 28, 0.92);
-    border: 1px solid rgba(139, 92, 246, 0.4);
+  .mra-shield {
+    background: rgba(10, 7, 28, 0.95);
+    border: 1px solid rgba(139, 92, 246, 0.45);
     border-radius: 12px;
-    padding: 8px 4px;
+    padding: 8px 3px;
     text-align: center;
   }
-  .arena-shield-item.active {
+  .mra-shield.unlocked {
     border-color: #fbbf24;
-    box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.3);
   }
-  .arena-shield-item.locked {
+  .mra-shield.locked {
     opacity: 0.42;
     filter: grayscale(0.8);
   }
 
-  /* 5-Tab Arena Bottom Bar */
+  /* 5. Bottom Crown Arena Navigation Bar */
   .app-bottom-nav {
-    background: linear-gradient(180deg, #160e3b 0%, #0b0721 100%) !important;
-    border-top: 1.5px solid rgba(251, 191, 36, 0.45) !important;
-    height: 72px !important;
+    background: linear-gradient(180deg, #1a1047 0%, #0b0624 100%) !important;
+    border-top: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+    height: 74px !important;
   }
   .app-bottom-nav button {
-    color: #9b8ec7 !important;
+    color: #a799d4 !important;
   }
   .app-bottom-nav button.active {
     color: #fde047 !important;
   }
-  .app-bottom-nav button.active .ico-wrap {
-    background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(139, 92, 246, 0.35)) !important;
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.35) !important;
-  }
   .app-bottom-nav button[data-key="arena"] .ico-wrap {
-    background: linear-gradient(135deg, #f59e0b, #d97706) !important;
-    color: #0b0721 !important;
-    width: 48px !important;
-    height: 34px !important;
-    margin-top: -10px;
-    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.55) !important;
+    background: linear-gradient(180deg, #fde047, #d97706) !important;
+    color: #0b0624 !important;
+    width: 50px !important;
+    height: 36px !important;
+    margin-top: -12px;
+    border: 1.5px solid #fffbeb;
+    box-shadow: 0 4px 18px rgba(245, 158, 11, 0.65) !important;
   }
 }
 </style>
@@ -10847,12 +10966,13 @@ getWeeklyStats();
 })();
 </script>
   <!-- === P2P FX TERMINAL: STANDALONE MOBILE APP ENGINE (ZERO WEBSITE IMPACT) === -->
+<!-- === P2P FX TERMINAL: EXACT MOBILE APP GAMING ARENA ENGINE (ZERO WEBSITE IMPACT) === -->
 <script id="p2p-app-arena-engine">
-(function initP2PAppArenaMode() {
+(function initExactMobileArenaLayout() {
   var isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches;
-  if (!isStandaloneApp) return; // Exits immediately on website so site stays 100% untouched
+  if (!isStandaloneApp) return; // Zero impact on website
 
-  // 1. Upgrade Bottom Navigation Bar (Home, Journal, Arena, Stats, More)
+  // 1. Configure 5-Tab Bottom Bar (Home, Journal, Arena, Stats, More)
   var bottomNav = document.getElementById('appBottomNav');
   if (bottomNav) {
     bottomNav.innerHTML =
@@ -10873,106 +10993,186 @@ getWeeklyStats();
       '</button>';
   }
 
-  // 2. Inject P2P FX Terminal Player Hero & Shield Achievements into Mobile App Overview
+  // 2. Build the Exact Asymmetric Gaming Dashboard Layout inside #v-dashboard
   var dashView = document.getElementById('v-dashboard');
-  if (dashView && !document.getElementById('p2pAppArenaHero')) {
+  if (dashView && !document.getElementById('p2pMobileRoyaleWrap')) {
     var uName = (typeof user !== 'undefined' && user && user.name) ? user.name : 'Trader';
-    var hero = document.createElement('div');
-    hero.id = 'p2pAppArenaHero';
-    hero.innerHTML =
-      '<div class="arena-top-row">' +
-        '<div class="arena-brand">👑 <span>P2P FX TERMINAL</span></div>' +
-        '<div id="arenaXpCoins" class="arena-coin-pill">🪙 0 XP</div>' +
-      '</div>' +
-      '<div class="arena-player-row">' +
-        '<div class="arena-avatar-ring"><div class="arena-avatar-inner">🐂</div></div>' +
-        '<div style="flex:1;">' +
-          '<div style="display:flex; align-items:center; justify-content:space-between;">' +
-            '<strong style="font-size:1.05rem; color:#fff;">' + uName + '</strong>' +
-            '<span id="arenaLvlTxt" style="color:#fde047; font-weight:900; font-size:0.84rem;">Level 0</span>' +
-          '</div>' +
-          '<div style="margin-top:3px;">' +
-            '<span id="arenaTierBadge" class="arena-rank-pill">⭐ CADET</span>' +
-            '<small id="arenaNextLvlHint" style="color:#cbd5e1; font-size:0.72rem;">$100 profit to Level 1</small>' +
-          '</div>' +
-          '<div class="arena-xp-bar"><div id="arenaXpFill" class="arena-xp-fill" style="width:10%;"></div></div>' +
+    var wrap = document.createElement('div');
+    wrap.id = 'p2pMobileRoyaleWrap';
+    wrap.innerHTML =
+      // Top Logo + XP Coin Counter + Quick "+" Add Trade Button
+      '<div class="mra-topbar">' +
+        '<div class="mra-logo">👑 P2P FX TERMINAL</div>' +
+        '<div style="display:flex; align-items:center; gap:6px;">' +
+          '<div class="mra-coins"><span id="mraXpVal">🪙 0</span><button type="button" class="mra-plus-btn" onclick="document.getElementById(\'tradeDlg\').showModal()" title="Add Trade">+</button></div>' +
+          '<button type="button" class="btn-o" style="padding:5px 8px; border-color:#fbbf24; color:#fde047;" onclick="appNav(\'settings\')">⚙️</button>' +
         '</div>' +
       '</div>' +
-      '<div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1);">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem; color:#fde047; font-weight:800;">' +
-          '<span>🏆 ACHIEVEMENTS &amp; PERKS</span>' +
-          '<span id="arenaShieldCount">0 / 5 UNLOCKED</span>' +
+
+      // Hero Player Banner with Charging Bull Artwork
+      '<div class="mra-hero-card">' +
+        '<div class="mra-hero-flex">' +
+          '<div class="mra-av-ring"><div class="mra-av-inner">🧑‍💻</div></div>' +
+          '<div style="flex:1; min-width:0;">' +
+            '<div style="font-size:1.08rem; font-weight:900; color:#fff;">' + uName + '</div>' +
+            '<div style="margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+              '<span id="mraTierPill" class="mra-rank-badge">⭐ CADET</span>' +
+              '<span id="mraLevelLabel" style="font-weight:900; color:#fde047; font-size:0.88rem;">Level 0</span>' +
+            '</div>' +
+            '<div class="mra-xp-track"><div id="mraXpBarFill" class="mra-xp-fill" style="width:12%;"></div></div>' +
+            '<div id="mraXpSubText" style="text-align:right; font-size:0.66rem; color:#fde047; font-family:monospace; margin-top:3px;">$0 / $100 to Level 1</div>' +
+          '</div>' +
+          // Charging Bull Vector Art on Right
+          '<svg viewBox="0 0 130 95" style="width:86px; height:66px; flex-shrink:0;">' +
+            '<path d="M16,74 L28,44 L62,32 L90,42 L108,34 L116,52 L98,64 L106,88 L90,88 L80,68 L42,70 L32,90 L18,90 Z" fill="#f59e0b" stroke="#fde047" stroke-width="2"/>' +
+            '<path d="M104,36 Q118,16 128,20" fill="none" stroke="#fffbeb" stroke-width="3.5" stroke-linecap="round"/>' +
+          '</svg>' +
         '</div>' +
-        '<div id="arenaShieldsRow" class="arena-shields"></div>' +
+      '</div>' +
+
+      // Asymmetric 2-Column KPI Bento Grid (Left Tall P&L Card + Right 2x2 Grid)
+      '<div class="mra-kpi-grid">' +
+        '<div class="mra-pnl-hero">' +
+          '<div>' +
+            '<small style="color:#cbd5e1; font-weight:700; font-size:0.74rem;">Net Realized P&amp;L</small>' +
+            '<div id="mraHeroPnl" class="win" style="font-size:1.45rem; font-weight:900; font-family:monospace; margin:4px 0;">+$0.00</div>' +
+            '<small id="mraHeroSub" style="color:#00e699; font-weight:700; font-size:0.72rem;">$100 = Level 1</small>' +
+          '</div>' +
+          '<svg viewBox="0 0 140 42" style="width:100%; height:38px; margin:6px 0;">' +
+            '<path d="M2,36 L26,28 L52,32 L78,18 L106,22 L138,6" fill="none" stroke="#00e699" stroke-width="2.5" stroke-linecap="round"/>' +
+          '</svg>' +
+          '<div style="background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.45); border-radius:8px; padding:4px 8px; font-size:0.68rem; color:#fde047; font-weight:800; text-align:center;">🏆 Great Trade Day!</div>' +
+        '</div>' +
+
+        '<div class="mra-right-2x2">' +
+          '<div class="mra-stat-tile"><small>🎯 Win Rate</small><strong id="mraWinRate">0%</strong><small id="mraWinFrac" style="color:#a799d4;">(0/0)</small></div>' +
+          '<div class="mra-stat-tile"><small>📊 Total Trades</small><strong id="mraTotalTrades">0</strong><small style="color:#38bdf8;">Cloud Synced</small></div>' +
+          '<div class="mra-stat-tile"><small>🛡️ Risk Score</small><strong id="mraRiskScore" class="win">100/100</strong><small style="color:#00e699;">Disciplined</small></div>' +
+          '<div class="mra-stat-tile"><small>🔥 Streak</small><strong id="mraStreak">0 Days</strong><small style="color:#fbbf24;">Active</small></div>' +
+        '</div>' +
+      '</div>' +
+
+      // Daily Missions Card with "Completed" & "Go Now >" Action Buttons
+      '<div class="mra-panel">' +
+        '<div class="mra-panel-hdr">' +
+          '<span>🚩 Daily Missions</span>' +
+          '<span id="mraResetClock" style="font-size:0.68rem; color:#cbd5e1; font-family:monospace;">⏱ Daily Quests</span>' +
+        '</div>' +
+        '<div id="mraMissionsContainer"></div>' +
+      '</div>' +
+
+      // 5-Shield Achievements Bar
+      '<div class="mra-panel" style="margin-bottom:14px;">' +
+        '<div class="mra-panel-hdr">' +
+          '<span>🏆 Achievements</span>' +
+          '<span onclick="appNav(\'leaderboard\')" style="font-size:0.72rem; color:#fde047; cursor:pointer;">Arena →</span>' +
+        '</div>' +
+        '<div id="mraAchievementsRow" class="mra-shields-grid"></div>' +
       '</div>';
 
-    dashView.insertBefore(hero, dashView.firstChild);
+    dashView.insertBefore(wrap, dashView.firstChild);
   }
 
-  function syncAppArenaHud() {
-    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
-    var netPnl = list.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
-    var wins = list.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; }).length;
-    var disc = list.filter(function(t) {
+  function refreshExactMobileArena() {
+    var all = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : [];
+    var closed = all.filter(function(t) { return !t.open; });
+    var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
+    var netPnl = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var disc = closed.filter(function(t) {
       var e = String(t.emo || '').toLowerCase();
       return e === 'disciplined' || e === 'confident';
     }).length;
 
-    var xp = Math.max(0, Math.round(netPnl * 10)) + (list.length * 25) + (disc * 35);
-    var tiers = [
-      { lvl: 0, req: 0,    name: 'CADET',      next: 100 },
-      { lvl: 1, req: 100,  name: 'BRONZE I',   next: 300 },
-      { lvl: 2, req: 300,  name: 'SILVER II',  next: 750 },
-      { lvl: 3, req: 750,  name: 'GOLD I',     next: 1500 },
-      { lvl: 4, req: 1500, name: 'GOLD II',    next: 3000 },
-      { lvl: 5, req: 3000, name: 'BULL KING',  next: null }
+    var xp = Math.max(0, Math.round(netPnl * 10)) + (closed.length * 25) + (disc * 35);
+    var levels = [
+      { lvl: 0, min: 0,    name: 'CADET',     next: 100 },
+      { lvl: 1, min: 100,  name: 'BRONZE I',  next: 300 },
+      { lvl: 2, min: 300,  name: 'SILVER II', next: 750 },
+      { lvl: 3, min: 750,  name: 'GOLD I',    next: 1500 },
+      { lvl: 4, min: 1500, name: 'GOLD II',   next: 3000 },
+      { lvl: 5, min: 3000, name: 'BULL KING', next: null }
     ];
-
-    var cur = tiers[0];
-    for (var i = tiers.length - 1; i >= 0; i--) {
-      if (netPnl >= tiers[i].req) { cur = tiers[i]; break; }
+    var cur = levels[0];
+    for (var i = levels.length - 1; i >= 0; i--) {
+      if (netPnl >= levels[i].min) { cur = levels[i]; break; }
     }
 
-    var pct = cur.next ? Math.max(8, Math.min(100, ((Math.max(0, netPnl) - cur.req) / (cur.next - cur.req)) * 100)) : 100;
-    if (document.getElementById('arenaXpCoins')) document.getElementById('arenaXpCoins').textContent = '🪙 ' + xp.toLocaleString() + ' XP';
-    if (document.getElementById('arenaLvlTxt')) document.getElementById('arenaLvlTxt').textContent = 'Level ' + cur.lvl;
-    if (document.getElementById('arenaTierBadge')) document.getElementById('arenaTierBadge').textContent = '⭐ ' + cur.name;
-    if (document.getElementById('arenaXpFill')) document.getElementById('arenaXpFill').style.width = pct + '%';
-    if (document.getElementById('arenaNextLvlHint')) {
-      document.getElementById('arenaNextLvlHint').textContent = cur.next
-        ? '$' + Math.max(0, cur.next - netPnl).toFixed(0) + ' profit to Level ' + (cur.lvl + 1)
-        : '👑 Max Prestige Rank';
+    var pct = cur.next ? Math.max(8, Math.min(100, ((Math.max(0, netPnl) - cur.min) / (cur.next - cur.min)) * 100)) : 100;
+    if (document.getElementById('mraXpVal')) document.getElementById('mraXpVal').textContent = '🪙 ' + xp.toLocaleString();
+    if (document.getElementById('mraTierPill')) document.getElementById('mraTierPill').textContent = '⭐ ' + cur.name;
+    if (document.getElementById('mraLevelLabel')) document.getElementById('mraLevelLabel').textContent = 'Level ' + cur.lvl;
+    if (document.getElementById('mraXpBarFill')) document.getElementById('mraXpBarFill').style.width = pct + '%';
+    if (document.getElementById('mraXpSubText')) {
+      document.getElementById('mraXpSubText').textContent = cur.next
+        ? '$' + Math.max(0, netPnl).toFixed(0) + ' / $' + cur.next + ' to Level ' + (cur.lvl + 1)
+        : 'MAX LEVEL ACHIEVED';
     }
 
-    var shields = [
-      { ico: '📊', lbl: 'Disciplined', ok: disc >= 1 },
-      { ico: '👑', lbl: '$100 Lvl 1',  ok: netPnl >= 100 },
-      { ico: '🛡️', lbl: 'Risk Master', ok: list.some(function(t) { return parseFloat(t.sl) > 0; }) },
-      { ico: '🔥', lbl: '3+ Wins',     ok: wins >= 3 },
-      { ico: '🐂', lbl: 'Bull Whale',  ok: netPnl >= 1000 }
-    ];
-    var unlocked = shields.filter(function(s) { return s.ok; }).length;
-    if (document.getElementById('arenaShieldCount')) document.getElementById('arenaShieldCount').textContent = unlocked + ' / 5 UNLOCKED';
-
-    var sBox = document.getElementById('arenaShieldsRow');
-    if (sBox) {
-      sBox.innerHTML = shields.map(function(s) {
-        return '<div class="arena-shield-item ' + (s.ok ? 'active' : 'locked') + '">' +
-          '<div style="font-size:1.25rem;">' + s.ico + '</div>' +
-          '<div style="font-size:0.62rem; font-weight:700; color:#e2e8f0; margin-top:3px;">' + s.lbl + '</div>' +
-        '</div>';
-      }).join('');
+    // Update Hero P&L & 2x2 Stats
+    var pnlEl = document.getElementById('mraHeroPnl');
+    if (pnlEl) {
+      pnlEl.textContent = (netPnl >= 0 ? '+$' : '-$') + Math.abs(netPnl).toFixed(2);
+      pnlEl.className = netPnl >= 0 ? 'win' : 'loss';
     }
-  }
+    var wr = closed.length ? Math.round((wins.length / closed.length) * 100) : 0;
+    if (document.getElementById('mraWinRate')) document.getElementById('mraWinRate').textContent = wr + '%';
+    if (document.getElementById('mraWinFrac')) document.getElementById('mraWinFrac').textContent = '(' + wins.length + '/' + closed.length + ')';
+    if (document.getElementById('mraTotalTrades')) document.getElementById('mraTotalTrades').textContent = String(all.length);
+    var rScore = closed.length ? Math.round((disc / closed.length) * 100) : 100;
+    if (document.getElementById('mraRiskScore')) document.getElementById('mraRiskScore').textContent = rScore + '/100';
+    var uniqueDays = {};
+    closed.forEach(function(t) { if (t.dat) uniqueDays[t.dat] = 1; });
+    if (document.getElementById('mraStreak')) document.getElementById('mraStreak').textContent = Object.keys(uniqueDays).length + ' Days';
 
-  var prevRenderArena = window.renderAll;
-  window.renderAll = function() {
-    if (typeof prevRenderArena === 'function') prevRenderArena();
-    syncAppArenaHud();
-  };
-
-  syncAppArenaHud();
-  setTimeout(syncAppArenaHud, 600);
+    // Daily Missions with Interactive "Go Now >" Buttons
+    var todayStr = new Date().toISOString().slice(0, 10);
+    var todayList = all.filter(function(t) { return t.dat === todayStr; });
+    var m1 = todayList.some(function(t) { return parseFloat(t.sl) > 0; });
+var m2 = todayList.some(function(t) { return (t.not || '').trim().length >= 5; });
+var m3 = todayList.length >= 1 && todayList.length <= 5;
+var quests = [
+{ txt: 'Follow Stop Loss in Trades', xp: '+500 XP', done: m1, action: "document.getElementById('tradeDlg').showModal()" },
+{ txt: 'Complete Trading Journal',   xp: '+500 XP', done: m2, action: "appNav('journal')" },
+{ txt: 'Log 1–5 Disciplined Trades', xp: '+300 XP', done: m3, action: "document.getElementById('tradeDlg').showModal()" }
+];
+var qBox = document.getElementById('mraMissionsContainer');
+if (qBox) {
+qBox.innerHTML = quests.map(function(q) {
+var btnHtml = q.done
+? 'Completed'
+: 'Go Now >';
+return '' +
+'' + (q.done ? '✅ ' : '⭕ ') + q.txt + '' +
+'' + q.xp + '' +
+btnHtml +
+'';
+}).join('');
+}
+// 5 Shield Achievements
+var shields = [
+{ ico: '📊', lbl: 'Disciplined', ok: disc >= 1 },
+{ ico: '👑', lbl: '$100 Lvl 1',  ok: netPnl >= 100 },
+{ ico: '🛡️', lbl: 'Risk Master', ok: all.some(function(t) { return parseFloat(t.sl) > 0; }) },
+{ ico: '🔥', lbl: 'Win Streak',  ok: wins.length >= 3 },
+{ ico: '🐂', lbl: 'Bull Master', ok: netPnl >= 1000 }
+];
+var aBox = document.getElementById('mraAchievementsRow');
+if (aBox) {
+aBox.innerHTML = shields.map(function(s) {
+return '' +
+'' + s.ico + '' +
+'' + s.lbl + '' +
+'';
+}).join('');
+}
+}
+var prevRenderMra = window.renderAll;
+window.renderAll = function() {
+if (typeof prevRenderMra === 'function') prevRenderMra();
+refreshExactMobileArena();
+};
+refreshExactMobileArena();
+setTimeout(refreshExactMobileArena, 600);
 })();
 </script>
 </body>
