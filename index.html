@@ -254,7 +254,8 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
 .loss { color: #ff3b6b; font-weight: 700; }
 .p2p-reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
 .p2p-reveal.in-view { opacity: 1; transform: translateY(0); }
-
+</style>
+</head>
 <body>
   <div class="top-tape">
     <div class="container tape-inner mono">
@@ -645,7 +646,6 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
     </div>
     <button class="btn-red" style="width:100%;" onclick="openJournalApp()">Start Journaling Now →</button>
   </dialog>
-
   <dialog id="modalAnalytics" class="learn-modal">
     <button class="lm-close-x" onclick="document.getElementById('modalAnalytics').close()">✕</button>
     <h3 style="margin-top:0;">5-Axis <span class="neon-green">P2P Score</span> & AI Insights</h3>
@@ -653,57 +653,61 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
     <div class="lm-box">
       <strong>Included Analytics:</strong>
       <ul>
-• 
-5-Axis Radar Score + Cumulative Equity Curve & Monthly Heatmap
-• 
-"What-If" Disciplined Equity Simulator & 250-Path Monte Carlo
-• 
-Prop Firm Challenge Drawdown & 30% Consistency Rule Auditor
-Open Analytics Terminal →
-function openJournalApp() {
-window.location.href = 'auth.html';
-}
-function closeNav() {
-var nav = document.getElementById('mainNavLinks');
-if (nav) nav.classList.remove('open');
-}
-function setLandingCycle(mode) {
-var isYear = mode === 'y';
-document.getElementById('lpYearBtn').className = isYear ? 'bill-btn active' : 'bill-btn';
-document.getElementById('lpMonthBtn').className = !isYear ? 'bill-btn active' : 'bill-btn';
-document.getElementById('lpProPrice').textContent = isYear ? '$10.99' : '$12.99';
-document.getElementById('lpProSub').textContent = isYear ? 'Optional supporter tier (or $12.99/mo)' : 'Billed monthly (save 17% yearly)';
-document.getElementById('lpElitePrice').textContent = isYear ? '$19.99' : '$24.99';
-document.getElementById('lpEliteSub').textContent = isYear ? 'Optional VIP mentorship (or $24.99/mo)' : 'Billed monthly (save 17% yearly)';
-}
-function recalcP2PSavings() {
-var chks = document.querySelectorAll('.p2p-tool-chk');
-var monthly = 0;
-chks.forEach(function(c
-) { if (c.checked) monthly += parseFloat(c.value) || 0; });
-var out = document.getElementById('p2pSavedYearAmt');
-if (out) out.textContent = '$' + (monthly * 12).toLocaleString('en-US') + ' / yr';
-}
-(function initLandingAnimations() {
-var targets = document.querySelectorAll('.proof-item, .showcase, .p2p-sav-card, .comp-wrap, .price-card, .faq-item, .cta-banner');
-targets.forEach(function(el) { el.classList.add('p2p-reveal'); });
-var io = new IntersectionObserver(function(entries) {
-entries.forEach(function(entry) {
-if (entry.isIntersecting) entry.target.classList.add('in-view');
-});
-}, { threshold: 0.1 });
-targets.forEach(function(el) { io.observe(el); });
-var svgPaths = document.querySelectorAll('.mockup-frame svg path');
-svgPaths.forEach(function(path) {
-try {
-var len = path.getTotalLength();
-path.style.strokeDasharray = len;
-path.style.strokeDashoffset = len;
-path.style.transition = 'stroke-dashoffset 1.8s ease-out';
-setTimeout(function() { path.style.strokeDashoffset = '0'; }, 350);
-} catch (e) {}
-});
-})();
+        <li>5-Axis Radar Score + Cumulative Equity Curve & Monthly Heatmap</li>
+        <li>"What-If" Disciplined Equity Simulator & 250-Path Monte Carlo</li>
+        <li>Prop Firm Challenge Drawdown & 30% Consistency Rule Auditor</li>
+      </ul>
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="openJournalApp()">Open Analytics Terminal →</button>
+  </dialog>
+
+  <script>
+    function openJournalApp() {
+      window.location.href = 'auth.html';
+    }
+    function closeNav() {
+      var nav = document.getElementById('mainNavLinks');
+      if (nav) nav.classList.remove('open');
+    }
+    function setLandingCycle(mode) {
+      var isYear = mode === 'y';
+      document.getElementById('lpYearBtn').className = isYear ? 'bill-btn active' : 'bill-btn';
+      document.getElementById('lpMonthBtn').className = !isYear ? 'bill-btn active' : 'bill-btn';
+      document.getElementById('lpProPrice').textContent = isYear ? '$10.99' : '$12.99';
+      document.getElementById('lpProSub').textContent = isYear ? 'Optional supporter tier (or $12.99/mo)' : 'Billed monthly (save 17% yearly)';
+      document.getElementById('lpElitePrice').textContent = isYear ? '$19.99' : '$24.99';
+      document.getElementById('lpEliteSub').textContent = isYear ? 'Optional VIP mentorship (or $24.99/mo)' : 'Billed monthly (save 17% yearly)';
+    }
+    function recalcP2PSavings() {
+      var chks = document.querySelectorAll('.p2p-tool-chk');
+      var monthly = 0;
+      chks.forEach(function(c) { if (c.checked) monthly += parseFloat(c.value) || 0; });
+      var out = document.getElementById('p2pSavedYearAmt');
+      if (out) out.textContent = '$' + (monthly * 12).toLocaleString('en-US') + ' / yr';
+    }
+
+    (function initLandingAnimations() {
+      var targets = document.querySelectorAll('.proof-item, .showcase, .p2p-sav-card, .comp-wrap, .price-card, .faq-item, .cta-banner');
+      targets.forEach(function(el) { el.classList.add('p2p-reveal'); });
+
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) entry.target.classList.add('in-view');
+        });
+      }, { threshold: 0.1 });
+      targets.forEach(function(el) { io.observe(el); });
+
+      var svgPaths = document.querySelectorAll('.mockup-frame svg path');
+      svgPaths.forEach(function(path) {
+        try {
+          var len = path.getTotalLength();
+          path.style.strokeDasharray = len;
+          path.style.strokeDashoffset = len;
+          path.style.transition = 'stroke-dashoffset 1.8s ease-out';
+          setTimeout(function() { path.style.strokeDashoffset = '0'; }, 350);
+        } catch (e) {}
+      });
+    })();
   </script>
 </body>
 </html>
