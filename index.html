@@ -999,5 +999,54 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
   };
 })();
 </script>
+  <!-- === PART 2: P2P FX TERMINAL GAMIFIED RPG SHOWCASE (INDEX.HTML) === -->
+<script id="p2p-landing-gamified-showcase">
+(function injectLandingGamifiedSection() {
+  var featHead = document.getElementById('features');
+  if (!featHead || document.getElementById('p2pLpGamifiedSec')) return;
+
+  var sec = document.createElement('section');
+  sec.id = 'p2pLpGamifiedSec';
+  sec.className = 'container showcase p2p-reveal in-view';
+  sec.innerHTML =
+    '<div>' +
+      '<div class="pill-badge" style="margin-bottom:14px;">🎮 GAMIFIED TRADER PROGRESSION</div>' +
+      '<h3>Level Up Your Trading. <span class="neon-green">Unlock XP &amp; Perk Cards.</span></h3>' +
+      '<p>Turn disciplined trading into a progression game. Hit <strong>$100 Net Profit to reach Level 1</strong>, earn bonus XP for following your rules, and collect rare Perk Cards as your equity grows.</p>' +
+      '<ul class="check-list">' +
+        '<li><span class="check-dot">✓</span><span><strong>$100 Profit = Level 1</strong> milestone with instant XP bar tracking</span></li>' +
+        '<li><span class="check-dot">✓</span><span>Earn bonus XP for disciplined trades &amp; zero-FOMO sessions</span></li>' +
+        '<li><span class="check-dot">✓</span><span>Collectible Common, Rare, Epic &amp; Legendary Trader Perk Cards</span></li>' +
+      '</ul>' +
+      '<button type="button" class="btn-primary" onclick="openJournalApp()">Start at Level 0 &amp; Climb →</button>' +
+    '</div>' +
+    '<div class="mockup-frame">' +
+      '<div class="mock-topbar"><span><strong>Trader RPG HUD</strong> • Live Progression</span><span style="color:#fbbf24; font-weight:800;">🎯 LEVEL 2 • 3,450 XP</span></div>' +
+      '<div class="mock-box" style="margin-bottom:10px;">' +
+        '<div style="display:flex; justify-content:space-between; font-size:0.76rem; margin-bottom:6px;">' +
+          '<strong class="win">Chart Sniper (Level 2)</strong>' +
+          '<span style="color:var(--muted);">$320 / $750 to Level 3</span>' +
+        '</div>' +
+        '<div style="height:10px; background:#03060a; border-radius:99px; overflow:hidden;">' +
+          '<div style="height:100%; width:44%; background:linear-gradient(90deg,#00e699,#38bdf8,#a855f7);"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
+        '<div class="mock-box" style="border-color:rgba(0,230,153,0.5);">' +
+          '<small class="win" style="font-weight:800;">✓ UNLOCKED • LVL 1</small><br>' +
+          '<strong>⚡ First $100 Milestone</strong><br>' +
+          '<small style="color:var(--muted);">+10% Discipline XP Boost</small>' +
+        '</div>' +
+        '<div class="mock-box" style="border-color:rgba(168,85,247,0.5);">' +
+          '<small style="color:#c084fc; font-weight:800;">✓ UNLOCKED • LVL 2</small><br>' +
+          '<strong>🎯 Chart Sniper Card</strong><br>' +
+          '<small style="color:var(--muted);">Sniper Leaderboard Aura</small>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  featHead.parentNode.insertBefore(sec, featHead);
+})();
+</script>
 </body>
 </html>
