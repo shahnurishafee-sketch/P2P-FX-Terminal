@@ -11175,5 +11175,230 @@ refreshExactMobileArena();
 setTimeout(refreshExactMobileArena, 600);
 })();
 </script>
+  <!-- === P2P FX TERMINAL: UNIVERSAL PROFILE NAME & PHOTO EDITOR (SITE + APP) === -->
+<dialog id="p2pProfileEditDlg">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <strong>👤 Edit Trader Profile &amp; Photo</strong>
+    <button type="button" class="btn-o" style="padding:3px 8px;" onclick="document.getElementById('p2pProfileEditDlg').close()">✕</button>
+  </div>
+
+  <div style="text-align:center; margin-bottom:14px;">
+    <div id="profPreviewCircle" style="width:86px; height:86px; border-radius:50%; margin:0 auto 10px; border:2px solid var(--green); background:var(--bg); display:grid; place-items:center; overflow:hidden; font-size:2rem; font-weight:900; box-shadow:0 0 18px rgba(0,230,153,0.25);">
+      T
+    </div>
+    <input type="file" id="profPhotoFileInp" accept="image/*" style="display:none;" onchange="handleProfilePhotoSelect(event)">
+    <div style="display:flex; justify-content:center; gap:8px;">
+      <button type="button" class="btn-g" style="padding:6px 14px; font-size:0.78rem;" onclick="document.getElementById('profPhotoFileInp').click()">📷 Upload Photo</button>
+      <button type="button" class="btn-o" style="padding:6px 10px; font-size:0.78rem; color:var(--red);" onclick="clearProfilePhotoDraft()">Remove</button>
+    </div>
+  </div>
+
+  <div style="margin-bottom:14px;">
+    <small style="color:var(--muted); font-weight:700;">TRADER DISPLAY NAME</small>
+    <input type="text" id="profEditNameInp" placeholder="Enter your display name" onkeyup="if(event.key==='Enter') saveUserProfileToCloud()">
+  </div>
+
+  <button type="button" id="profSaveCloudBtn" class="btn-g" style="width:100%; padding:11px;" onclick="saveUserProfileToCloud()">💾 Save Name &amp; Photo</button>
+</dialog>
+
+<script id="p2p-universal-profile-engine">
+(function initUniversalProfileEditor() {
+  var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
+  var sbHeaders = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json'
+  };
+  var draftAvatarDataUrl = '';
+
+  function getSessionObj() {
+    try {
+      return JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+    } catch (e) { return {}; }
+  }
+
+  function applyProfileAcrossSiteAndApp(nameVal, avatarUrl) {
+    var cleanName = (nameVal || 'Trader').trim();
+    var initial = cleanName.charAt(0).toUpperCase();
+
+    // 1. Update Website Sidebar, Settings & Mobile App Hero Name
+    ['sideName', 'setFullName'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = cleanName;
+    });
+    var mraNameEl = document.querySelector('#p2pMobileRoyaleWrap .mra-hero-flex strong');
+    if (mraNameEl) mraNameEl.textContent = cleanName;
+
+    // 2. Update Website Avatars (Sidebar, Topbar, Settings)
+    ['sideAv', 'topAv', 'setAv'].forEach(function(id) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      if (avatarUrl) {
+        box.innerHTML = '<img src="' + avatarUrl + '" style="width:100%; height:100%; object-fit:cover; border-radius:50%; display:block;">';
+        box.style.padding = '0';
+        box.style.overflow = 'hidden';
+      } else {
+        box.innerHTML = '';
+        box.textContent = initial;
+      }
+    });
+
+    // 3. Update Standalone Mobile App Hero Avatar
+    var mraAv = document.querySelector('#p2pMobileRoyaleWrap .mra-av-inner');
+    if (mraAv) {
+      if (avatarUrl) {
+        mraAv.innerHTML = '<img src="' + avatarUrl + '" style="width:100%; height:100%; object-fit:cover; border-radius:50%; display:block;">';
+        mraAv.style.overflow = 'hidden';
+      } else {
+        mraAv.innerHTML = '';
+        mraAv.textContent = initial;
+      }
+    }
+  }
+
+  window.openProfileEditModal = function() {
+    var s = getSessionObj();
+    var curName = s.name || (typeof user !== 'undefined' && user.name) || 'Trader';
+    draftAvatarDataUrl = s.avatar || (typeof user !== 'undefined' && user.avatar) || '';
+
+    document.getElementById('profEditNameInp').value = curName;
+    var prev = document.getElementById('profPreviewCircle');
+    if (prev) {
+      prev.innerHTML = draftAvatarDataUrl
+        ? '<img src="' + draftAvatarDataUrl + '" style="width:100%; height:100%; object-fit:cover; display:block;">'
+        : curName.charAt(0).toUpperCase();
+    }
+    document.getElementById('p2pProfileEditDlg').showModal();
+  };
+
+  window.handleProfilePhotoSelect = function(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var cvs = document.createElement('canvas');
+        cvs.width = 180;
+        cvs.height = 180;
+        var ctx = cvs.getContext('2d');
+        var minSide = Math.min(img.width, img.height);
+        var sx = (img.width - minSide) / 2;
+        var sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 180, 180);
+        draftAvatarDataUrl = cvs.toDataURL('image/jpeg', 0.8);
+
+        var prev = document.getElementById('profPreviewCircle');
+        if (prev) {
+          prev.innerHTML = '<img src="' + draftAvatarDataUrl + '" style="width:100%; height:100%; object-fit:cover; display:block;">';
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.clearProfilePhotoDraft = function() {
+    draftAvatarDataUrl = '';
+    var curName = document.getElementById('profEditNameInp').value || 'T';
+    var prev = document.getElementById('profPreviewCircle');
+    if (prev) prev.innerHTML = curName.charAt(0).toUpperCase();
+  };
+
+  window.saveUserProfileToCloud = async function() {
+    var newName = document.getElementById('profEditNameInp').value.trim();
+    if (!newName) { alert('Please enter your trader display name.'); return; }
+
+    var btn = document.getElementById('profSaveCloudBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving to Cloud...'; }
+
+    var s = getSessionObj();
+    s.name = newName;
+    s.avatar = draftAvatarDataUrl;
+    var payload = JSON.stringify(s);
+    sessionStorage.setItem('p2p_fx_session', payload);
+    try { localStorage.setItem('p2p_fx_session', payload); } catch (e) {}
+
+    if (typeof user !== 'undefined' && user) {
+      user.name = newName;
+      user.avatar = draftAvatarDataUrl;
+    }
+
+    applyProfileAcrossSiteAndApp(newName, draftAvatarDataUrl);
+
+    var email = (s.email || '').trim().toLowerCase();
+    if (email) {
+      try {
+        await fetch(SB_URL + '/rest/v1/users?email=eq.' + encodeURIComponent(email), {
+          method: 'PATCH',
+          headers: sbHeaders,
+          body: JSON.stringify({ name: newName, avatar_url: draftAvatarDataUrl })
+        });
+      } catch (e) {}
+    }
+
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Save Name & Photo'; }
+    document.getElementById('p2pProfileEditDlg').close();
+    if (typeof renderLb === 'function') renderLb();
+  };
+
+  async function syncProfileFromCloud() {
+    var s = getSessionObj();
+    applyProfileAcrossSiteAndApp(s.name, s.avatar);
+    var email = (s.email || '').trim().toLowerCase();
+    if (!email) return;
+
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/users?email=eq.' + encodeURIComponent(email) + '&select=name,avatar_url', { headers: sbHeaders });
+      if (!res.ok) return;
+      var rows = await res.json();
+      if (rows && rows.length) {
+        s.name = rows[0].name || s.name;
+        s.avatar = rows[0].avatar_url || s.avatar || '';
+        sessionStorage.setItem('p2p_fx_session', JSON.stringify(s));
+        try { localStorage.setItem('p2p_fx_session', JSON.stringify(s)); } catch (e) {}
+        if (typeof user !== 'undefined' && user) {
+          user.name = s.name;
+          user.avatar = s.avatar;
+        }
+        applyProfileAcrossSiteAndApp(s.name, s.avatar);
+      }
+    } catch (e) {}
+  }
+
+  // Wire up clickable triggers on both Website and Mobile App
+  setTimeout(function() {
+    // 1. Settings -> Profile Card Button
+    var setProfCard = document.querySelector('#v-settings > .card:first-child');
+    if (setProfCard && !document.getElementById('openProfEditBtn')) {
+      var editBtn = document.createElement('button');
+      editBtn.id = 'openProfEditBtn';
+      editBtn.type = 'button';
+      editBtn.className = 'btn-g';
+      editBtn.style.cssText = 'padding:6px 12px; font-size:0.78rem;';
+      editBtn.textContent = '✏️ Edit Name & Photo';
+      editBtn.onclick = openProfileEditModal;
+      setProfCard.insertBefore(editBtn, setProfCard.children[1] || null);
+    }
+
+    // 2. Website Topbar Avatar Direct Click
+    var topAv = document.getElementById('topAv');
+    if (topAv) {
+      topAv.title = 'Click to edit your name & photo';
+      topAv.onclick = openProfileEditModal;
+    }
+
+    // 3. Mobile App Hero Avatar & Name Tap
+    var mraHeroFlex = document.querySelector('#p2pMobileRoyaleWrap .mra-hero-flex');
+    if (mraHeroFlex) {
+      mraHeroFlex.style.cursor = 'pointer';
+      mraHeroFlex.onclick = openProfileEditModal;
+    }
+
+    syncProfileFromCloud();
+  }, 450);
+})();
+</script>
 </body>
 </html>
