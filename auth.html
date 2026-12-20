@@ -507,5 +507,223 @@
   });
 })();
 </script>
+  <!-- === PART 1: P2P FX TERMINAL GAMIFIED RPG ENGINE (DASHBOARD.HTML) === -->
+<style id="p2p-gamified-rpg-css">
+  .rpg-hud-card {
+    background: linear-gradient(135deg, rgba(16, 28, 42, 0.96) 0%, rgba(8, 14, 22, 0.99) 100%) !important;
+    border: 1px solid rgba(0, 230, 153, 0.45) !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    position: relative;
+    overflow: hidden;
+  }
+  .rpg-hud-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #00e699, #38bdf8, #a855f7, #f59e0b);
+  }
+  .rpg-lvl-badge {
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #090d16;
+    font-weight: 900;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .rpg-xp-track {
+    height: 12px;
+    background: rgba(4, 8, 14, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0 6px;
+  }
+  .rpg-xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00e699 0%, #38bdf8 55%, #a855f7 100%);
+    box-shadow: 0 0 14px rgba(0, 230, 153, 0.65);
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rpg-perk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .rpg-perk-card {
+    background: rgba(5, 9, 15, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 14px;
+    padding: 12px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .rpg-perk-card.unlocked {
+    border-color: rgba(0, 230, 153, 0.55);
+    background: linear-gradient(160deg, rgba(0, 230, 153, 0.11), rgba(6, 11, 18, 0.96));
+    box-shadow: 0 6px 20px rgba(0, 230, 153, 0.14);
+  }
+  .rpg-perk-card.unlocked:hover {
+    transform: translateY(-3px);
+  }
+  .rpg-perk-card.locked {
+    opacity: 0.52;
+    filter: grayscale(0.75);
+  }
+  .rpg-rarity {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 5px;
+    display: inline-block;
+  }
+  .rar-common { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+  .rar-rare { background: rgba(0, 230, 153, 0.16); color: #00e699; }
+  .rar-epic { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+  .rar-legendary { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
+</style>
+
+<script id="p2p-gamified-rpg-engine">
+(function initTraderRpgSystem() {
+  var LEVELS = [
+    { lvl: 0, minProfit: 0,    title: 'Novice Cadet',             perk: 'Basic Terminal Access',    rarity: 'STARTER',   rarCls: 'rar-common',    icon: '🛡️', desc: 'Hit $100 Net Profit to reach Level 1.' },
+    { lvl: 1, minProfit: 100,  title: 'Level 1 • Profit Pioneer', perk: 'First $100 Milestone Card',rarity: 'COMMON',    rarCls: 'rar-common',    icon: '⚡', desc: 'Achieved $100+ profit! +10% Bonus XP on disciplined trades.' },
+    { lvl: 2, minProfit: 300,  title: 'Level 2 • Chart Sniper',   perk: 'Sniper Execution Badge',   rarity: 'RARE',      rarCls: 'rar-rare',      icon: '🎯', desc: 'Unlocked at $300+ profit. Unlocks Sniper Profile Aura.' },
+    { lvl: 3, minProfit: 750,  title: 'Level 3 • Prop Tactician', perk: '2x Discipline XP Boost',   rarity: 'RARE',      rarCls: 'rar-rare',      icon: '⚔️', desc: 'Unlocked at $750+ profit. Double XP for zero-FOMO days.' },
+    { lvl: 4, minProfit: 1500, title: 'Level 4 • Liquidity Hunter',perk: 'Golden Podium Frame',     rarity: 'EPIC',      rarCls: 'rar-epic',      icon: '🔥', desc: 'Unlocked at $1,500+ profit. Elite glow on Community Ranks.' },
+    { lvl: 5, minProfit: 3000, title: 'Level 5 • Market Whale',   perk: 'Institutional Master Card',rarity: 'LEGENDARY', rarCls: 'rar-legendary', icon: '👑', desc: 'Unlocked at $3,000+ profit. Maximum Trader Prestige.' }
+  ];
+
+  var profCard = document.querySelector('.sidebar .prof-card');
+  if (profCard && !document.getElementById('sbRpgLevelPill')) {
+    var sbPill = document.createElement('div');
+    sbPill.id = 'sbRpgLevelPill';
+    sbPill.style.cssText = 'margin-top:4px; font-size:0.66rem; font-weight:800; color:#fbbf24;';
+    sbPill.textContent = '🛡️ LVL 0 • 0 XP';
+    var infoDiv = profCard.querySelector('div:nth-child(2)');
+    if (infoDiv) infoDiv.appendChild(sbPill);
+  }
+
+  var dashView = document.getElementById('v-dashboard');
+  if (dashView && !document.getElementById('p2pRpgHudCard')) {
+    var hud = document.createElement('div');
+    hud.id = 'p2pRpgHudCard';
+    hud.className = 'card rpg-hud-card';
+    hud.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
+        '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+          '<span id="rpgLevelBadge" class="rpg-lvl-badge">🛡️ LEVEL 0</span>' +
+          '<strong id="rpgRankTitle" style="font-size:1.05rem;">Novice Cadet</strong>' +
+        '</div>' +
+        '<div style="display:flex; align-items:center; gap:10px;">' +
+          '<span id="rpgTotalXpTag" class="tag-g mono" style="font-size:0.8rem;">0 XP</span>' +
+          '<small id="rpgNextGoalTxt" style="color:var(--muted); font-weight:700;">Next: $100 Profit for Level 1</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rpg-xp-track"><div id="rpgXpFillBar" class="rpg-xp-fill"></div></div>' +
+      '<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);">' +
+        '<span id="rpgProfitProgress">Net Profit Milestone: $0.00 / $100.00</span>' +
+        '<span id="rpgPerkCount">0 / 5 Perk Cards Unlocked</span>' +
+      '</div>' +
+      '<div id="rpgPerkCardsGrid" class="rpg-perk-grid"></div>';
+
+    dashView.insertBefore(hud, dashView.firstChild);
+  }
+
+  window.renderTraderRpgHud = function() {
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades))
+      ? trades.filter(function(t) { return !t.open; })
+      : [];
+
+    var netPnl = 0;
+    var bonusXp = 0;
+    for (var i = 0; i < list.length; i++) {
+      var p = parseFloat(list[i].pnl) || 0;
+      netPnl += p;
+      bonusXp += 25;
+      var emo = String(list[i].emo || '').toLowerCase();
+      if (emo === 'disciplined' || emo === 'confident') bonusXp += 35;
+    }
+
+    var profitXp = Math.max(0, Math.round(netPnl * 10));
+    var totalXp = profitXp + bonusXp;
+
+    var curTier = LEVELS[0];
+    var nextTier = LEVELS[1];
+    for (var l = LEVELS.length - 1; l >= 0; l--) {
+      if (netPnl >= LEVELS[l].minProfit) {
+        curTier = LEVELS[l];
+        nextTier = LEVELS[l + 1] || null;
+        break;
+      }
+    }
+
+    var lastCelebrated = parseInt(localStorage.getItem('p2p_fx_rpg_lvl') || '0', 10);
+    if (curTier.lvl > lastCelebrated) {
+      localStorage.setItem('p2p_fx_rpg_lvl', String(curTier.lvl));
+      setTimeout(function() {
+        alert('🎉 LEVEL UP! You reached ' + curTier.title + ' and unlocked the "' + curTier.perk + '" XP Card!');
+      }, 300);
+    }
+
+    var pct = 100;
+    var nextTxt = 'MAX LEVEL ACHIEVED 👑';
+    var progTxt = 'Net Profit: +$' + Math.max(0, netPnl).toFixed(2) + ' (Max Tier)';
+    if (nextTier) {
+      var span = Math.max(1, nextTier.minProfit - curTier.minProfit);
+      var gained = Math.max(0, netPnl - curTier.minProfit);
+      pct = Math.max(4, Math.min(100, (gained / span) * 100));
+      var rem = Math.max(0, nextTier.minProfit - netPnl).toFixed(2);
+      nextTxt = '$' + rem + ' more profit to Level ' + nextTier.lvl;
+      progTxt = 'Profit Milestone: $' + Math.max(0, netPnl).toFixed(2) + ' / $' + nextTier.minProfit.toFixed(2);
+    }
+
+    if (document.getElementById('rpgLevelBadge')) document.getElementById('rpgLevelBadge').textContent = curTier.icon + ' LEVEL ' + curTier.lvl;
+    if (document.getElementById('rpgRankTitle')) document.getElementById('rpgRankTitle').textContent = curTier.title.replace(/^Level \d+ • /, '');
+    if (document.getElementById('rpgTotalXpTag')) document.getElementById('rpgTotalXpTag').textContent = totalXp.toLocaleString() + ' XP';
+    if (document.getElementById('rpgNextGoalTxt')) document.getElementById('rpgNextGoalTxt').textContent = nextTxt;
+    if (document.getElementById('rpgXpFillBar')) document.getElementById('rpgXpFillBar').style.width = pct + '%';
+    if (document.getElementById('rpgProfitProgress')) document.getElementById('rpgProfitProgress').textContent = progTxt;
+    if (document.getElementById('sbRpgLevelPill')) document.getElementById('sbRpgLevelPill').textContent = curTier.icon + ' LVL ' + curTier.lvl + ' • ' + totalXp.toLocaleString() + ' XP';
+
+    var grid = document.getElementById('rpgPerkCardsGrid');
+    if (grid) {
+      var perkTiers = LEVELS.slice(1);
+      var unlockedCount = perkTiers.filter(function(t) { return netPnl >= t.minProfit; }).length;
+      if (document.getElementById('rpgPerkCount')) {
+        document.getElementById('rpgPerkCount').textContent = unlockedCount + ' / ' + perkTiers.length + ' Perk Cards Unlocked';
+      }
+
+      grid.innerHTML = perkTiers.map(function(t) {
+        var isUnlocked = netPnl >= t.minProfit;
+        var badgeCol = isUnlocked ? 'var(--green)' : 'var(--muted)';
+        var statusTxt = isUnlocked ? '✓ UNLOCKED' : ('🔒 $' + t.minProfit + ' GOAL');
+        return '<div class="rpg-perk-card ' + (isUnlocked ? 'unlocked' : 'locked') + '">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+            '<span class="rpg-rarity ' + t.rarCls + '">' + t.rarity + ' • LVL ' + t.lvl + '</span>' +
+            '<small style="font-weight:800; font-size:0.68rem; color:' + badgeCol + ';">' + statusTxt + '</small>' +
+          '</div>' +
+'' + t.icon + ' ' + t.perk + '' +
+'' + t.desc + '' +
+'';
+}).join('');
+}
+};
+var prevRenderAllRpg = window.renderAll;
+window.renderAll = function() {
+if (typeof prevRenderAllRpg === 'function') prevRenderAllRpg();
+renderTraderRpgHud();
+};
+renderTraderRpgHud();
+setTimeout(renderTraderRpgHud, 500);
+})();
+</script>
 </body>
 </html>
