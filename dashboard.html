@@ -9815,15 +9815,21 @@ function handleUpiPayClick() {
   if (typeof tickDemoMarket === 'function') setInterval(tickDemoMarket, 1000);
 
   // 3. Grant full Admin & Pro access to BOTH admins permanently
-  if (BOTH_ADMINS.indexOf(em) !== -1) {
+    if (BOTH_ADMINS.indexOf(em) !== -1) {
     window.isAdmin = true;
     window.isPro = true;
     window.hasActiveProAccess = function() { return true; };
 
+    var prevGoAdmin = window.go;
+    window.go = function(id, btn) {
+      var dlg = document.getElementById('p2pTrialPaywallDlg');
+      if (dlg && dlg.open) dlg.close();
+      if (typeof prevGoAdmin === 'function') prevGoAdmin(id, btn);
+    };
+    var trialBanner = document.getElementById('p2pOneRsBanner');
+    if (trialBanner) trialBanner.style.display = 'none';
+
     var tag = document.getElementById('trialTag');
-    if (tag) { tag.textContent = '👑 ELITE ADMIN'; tag.className = 'tag-g'; }
-    var setTag = document.getElementById('setPlanTag');
-    if (setTag) { setTag.textContent = '👑 ELITE ADMIN'; setTag.className = 'tag-g'; }
 
     // Ensure Admin Panel sidebar button is mounted once
     var signOutBtn = document.querySelector('button[onclick*="logout"]');
