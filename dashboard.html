@@ -8646,6 +8646,374 @@ function handleUpiPayClick() {
   }
 })();
 </script>
+  <!-- === P2P FX TERMINAL: ₹1 3-DAY PRO TRIAL + PAYWALL & 1-CLICK CANCEL MANAGER === -->
+<style>
+  .p2p-paywall-box {
+    background: linear-gradient(165deg, #101c28 0%, #070d14 100%);
+    border: 1px solid #00e699;
+    border-radius: 18px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  }
+  .p2p-price-pill {
+    display: inline-block;
+    background: rgba(0, 230, 153, 0.14);
+    border: 1px solid rgba(0, 230, 153, 0.4);
+    color: #00e699;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+</style>
+
+<dialog id="p2pTrialPaywallDlg">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <span class="tag-g">⚡ P2P PRO INSTITUTIONAL ACCESS</span>
+    <button type="button" class="btn-o" style="padding:3px 8px;" onclick="document.getElementById('p2pTrialPaywallDlg').close()">✕</button>
+  </div>
+  <div class="p2p-paywall-box">
+    <div class="p2p-price-pill">3-DAY ALL-ACCESS TRIAL • CANCEL ANYTIME</div>
+    <h2 style="margin:4px 0 8px; font-size:1.55rem;">Try Pro & Elite for <span class="win">₹1 Only</span></h2>
+    <p style="color:var(--muted); font-size:0.86rem; margin:0 0 16px; line-height:1.55;">
+      Pay <strong>₹1</strong> today to verify your account and unlock <strong>TradingView Bar Replay, AI Trade Coach, Prop Firm 30% Auditor, 250-Path Monte Carlo & VIP Lounge</strong> for 72 hours.<br>
+      <span style="color:#cbd5e1;">Renews at <strong>₹350/month</strong> after 3 days. Cancel with 1 click anytime before trial ends—<strong>₹349 guaranteed protected</strong>.</span>
+    </p>
+
+    <div class="mini" style="text-align:left; margin-bottom:14px; border-color:rgba(0,230,153,0.3);">
+      <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;">
+        <span>Today's Trial Activation Fee:</span><strong class="win">₹1.00 INR</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;">
+        <span>After 3 Days (Auto-Renews):</span><strong>₹350.00 / month</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--muted);">
+        <span>UPI / AutoPay ID:</span><code>7506532473@kotak</code>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="btn-g" style="width:100%; padding:12px; font-size:0.94rem;" onclick="startOneRupeeTrialFlow()">
+        🚀 Pay ₹1 & Start 3-Day Pro Trial Now
+      </button>
+      <a href="https://wa.me." target="_blank" rel="noopener" class="btn-o" style="width:100%; text-align:center; font-size:0.8rem;">
+        ✅ Already Paid ₹1? Send Screenshot on WhatsApp
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<script id="p2p-monetization-engine">
+(function initMonetizationEngine() {
+  var ADMIN_EMAIL = 'shahnurishafee@gmail.com';
+  var PRO_VIEWS = { backtest: 1, ai: 1, lounge: 1 };
+
+  function getCurEmail() {
+    if (typeof user !== 'undefined' && user && user.email) return String(user.email).trim().toLowerCase();
+    try {
+      var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+      return s && s.email ? String(s.email).trim().toLowerCase() : '';
+    } catch (e) { return ''; }
+  }
+
+  function getTrialRecord() {
+    var em = getCurEmail();
+    if (!em) return null;
+    try {
+      return JSON.parse(localStorage.getItem('p2p_trial_state_' + em) || 'null');
+    } catch (e) { return null; }
+  }
+
+  function saveTrialRecord(rec) {
+    var em = getCurEmail();
+    if (!em) return;
+    localStorage.setItem('p2p_trial_state_' + em, JSON.stringify(rec));
+  }
+
+  window.hasActiveProAccess = function() {
+    var em = getCurEmail();
+    if (em === ADMIN_EMAIL) return true;
+    var rec = getTrialRecord();
+    if (!rec || rec.cancelled) return false;
+    return new Date(rec.expiresAt).getTime() > Date.now();
+  };
+
+  // Override global isPro dynamically based on active ₹1 trial or paid plan
+  function syncProFlagAndBadges() {
+    var active = window.hasActiveProAccess();
+    window.isPro = active;
+
+    var em = getCurEmail();
+    var tag = document.getElementById('trialTag');
+    var setTag = document.getElementById('setPlanTag');
+    if (em === ADMIN_EMAIL) return;
+
+    var rec = getTrialRecord();
+    if (active && rec) {
+      var hrsLeft = Math.max(1, Math.ceil((new Date(rec.expiresAt).getTime() - Date.now()) / 3600000));
+      var label = hrsLeft > 72 ? 'PRO ACTIVE' : ('₹1 TRIAL • ' + hrsLeft + 'H LEFT');
+      if (tag) { tag.textContent = label; tag.className = 'tag-g'; }
+      if (setTag) { setTag.textContent = label; setTag.className = 'tag-g'; }
+    } else {
+      if (tag) { tag.textContent = 'FREE PLAN • UPGRADE ₹1'; tag.className = 'tag-r'; }
+      if (setTag) { setTag.textContent = 'FREE PLAN'; setTag.className = 'tag-r'; }
+    }
+    renderBillingTrialBox();
+  }
+
+  // Gate Pro-only tabs (Backtesting, AI Report, Traders Lounge) behind the ₹1 3-Day Trial popup
+  var origGoMonetize = window.go;
+  window.go = function(id, btn) {
+    if (PRO_VIEWS[id] && !window.hasActiveProAccess()) {
+      var dlg = document.getElementById('p2pTrialPaywallDlg');
+      if (dlg) dlg.showModal();
+      return;
+    }
+    if (typeof origGoMonetize === 'function') origGoMonetize(id, btn);
+  };
+
+  // Start ₹1 Trial Flow (Opens UPI ₹1 Intent on Mobile + Activates 72-Hour Trial)
+  window.startOneRupeeTrialFlow = function() {
+    var upiUri = 'upi://pay?pa=7506532473@kotak&pn=MohammadShafee&am=1.00&cu=INR&tn=P2P%20FX%203-Day%20Trial';
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.location.href = upiUri;
+    }
+
+    var expiresAt = new Date(Date.now() + 3 * 86400000).toISOString();
+    saveTrialRecord({
+      plan: 'trial_1rs',
+      startedAt: new Date().toISOString(),
+      expiresAt: expiresAt,
+      renewsAtInr: 350,
+      cancelled: false
+    });
+
+    var dlg = document.getElementById('p2pTrialPaywallDlg');
+    if (dlg) dlg.close();
+    syncProFlagAndBadges();
+    alert('✅ 3-Day Pro Trial Activated (₹1)! You now have full access to Bar Replay, AI Coach, Prop Guard & VIP Lounge. You can cancel anytime in Settings → Billing before 3 days to avoid the ₹350 renewal.');
+  };
+
+  // 1-Click Cancel Subscription & ₹349 Protection inside Settings -> Billing
+  window.cancelTrialSubscription = function() {
+    var rec = getTrialRecord();
+    if (!rec) return;
+    if (!confirm('Cancel your ₹350/month auto-renewal now? You will NOT be charged ₹350 and your remaining ₹349 trial balance is protected.')) return;
+    rec.cancelled = true;
+    saveTrialRecord(rec);
+    syncProFlagAndBadges();
+    alert('✅ Subscription cancelled! Your ₹350 renewal has been stopped and your ₹1 trial verification is closed with zero further charges.');
+  };
+
+  function renderBillingTrialBox() {
+    var billPane = document.getElementById('st-bill');
+    if (!billPane) return;
+    var box = document.getElementById('p2pTrialManagerBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'p2pTrialManagerBox';
+      box.className = 'mini';
+      box.style.cssText = 'margin-top:12px; border-color:var(--green); text-align:left;';
+      billPane.appendChild(box);
+    }
+
+    var rec = getTrialRecord();
+    if (rec && !rec.cancelled && new Date(rec.expiresAt).getTime() > Date.now()) {
+      var expDate = new Date(rec.expiresAt).toLocaleString();
+      box.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
+          '<strong class="win">⚡ Active 3-Day ₹1 Pro Trial</strong>' +
+          '<span class="tag-g">AUTO-RENEWS AT ₹350/MO</span>' +
+        '</div>' +
+        '<p style="color:var(--muted); font-size:0.82rem; margin:0 0 10px 0;">Trial Ends: <strong>' + expDate + '</strong>. Cancel anytime before this time to stop the ₹350 charge.</p>' +
+        '<button type="button" class="btn-r" style="padding:7px 14px; font-size:0.8rem;" onclick="cancelTrialSubscription()">✕ Cancel Trial & Stop ₹350 Renewal</button>';
+    } else {
+      box.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">' +
+          '<strong>Starter Free Plan (₹0/mo)</strong>' +
+          '<span class="tag-g">₹1 TRIAL AVAILABLE</span>' +
+        '</div>' +
+        '<p style="color:var(--muted); font-size:0.82rem; margin:0 0 10px 0;">Unlock Bar Replay, AI Trade Coach, Monte Carlo & Prop Firm Guard for <strong>₹1 for 3 days</strong> (then ₹350/mo, cancel anytime).</p>' +
+        '<button type="button" class="btn-g" style="padding:8px 14px; font-size:0.82rem;" onclick="document.getElementById(\'p2pTrialPaywallDlg\').showModal()">🚀 Start 3-Day Trial for ₹1</button>';
+    }
+  }
+
+  // Also update Subscription view (#v-sub) pricing cards to show ₹1 Trial -> ₹350/mo
+  var subView = document.getElementById('v-sub');
+  if (subView && !document.getElementById('p2pOneRsBanner')) {
+    var banner = document.createElement('div');
+    banner.id = 'p2pOneRsBanner';
+    banner.className = 'card';
+    banner.style.cssText = 'border-color:var(--green); background:linear-gradient(135deg, rgba(0,230,153,0.12), rgba(56,189,248,0.08)); text-align:center;';
+          banner.innerHTML =
+        '<span class="tag-g">🔥 LIMITED LAUNCH OFFER</span>' +
+        '<h2 style="margin:8px 0 6px;">Try P2P FX Pro for <span class="win">₹1 for 3 Days</span></h2>' +
+        '<p style="color:var(--muted); font-size:0.86rem; max-width:560px; margin:0 auto 14px;">Full access to Bar Replay, AI Coach, Prop Firm 30% Auditor &amp; VIP Lounge. Automatically renews at <strong>₹350/month</strong> after 3 days—cancel in 1 click anytime.</p>' +
+        '<button type="button" class="btn-g" style="padding:10px 22px;" onclick="document.getElementById(\'p2pTrialPaywallDlg\').showModal()">🚀 Activate ₹1 3-Day Trial Now</button>';
+      subView.insertBefore(banner, subView.firstChild);
+    }
+
+    syncProFlagAndBadges();
+    setInterval(syncProFlagAndBadges, 5000);
+  })();
+  </script>
+  <!-- === P2P FX TERMINAL: PARTNER BROKERS & PROP FIRM AFFILIATE HUB (POINT 2) === -->
+<script id="p2p-affiliate-partners-suite">
+(function initAffiliatePartnersSuite() {
+  // Replace these URLs with your actual Broker IB & Prop Firm affiliate links
+  var PARTNER_LINKS = {
+    brokerGold: 'https://exness.com',
+    brokerRaw: 'https://icmarkets.com',
+    propFirm1: 'https://fundingpips.com',
+    propFirm2: 'https://fundednext.com'
+  };
+
+  // 1. Inject "Go Live With Partner Low-Spread Brokers" Card into Demo Account (#v-demo)
+  var demoView = document.getElementById('v-demo');
+  if (demoView && !document.getElementById('p2pPartnerBrokersCard')) {
+    var bCard = document.createElement('div');
+    bCard.id = 'p2pPartnerBrokersCard';
+    bCard.className = 'card';
+    bCard.style.cssText = 'margin-top:16px; border-color:rgba(0, 230, 153, 0.35);';
+    bCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>🏦 Ready for Live Markets? Recommended Low-Spread Brokers</span> <span class="tag-g" style="margin-left:8px;">VERIFIED PARTNERS</span></div>' +
+        '<small style="color:var(--muted);">Zero commission &amp; ultra-tight Gold (XAUUSD) spreads</small>' +
+      '</div>' +
+      '<div class="g2" style="gap:12px;">' +
+        '<div class="mini" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">' +
+          '<div>' +
+            '<strong style="color:var(--green); display:block;">⚡ Gold &amp; Crypto Instant Withdrawals</strong>' +
+            '<small>0.0 pip raw spreads • Swap-free Islamic accounts • Instant UAE/India payouts</small>' +
+          '</div>' +
+          '<a href="' + PARTNER_LINKS.brokerGold + '" target="_blank" rel="noopener" class="btn-g" style="padding:8px 14px; font-size:0.78rem; white-space:nowrap;">Open Live Account →</a>' +
+        '</div>' +
+        '<div class="mini" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">' +
+          '<div>' +
+            '<strong style="color:var(--cyan); display:block;">🏛️ Institutional ECN Raw Spread Desk</strong>' +
+            '<small>True ECN liquidity • MT4/MT5 &amp; cTrader • Ideal for scalping &amp; EA bots</small>' +
+          '</div>' +
+          '<a href="' + PARTNER_LINKS.brokerRaw + '" target="_blank" rel="noopener" class="btn-o" style="border-color:var(--cyan); color:var(--cyan); padding:8px 14px; font-size:0.78rem; white-space:nowrap;">Claim ECN Account →</a>' +
+        '</div>' +
+      '</div>';
+    demoView.appendChild(bCard);
+  }
+
+  // 2. Inject "Prop Firm Challenge Discounts" Card into Tools / Prop Tracker (#v-tools)
+  var toolsView = document.getElementById('v-tools');
+  if (toolsView && !document.getElementById('p2pPropPartnerCard')) {
+    var pCard = document.createElement('div');
+    pCard.id = 'p2pPropPartnerCard';
+    pCard.className = 'card';
+    pCard.style.cssText = 'margin-top:16px; border-color:rgba(56, 189, 248, 0.4);';
+    pCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>🎯 Get Funded: Exclusive Prop Firm Challenge Discounts</span> <span class="tag-g" style="margin-left:8px;">SAVE UP TO 15%</span></div>' +
+        '<small style="color:var(--muted);">Use our community partner links for discounted $5K–$200K evaluations</small>' +
+      '</div>' +
+      '<div class="g2" style="gap:12px;">' +
+        '<div class="mini" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">' +
+          '<div>' +
+            '<strong style="color:var(--green); display:block;">🏆 Fast-Track 1-Step &amp; 2-Step Evaluations</strong>' +
+            '<small>Up to 90% profit split • Bi-weekly payouts • Code: <code>P2PFXT</code></small>' +
+          '</div>' +
+          '<a href="' + PARTNER_LINKS.propFirm1 + '" target="_blank" rel="noopener" class="btn-g" style="padding:8px 14px; font-size:0.78rem; white-space:nowrap;">Get Challenge Discount →</a>' +
+        '</div>' +
+        '<div class="mini" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">' +
+          '<div>' +
+            '<strong style="color:var(--cyan); display:block;">💎 Instant Funding &amp; Challenge Boost</strong>' +
+            '<small>15% profit share from challenge phase • No time limits • Code: <code>P2PFXT</code></small>' +
+          '</div>' +
+          '<a href="' + PARTNER_LINKS.propFirm2 + '" target="_blank" rel="noopener" class="btn-o" style="border-color:var(--cyan); color:var(--cyan); padding:8px 14px; font-size:0.78rem; white-space:nowrap;">Claim Prop Offer →</a>' +
+        '</div>' +
+      '</div>';
+
+    var pfTracker = document.getElementById('propFirmCard');
+    if (pfTracker && pfTracker.nextSibling) {
+      toolsView.insertBefore(pCard, pfTracker.nextSibling);
+    } else {
+      toolsView.appendChild(pCard);
+    }
+  }
+})();
+</script>
+  <!-- === P2P FX TERMINAL: VIP PINE SCRIPT INDICATOR ADD-ON (POINT 3) === -->
+<dialog id="p2pIndicatorBuyDlg">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <span class="tag-g">🕯️ OFFICIAL P2P FX STRATEGY INDICATOR</span>
+    <button type="button" class="btn-o" style="padding:3px 8px;" onclick="document.getElementById('p2pIndicatorBuyDlg').close()">✕</button>
+  </div>
+  <div class="p2p-paywall-box" style="text-align:left;">
+    <h3 style="margin:0 0 6px; font-size:1.3rem;">Unlock <span class="win">P2P FX Strategy v6</span> (TradingView Invite-Only)</h3>
+    <p style="color:var(--muted); font-size:0.84rem; margin:0 0 12px; line-height:1.5;">
+      Get lifetime invite-only access to our institutional TradingView Pine Script v6 indicator featuring automated <strong>Liquidity Sweep Boxes, HTF Strong Zones, Adaptive Consolidation Detection &amp; Auto-Extending R:R Targets</strong>.
+    </p>
+
+    <div class="g2" style="gap:8px; margin-bottom:12px;">
+      <div class="mini">
+        <small style="color:var(--green);">🇮🇳 INDIA UPI (ONE-TIME)</small>
+        <strong style="font-size:1.15rem;">₹1,499 INR</strong>
+        <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">UPI: <code>7506532473@kotak</code></div>
+      </div>
+      <div class="mini">
+        <small style="color:var(--cyan);">🇦🇪 UAE / GLOBAL (USDT)</small>
+        <strong style="font-size:1.15rem;">$19.00 USDT</strong>
+        <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">TRC20 / BEP20 (See Subscription tab)</div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="btn-g" style="width:100%; padding:11px;" onclick="payIndicatorUpi()">
+        📱 Pay ₹1,499 via UPI App Now
+      </button>
+      <a href="https://wa.me" target="_blank" rel="noopener" class="btn-o" style="width:100%; text-align:center; border-color:var(--green); color:var(--green); font-size:0.82rem;">
+        ✅ Send Payment Proof &amp; TradingView ID on WhatsApp
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<script id="p2p-indicator-addon-suite">
+(function initIndicatorAddon() {
+  var chartView = document.getElementById('v-p2pchart');
+  if (chartView && !document.getElementById('p2pIndicatorPromoCard')) {
+    var card = document.createElement('div');
+    card.id = 'p2pIndicatorPromoCard';
+    card.className = 'card';
+    card.style.cssText = 'margin-top:14px; border-color:rgba(0, 230, 153, 0.45); background:linear-gradient(135deg, rgba(0,230,153,0.09), rgba(10,16,24,0.96));';
+    card.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">' +
+        '<div style="max-width:680px;">' +
+          '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">' +
+            '<span class="tag-g">⚡ TRADINGVIEW PINE SCRIPT v6</span>' +
+            '<strong style="font-size:1.02rem;">Want Our Exact Liquidity Sweep &amp; Auto-RR Boxes on Your Chart?</strong>' +
+          '</div>' +
+          '<small style="color:var(--muted); font-size:0.82rem; line-height:1.45; display:block;">' +
+            'Add the official <strong>P2P FX Strategy</strong> indicator to your TradingView account—highlights HTF liquidity pools, adaptive consolidation zones, and live TP/SL boxes on XAUUSD, Forex &amp; BTC.' +
+          '</small>' +
+        '</div>' +
+        '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+          '<button type="button" class="btn-g" style="padding:10px 18px; font-size:0.84rem;" onclick="document.getElementById(\'p2pIndicatorBuyDlg\').showModal()">🔓 Get Indicator (₹1,499 / $19)</button>' +
+        '</div>' +
+      '</div>';
+    chartView.appendChild(card);
+  }
+
+  window.payIndicatorUpi = function() {
+    var upiUri = 'upi://pay?pa=7506532473@kotak&pn=MohammadShafee&am=1499.00&cu=INR&tn=P2P%20FX%20TradingView%20Indicator';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText('7506532473@kotak').catch(function() {});
+    }
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      window.location.href = upiUri;
+    } else {
+      alert('UPI ID copied: 7506532473@kotak\n\nSend ₹1,499 INR via GPay / PhonePe / Paytm and click the WhatsApp button to send your screenshot & TradingView username for instant access.');
+    }
+  };
+})();
+</script>
 </body>
 </html>
 
