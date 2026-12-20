@@ -10584,5 +10584,111 @@ getWeeklyStats();
 getWeeklyStats();
 })();
 </script>
+  <!-- === FIX: 30-DAY DISCIPLINE HEATMAP & DRAWDOWN RECOVERY AUTO-RENDER === -->
+<script id="p2p-fix-heatmap-and-recovery">
+(function fixHeatmapAndRecoveryRender() {
+  function forcePaintHeatmapAndRecovery() {
+    var grid = document.getElementById('p2pHeatmapGrid');
+    var recBody = document.getElementById('p2pRecoveryBody');
+    var recTag = document.getElementById('recStatusTag');
+    if (!grid || !recBody) return;
+
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades))
+      ? trades.filter(function(t) { return !t.open; })
+      : [];
+
+    var dayInfo = {};
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i].dat;
+      if (!d) continue;
+      if (!dayInfo[d]) dayInfo[d] = { pnl: 0, tilt: false };
+      dayInfo[d].pnl += (parseFloat(list[i].pnl) || 0);
+      var emo = String(list[i].emo || '').toLowerCase();
+      if (emo === 'fomo' || emo === 'revenge') dayInfo[d].tilt = true;
+    }
+
+    var html = '';
+    var disciplinedDays = 0;
+    for (var offset = 29; offset >= 0; offset--) {
+      var dt = new Date(Date.now() - offset * 86400000);
+      var iso = dt.toISOString().slice(0, 10);
+      var info = dayInfo[iso];
+      var bg = 'rgba(255,255,255,0.05)';
+      var bdr = 'rgba(255,255,255,0.12)';
+      var col = '#94a3b8';
+      var tip = iso + ': No trades';
+
+      if (info) {
+        if (info.tilt) {
+          bg = 'rgba(255, 42, 95, 0.35)';
+          bdr = '#ff2a5f';
+          col = '#fda4af';
+          tip = iso + ': Rule Break / Tilt (' + (info.pnl >= 0 ? '+$' : '-$') + Math.abs(info.pnl).toFixed(0) + ')';
+        } else if (info.pnl >= 0) {
+          bg = 'rgba(0, 255, 136, 0.32)';
+          bdr = '#00ff88';
+          col = '#00ff88';
+          disciplinedDays++;
+          tip = iso + ': Disciplined Win (+$' + info.pnl.toFixed(0) + ')';
+        } else {
+          bg = 'rgba(56, 189, 248, 0.28)';
+          bdr = '#38bdf8';
+          col = '#7dd3fc';
+          disciplinedDays++;
+          tip = iso + ': Controlled Loss (-$' + Math.abs(info.pnl).toFixed(0) + ')';
+        }
+      }
+
+      html += '<div title="' + tip + '" style="height:28px; border-radius:6px; border:1px solid ' + bdr + '; background:' + bg + '; color:' + col + '; display:grid; place-items:center; font-size:0.72rem; font-weight:700; font-family:monospace;">' + dt.getDate() + '</div>';
+    }
+    grid.innerHTML = html;
+
+    var hmBadge = document.getElementById('hmStreakBadge');
+    if (hmBadge) hmBadge.textContent = disciplinedDays + ' / 30 Disciplined Days';
+
+    // Drawdown Recovery Plan Calculation
+    var chronological = list.slice().reverse();
+    var cum = 0, peak = 0;
+    for (var c = 0; c < chronological.length; c++) {
+      cum += (parseFloat(chronological[c].pnl) || 0);
+      if (cum > peak) peak = cum;
+    }
+    var currentDd = Math.max(0, peak - cum);
+    var baseCap = 10000;
+    var ddPct = (currentDd / baseCap) * 100;
+
+    if (currentDd <= 0) {
+      if (recTag) { recTag.textContent = '✅ AT PEAK EQUITY'; recTag.className = 'tag-g'; }
+      recBody.innerHTML =
+        '<div class="mini" style="border-color:var(--green);">' +
+          '<strong>Zero Drawdown Detected!</strong> Your equity is at peak (<strong>' + (cum >= 0 ? '+$' : '-$') + Math.abs(cum).toFixed(2) + '</strong>). ' +
+          'Maintain your standard <strong>1.0% risk per trade</strong> and stick to your A+ setups.' +
+        '</div>';
+    } else {
+      if (recTag) { recTag.textContent = '-$' + currentDd.toFixed(2) + ' DRAWDOWN (' + ddPct.toFixed(1) + '%)'; recTag.className = 'tag-r'; }
+      var safeRiskPct = ddPct > 5 ? 0.5 : 0.75;
+      var safeRiskUsd = +(baseCap * (safeRiskPct / 100)).toFixed(2);
+      var winsNeeded = Math.ceil(currentDd / Math.max(1, safeRiskUsd * 2));
+      recBody.innerHTML =
+        '<div class="g2" style="gap:8px; margin-bottom:8px;">' +
+          '<div class="mini"><small>RECOVERY RISK</small><strong class="win">' + safeRiskPct + '% ($' + safeRiskUsd + '/trade)</strong></div>' +
+          '<div class="mini"><small>WINS TO BREAKEVEN (@ 1:2 R:R)</small><strong>' + winsNeeded + ' Clean Wins</strong></div>' +
+        '</div>' +
+        '<small style="color:var(--muted);">Cut risk to <strong>' + safeRiskPct + '%</strong> until ' + winsNeeded + ' disciplined 1:2 trades restore peak equity.</small>';
+    }
+  }
+
+  // Run immediately, after DB sync, and hook cleanly into renderAll
+  forcePaintHeatmapAndRecovery();
+  setTimeout(forcePaintHeatmapAndRecovery, 400);
+  setTimeout(forcePaintHeatmapAndRecovery, 1400);
+
+  var prevRender = window.renderAll;
+  window.renderAll = function() {
+    if (typeof prevRender === 'function') prevRender();
+    forcePaintHeatmapAndRecovery();
+  };
+})();
+</script>
 </body>
 </html>
