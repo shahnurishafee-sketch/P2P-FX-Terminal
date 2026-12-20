@@ -9784,5 +9784,42 @@ function handleUpiPayClick() {
   });
 })();
 </script>
+  <script id="p2p-stop-sidebar-bounce">
+(function stopSidebarScrollBounce() {
+  var BOTH_ADMINS = ['shahnurishafee@gmail.com', 'pipetoprofit@gmail.com'];
+  var em = '';
+  try {
+    var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+    em = (s && s.email) ? String(s.email).trim().toLowerCase() : '';
+  } catch (e) {}
+
+  // Clear all background 600ms/650ms intervals that were toggling the Admin button
+  var highestId = window.setInterval(function() {}, 999999);
+  for (var i = 1; i <= highestId; i++) {
+    window.clearInterval(i);
+  }
+
+  // Re-attach ONLY the safe 1-second live clocks (Topbar + Killzone Radar + Demo Tick)
+  if (typeof startClock === 'function') setInterval(startClock, 1000);
+  if (typeof syncRealDemoPrices === 'function') setInterval(syncRealDemoPrices, 2000);
+  if (typeof tickDemoMarket === 'function') setInterval(tickDemoMarket, 1000);
+
+  // Permanently place the Admin Panel button once (no repeated DOM removal/insertion)
+  if (BOTH_ADMINS.indexOf(em) !== -1 && !document.getElementById('navAdminBtn')) {
+    var signOutBtn = document.querySelector('button[onclick*="logout"]');
+    var sb = signOutBtn ? signOutBtn.parentNode : document.querySelector('aside.sidebar');
+    if (sb) {
+      var btn = document.createElement('button');
+      btn.id = 'navAdminBtn';
+      btn.className = 'nav-btn';
+      btn.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:4px;';
+      btn.innerHTML = '<span>🛡️ Admin Panel</span> <span class="tag-g">ADMIN</span>';
+      btn.onclick = function() { if (typeof go === 'function') go('admin', btn); };
+      if (signOutBtn) sb.insertBefore(btn, signOutBtn);
+      else sb.appendChild(btn);
+    }
+  }
+})();
+</script>
 </body>
 </html>
