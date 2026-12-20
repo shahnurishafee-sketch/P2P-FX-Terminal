@@ -11400,5 +11400,151 @@ setTimeout(refreshExactMobileArena, 600);
   }, 450);
 })();
 </script>
+  <!-- === P2P FX TERMINAL: COMMUNITY AVATARS FOR LEADERBOARD & TRADERS LOUNGE === -->
+<script id="p2p-community-avatars-engine">
+(function initCommunityAvatars() {
+  var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
+  var sbHeaders = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json'
+  };
+
+  function buildAvatarTag(name, avatarUrl, sizePx, extraStyle) {
+    var sz = sizePx || 32;
+    var initial = (String(name || 'T').trim().charAt(0) || 'T').toUpperCase();
+    var styleStr = 'width:' + sz + 'px; height:' + sz + 'px; border-radius:50%; overflow:hidden; flex-shrink:0; display:inline-grid; place-items:center; font-weight:900; font-size:' + Math.round(sz * 0.44) + 'px; ' + (extraStyle || '');
+    if (avatarUrl) {
+      return '<span class="av" style="' + styleStr + ' padding:0;"><img src="' + avatarUrl + '" style="width:100%; height:100%; object-fit:cover; display:block;"></span>';
+    }
+    return '<span class="av" style="' + styleStr + '">' + initial + '</span>';
+  }
+
+  // 1. Upgrade Community Leaderboard with Uploaded Profile Photos
+  window.renderLb = async function() {
+    var podium = document.getElementById('lbPodium');
+    var listEl = document.getElementById('lbList');
+    if (!podium || !listEl) return;
+
+    var period = document.getElementById('lbPeriod') ? document.getElementById('lbPeriod').value : 'week';
+    var cutoffDays = { day: 1, week: 7, month: 30, year: 365 }[period] || 7;
+    var cutoffMs = Date.now() - cutoffDays * 86400000;
+
+    try {
+      var [uRes, tRes] = await Promise.all([
+        fetch(SB_URL + '/rest/v1/users?select=email,name,avatar_url', { headers: sbHeaders }),
+        fetch(SB_URL + '/rest/v1/user_trades?select=user_email,trades_json', { headers: sbHeaders })
+      ]);
+
+      var profileMap = {};
+      if (uRes.ok) {
+        (await uRes.json()).forEach(function(u) {
+          var emKey = String(u.email || '').toLowerCase();
+          profileMap[emKey] = {
+            name: u.name || emKey.split('@')[0],
+            avatar: u.avatar_url || ''
+          };
+        });
+      }
+
+      var ranks = [];
+      if (tRes.ok) {
+        (await tRes.json()).forEach(function(row) {
+          var em = String(row.user_email || '').toLowerCase();
+          var arr = Array.isArray(row.trades_json) ? row.trades_json : [];
+          var closed = arr.filter(function(t) {
+            if (t.open) return false;
+            if (!t.dat) return true;
+            return new Date(t.dat).getTime() >= cutoffMs;
+          });
+          if (!closed.length) return;
+          var net = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+          var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; }).length;
+          var wr = Math.round((wins / closed.length) * 100);
+          var prof = profileMap[em] || { name: em.split('@')[0] || 'Trader', avatar: '' };
+          ranks.push({
+            name: prof.name,
+            avatar: prof.avatar,
+            pnl: net,
+            wr: wr,
+            count: closed.length
+          });
+        });
+      }
+
+      ranks.sort(function(a, b) { return b.pnl - a.pnl; });
+
+      if (!ranks.length) {
+        podium.innerHTML = '';
+        listEl.innerHTML = '<div class="mini" style="text-align:center; color:var(--muted);">No closed trades recorded in this period yet. Log trades to claim #1 on the leaderboard!</div>';
+        return;
+      }
+
+      var top3 = ranks.slice(0, 3);
+      var medals = ['👑 1ST PLACE', '🥈 2ND PLACE', '🥉 3RD PLACE'];
+      podium.innerHTML = top3.map(function(r, idx) {
+        var borderCol = idx === 0 ? 'var(--green)' : 'var(--border)';
+        var avHtml = buildAvatarTag(r.name, r.avatar, 44, 'margin:6px auto; border:2px solid ' + (idx === 0 ? '#00e699' : 'rgba(255,255,255,0.2)') + ';');
+        return '<div class="mini" style="text-align:center; border-color:' + borderCol + ';">' +
+          '<small class="' + (idx === 0 ? 'win' : '') + '" style="font-weight:800;">' + medals[idx] + '</small>' +
+          '<div>' + avHtml + '</div>' +
+          '<strong>' + String(r.name).replace(/</g, '&lt;') + '</strong>' +
+          '<div class="' + (r.pnl >= 0 ? 'win' : 'loss') + '" style="margin-top:4px;">' + (r.pnl >= 0 ? '+$' : '-$') + Math.abs(r.pnl).toFixed(2) + '</div>' +
+          '<small>' + r.wr + '% WR • ' + r.count + ' trades</small>' +
+        '</div>';
+      }).join('');
+
+      listEl.innerHTML = '<table><thead><tr><th>RANK</th><th>TRADER</th><th>TRADES</th><th>WIN RATE</th><th>NET P&amp;L</th></tr></thead><tbody>' +
+        ranks.map(function(r, i) {
+          var rowAv = buildAvatarTag(r.name, r.avatar, 28, 'margin-right:8px; vertical-align:middle;');
+          return '<tr>' +
+            '<td><strong>#' + (i + 1) + '</strong></td>' +
+            '<td style="display:flex; align-items:center;">' + rowAv + '<span>' + String(r.name).replace(/</g, '&lt;') + '</span></td>' +
+            '<td>' + r.count + '</td>' +
+            '<td>' + r.wr + '%</td>' +
+            '<td class="' + (r.pnl >= 0 ? 'win' : 'loss') + '">' + (r.pnl >= 0 ? '+$' : '-$') + Math.abs(r.pnl).toFixed(2) + '</td>' +
+          '</tr>';
+        }).join('') +
+      '</tbody></table>';
+    } catch (e) {}
+  };
+
+  // 2. Upgrade Traders Lounge Posts with Author Profile Photos
+  var origRenderLoungeAv = window.renderLounge;
+  window.renderLounge = async function() {
+    if (typeof origRenderLoungeAv === 'function') await origRenderLoungeAv();
+    var feed = document.getElementById('loungeFeed');
+    if (!feed) return;
+
+    try {
+      var res = await fetch(SB_URL + '/rest/v1/users?select=name,avatar_url', { headers: sbHeaders });
+      if (!res.ok) return;
+      var usersList = await res.json();
+      var byName = {};
+      usersList.forEach(function(u) {
+        if (u.name) byName[String(u.name).trim().toLowerCase()] = u.avatar_url || '';
+      });
+
+      var cards = feed.querySelectorAll('.mini');
+      cards.forEach(function(card) {
+        if (card.getAttribute('data-av-mounted') === '1') return;
+        var strongEl = card.querySelector('strong');
+        if (!strongEl) return;
+        var authorName = strongEl.textContent.trim();
+        var avUrl = byName[authorName.toLowerCase()] || '';
+        var avSpan = document.createElement('span');
+        avSpan.innerHTML = buildAvatarTag(authorName, avUrl, 28, 'margin-right:8px; vertical-align:middle;');
+        strongEl.parentNode.insertBefore(avSpan.firstChild, strongEl);
+        card.setAttribute('data-av-mounted', '1');
+      });
+    } catch (e) {}
+  };
+
+  // Refresh both views immediately
+  if (typeof renderLb === 'function') renderLb();
+  if (typeof renderLounge === 'function') renderLounge();
+})();
+</script>
 </body>
 </html>
