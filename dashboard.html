@@ -9934,5 +9934,231 @@ function handleUpiPayClick() {
   }
 })();
 </script>
+  <!-- === P2P FX TERMINAL: QUANTITATIVE TRADING-ONLY AI REPORT ENGINE === -->
+<script id="p2p-trading-ai-engine">
+(function initQuantitativeTradingAi() {
+  window.runAi = function() {
+    var BOTH_ADMINS = ['shahnurishafee@gmail.com', 'pipetoprofit@gmail.com'];
+    var em = '';
+    try {
+      var s = JSON.parse(sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session') || '{}');
+      em = (s && s.email) ? String(s.email).trim().toLowerCase() : '';
+    } catch (e) {}
+
+    var isAdminUser = BOTH_ADMINS.indexOf(em) !== -1;
+    if (!isAdminUser && typeof window.hasActiveProAccess === 'function' && !window.hasActiveProAccess()) {
+      var dlg = document.getElementById('p2pTrialPaywallDlg');
+      if (dlg) dlg.showModal();
+      return;
+    }
+
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+    var box = document.getElementById('aiOut') || document.getElementById('aiReportOut') || document.querySelector('#v-ai .card');
+    if (!box) return;
+
+    var outDiv = document.getElementById('p2pAdminAiReportBox');
+    if (!outDiv) {
+      outDiv = document.createElement('div');
+      outDiv.id = 'p2pAdminAiReportBox';
+      outDiv.style.cssText = 'margin-top:16px;';
+      box.appendChild(outDiv);
+    }
+
+    if (!list.length) {
+      outDiv.innerHTML =
+        '<div class="mini" style="border-color:var(--green);">' +
+          '<strong class="win">📊 Quantitative Trading Audit Ready</strong>' +
+          '<p style="color:var(--muted); font-size:0.84rem; margin:6px 0 0 0;">No closed trades logged yet. Add trades manually or upload your MT4/MT5 report to generate a complete audit of your Profit Factor, Kelly Risk %, Drawdown, Session Edge, Day-of-Week Performance, and Prop Firm Consistency.</p>' +
+        '</div>';
+      return;
+    }
+
+    var sorted = list.slice().sort(function(a, b) {
+      return String(a.dat || '').localeCompare(String(b.dat || ''));
+    });
+
+    var net = 0, grossWin = 0, grossLoss = 0;
+    var wins = [], losses = [];
+    var symMap = {}, sesMap = {}, pbMap = {}, dayMap = {}, dayPnlMap = {};
+    var sideMap = { Long: { p: 0, c: 0, w: 0 }, Short: { p: 0, c: 0, w: 0 } };
+    var emoLeak = 0, emoCount = 0;
+    var maxWin = -Infinity, maxLoss = Infinity;
+    var peak = 0, equity = 0, maxDd = 0;
+    var curWinStreak = 0, maxWinStreak = 0, curLossStreak = 0, maxLossStreak = 0;
+    var totalLot = 0, maeSum = 0, maeCount = 0;
+    var dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    sorted.forEach(function(t) {
+      var pnl = parseFloat(t.pnl) || 0;
+      var lot = parseFloat(t.lot) || 0;
+      totalLot += lot;
+      net += pnl;
+      equity += pnl;
+      if (equity > peak) peak = equity;
+      if (peak - equity > maxDd) maxDd = peak - equity;
+
+      if (pnl > maxWin) maxWin = pnl;
+      if (pnl < maxLoss) maxLoss = pnl;
+
+      if (pnl > 0) {
+        wins.push(pnl);
+        grossWin += pnl;
+        curWinStreak++;
+        curLossStreak = 0;
+        if (curWinStreak > maxWinStreak) maxWinStreak = curWinStreak;
+      } else if (pnl < 0) {
+        losses.push(pnl);
+        grossLoss += Math.abs(pnl);
+        curLossStreak++;
+        curWinStreak = 0;
+        if (curLossStreak > maxLossStreak) maxLossStreak = curLossStreak;
+      }
+
+      if (t.mae && !isNaN(parseFloat(t.mae))) {
+        maeSum += Math.abs(parseFloat(t.mae));
+        maeCount++;
+      }
+
+      var sym = String(t.sym || 'UNKNOWN').toUpperCase();
+      if (!symMap[sym]) symMap[sym] = { p: 0, c: 0, w: 0 };
+      symMap[sym].p += pnl; symMap[sym].c++; if (pnl > 0) symMap[sym].w++;
+
+      var ses = String(t.ses || t.session || 'Unspecified');
+      if (!sesMap[ses]) sesMap[ses] = { p: 0, c: 0, w: 0 };
+      sesMap[ses].p += pnl; sesMap[ses].c++; if (pnl > 0) sesMap[ses].w++;
+
+      var pb = String(t.playbook || t.setup || 'Unclassified Setup');
+      if (!pbMap[pb]) pbMap[pb] = { p: 0, c: 0, w: 0 };
+      pbMap[pb].p += pnl; pbMap[pb].c++; if (pnl > 0) pbMap[pb].w++;
+
+      var sd = /short|sell/i.test(String(t.side || '')) ? 'Short' : 'Long';
+      sideMap[sd].p += pnl; sideMap[sd].c++; if (pnl > 0) sideMap[sd].w++;
+
+      if (t.dat) {
+        dayPnlMap[t.dat] = (dayPnlMap[t.dat] || 0) + pnl;
+        var dObj = new Date(t.dat + 'T12:00:00');
+        if (!isNaN(dObj.getTime())) {
+          var dName = dayNames[dObj.getDay()];
+          if (!dayMap[dName]) dayMap[dName] = { p: 0, c: 0, w: 0 };
+          dayMap[dName].p += pnl; dayMap[dName].c++; if (pnl > 0) dayMap[dName].w++;
+        }
+      }
+
+      var emo = String(t.emo || '').toLowerCase();
+      if (pnl < 0 && (emo.indexOf('fomo') !== -1 || emo.indexOf('revenge') !== -1 || emo.indexOf('greed') !== -1 || emo.indexOf('impulsive') !== -1 || emo.indexOf('tilt') !== -1)) {
+        emoLeak += Math.abs(pnl);
+        emoCount++;
+      }
+    });
+
+    var total = sorted.length;
+    var winProb = wins.length / total;
+    var winRate = winProb * 100;
+    var avgWin = wins.length ? (grossWin / wins.length) : 0;
+    var avgLoss = losses.length ? (grossLoss / losses.length) : 0;
+    var rrRatio = avgLoss > 0 ? (avgWin / avgLoss) : avgWin;
+    var profitFactor = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? 99.9 : 0);
+    var expectancy = net / total;
+    var avgLot = totalLot / total;
+    var disciplinedNet = net + emoLeak;
+
+    var rawKelly = rrRatio > 0 ? (winProb - ((1 - winProb) / rrRatio)) * 100 : 0;
+    var safeHalfKelly = Math.max(0.25, Math.min(3.0, rawKelly / 2));
+
+    var bestDayPnl = 0, bestDayDate = '—';
+    Object.keys(dayPnlMap).forEach(function(dt) {
+      if (dayPnlMap[dt] > bestDayPnl) {
+        bestDayPnl = dayPnlMap[dt];
+        bestDayDate = dt;
+      }
+    });
+    var consistencyPct = net > 0 ? ((bestDayPnl / net) * 100) : 0;
+    function rankMap(mapObj) {
+      var keys = Object.keys(mapObj);
+      if (!keys.length) return { best: 'N/A', worst: 'N/A' };
+      keys.sort(function(a, b) { return mapObj[b].p - mapObj[a].p; });
+      var bKey = keys[0], wKey = keys[keys.length - 1];
+      var fmtEntry = function(k) {
+        var wr = ((mapObj[k].w / mapObj[k].c) * 100).toFixed(0);
+        var pStr = (mapObj[k].p >= 0 ? '+$' : '-$') + Math.abs(mapObj[k].p).toFixed(2);
+        return k + ' (' + pStr + ' • ' + wr + '% WR • ' + mapObj[k].c + 'T)';
+      };
+      return { best: fmtEntry(bKey), worst: fmtEntry(wKey) };
+    }
+
+    var symStats = rankMap(symMap);
+    var sesStats = rankMap(sesMap);
+    var pbStats = rankMap(pbMap);
+    var dayStats = rankMap(dayMap);
+
+    var insights = [];
+    if (profitFactor >= 1.75) {
+      insights.push('✅ <strong>Institutional Edge Confirmed (PF ' + profitFactor.toFixed(2) + '):</strong> Gross profits exceed losses by ' + profitFactor.toFixed(2) + 'x. Optimal Half-Kelly risk is <strong>' + safeHalfKelly.toFixed(2) + '% per trade</strong>.');
+    } else if (profitFactor >= 1.1) {
+      insights.push('⚠️ <strong>Marginal Positive Edge (PF ' + profitFactor.toFixed(2) + '):</strong> Tighten entries on <strong>' + symStats.worst + '</strong> and reduce size on <strong>' + dayStats.worst + '</strong> to push Profit Factor above 1.75.');
+    } else {
+      insights.push('🚨 <strong>Negative Expectancy Warning (PF ' + profitFactor.toFixed(2) + '):</strong> Cut lot size by 50% (down from ' + avgLot.toFixed(2) + ' avg lots) and restrict execution strictly to <strong>' + pbStats.best + '</strong>.');
+    }
+
+    if (rrRatio < 1.3) {
+      insights.push('📐 <strong>R-Multiple Compression (' + rrRatio.toFixed(2) + 'R):</strong> Avg loss (-$' + avgLoss.toFixed(2) + ') is close to avg win (+$' + avgWin.toFixed(2) + '). Move stop-loss to breakeven at +1R and target at least 1:2 R:R.');
+    } else {
+      insights.push('📐 <strong>Positive R-Multiple Skew (' + rrRatio.toFixed(2) + 'R):</strong> Winners (+$' + avgWin.toFixed(2) + ') outsize losers (-$' + avgLoss.toFixed(2) + '), requiring only a ' + (100 / (1 + rrRatio)).toFixed(1) + '% win rate to break even.');
+    }
+
+    if (net > 0 && consistencyPct > 30) {
+      insights.push('🏆 <strong>Prop Firm 30% Rule Alert:</strong> Best single day (' + bestDayDate + ': +$' + bestDayPnl.toFixed(2) + ') is <strong>' + consistencyPct.toFixed(1) + '%</strong> of total profit (above the 30% prop payout cap). Scale down after +2R daily profit.');
+    } else if (net > 0) {
+      insights.push('🏆 <strong>Prop Firm Consistency Passed:</strong> Best single day (' + bestDayDate + ') is <strong>' + consistencyPct.toFixed(1) + '%</strong> of net profit—safely under the 30% funded payout threshold.');
+    }
+
+    if (emoLeak > 0) {
+      insights.push('🧠 <strong>Execution Discipline Leak:</strong> ' + emoCount + ' FOMO/Revenge/Tilt trades cost <strong>-$' + emoLeak.toFixed(2) + '</strong>. Eliminating them raises Net P&L to <strong class="win">+$' + disciplinedNet.toFixed(2) + '</strong>.');
+    }
+
+    if (maeCount > 0) {
+      insights.push('🎯 <strong>Stop-Loss Heat (MAE):</strong> Average maximum adverse drawdown against open positions is <strong>' + (maeSum / maeCount).toFixed(1) + ' pips/pts</strong>. Set hard stop-losses 15–20% beyond this average heat.');
+    }
+
+    var fmtMoney = function(v) { return (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(2); };
+
+    outDiv.innerHTML =
+      '<div class="mini" style="border-color:var(--green); padding:16px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">' +
+          '<div><strong class="win" style="font-size:1.05rem;">📊 Quantitative Trading Performance &amp; Edge Report</strong><br><small style="color:var(--muted);">Full statistical audit across ' + total + ' closed trades • Avg Lot Size: ' + avgLot.toFixed(2) + '</small></div>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="tag-g">PROFIT FACTOR: ' + profitFactor.toFixed(2) + '</span><span class="tag-g">HALF-KELLY RISK: ' + safeHalfKelly.toFixed(2) + '%</span></div>' +
+        '</div>' +
+
+        '<div class="g4" style="margin-bottom:14px;">' +
+          '<div class="mini"><small>NET REALIZED P&amp;L</small><strong class="' + (net >= 0 ? 'win' : 'loss') + '">' + fmtMoney(net) + '</strong></div>' +
+          '<div class="mini"><small>WIN RATE / EXPECTANCY</small><strong>' + winRate.toFixed(1) + '% (' + fmtMoney(expectancy) + '/tr)</strong></div>' +
+          '<div class="mini"><small>AVG WIN / AVG LOSS (R:R)</small><strong>$' + avgWin.toFixed(2) + ' / -$' + avgLoss.toFixed(2) + ' (' + rrRatio.toFixed(2) + 'R)</strong></div>' +
+          '<div class="mini"><small>MAX DRAWDOWN / STREAKS</small><strong class="loss">-$' + maxDd.toFixed(2) + ' (' + maxWinStreak + 'W / ' + maxLossStreak + 'L)</strong></div>' +
+        '</div>' +
+
+        '<div class="g2" style="gap:10px; margin-bottom:14px;">' +
+          '<div class="mini">' +
+            '<small style="color:var(--cyan); font-weight:800;">📈 INSTRUMENT &amp; DIRECTIONAL EDGE</small>' +
+            '<div style="font-size:0.82rem; margin-top:6px;">• <strong>Top Instrument:</strong> <span class="win">' + symStats.best + '</span></div>' +
+            '<div style="font-size:0.82rem; margin-top:4px;">• <strong>Weakest Instrument:</strong> <span class="loss">' + symStats.worst + '</span></div>' +
+            '<div style="font-size:0.82rem; margin-top:4px;">• <strong>Long (' + sideMap.Long.c + 'T):</strong> ' + fmtMoney(sideMap.Long.p) + ' | <strong>Short (' + sideMap.Short.c + 'T):</strong> ' + fmtMoney(sideMap.Short.p) + '</div>' +
+            '<div style="font-size:0.82rem; margin-top:4px;">• <strong>Best / Worst Single Trade:</strong> <span class="win">+$' + (maxWin > -Infinity ? maxWin.toFixed(2) : '0.00') + '</span> / <span class="loss">-$' + (maxLoss < Infinity ? Math.abs(maxLoss).toFixed(2) : '0.00') + '</span></div>' +
+          '</div>' +
+          '<div class="mini">' +
+            '<small style="color:var(--green); font-weight:800;">⏱️ SESSION, WEEKDAY &amp; PLAYBOOK EDGE</small>' +
+            '<div style="font-size:0.82rem; margin-top:6px;">• <strong>Best Session:</strong> <span class="win">' + sesStats.best + '</span></div>' +
+            '<div style="font-size:0.82rem; margin-top:4px;">• <strong>Best Weekday:</strong> <span class="win">' + dayStats.best + '</span></div>' +
+            '<div style="font-size:0.82rem; margin-top:4px;">• <strong>Weakest Weekday:</strong> <span class="loss">' + dayStats.worst + '</span></div>' +
+            '<div style="font-size:0.82rem; margin-top:4px;">• <strong>Top Playbook:</strong> <span class="win">' + pbStats.best + '</span></div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="mini" style="background:rgba(0,230,153,0.05); border-color:rgba(0,230,153,0.3);">' +
+          '<small style="color:var(--green); font-weight:800; display:block; margin-bottom:6px;">🎯 QUANTITATIVE TRADING EXECUTION RULES</small>' +
+          insights.map(function(r) { return '<div style="font-size:0.82rem; margin-bottom:5px; line-height:1.45;">' + r + '</div>'; }).join('') +
+        '</div>' +
+      '</div>';
+  };
+})();
+</script>
 </body>
 </html>
