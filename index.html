@@ -897,5 +897,45 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
   window.lpPayIndicatorUpi = launchIndicatorCheckout;
 })();
 </script>
+  <!-- === P2P FX TERMINAL: SOURCE & DEVTOOLS COPY DETERRENT === -->
+<style>
+  body {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+  input, textarea, select, code {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+</style>
+<script id="p2p-anti-copy-guard">
+(function initAntiCopyGuard() {
+  // 1. Block Right-Click Context Menu (except inside inputs/textareas)
+  document.addEventListener('contextmenu', function(e) {
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+      e.preventDefault();
+    }
+  });
+
+  // 2. Block View-Source (Ctrl+U), Save Page (Ctrl+S), and DevTools Shortcuts (F12, Ctrl+Shift+I/J/C)
+  document.addEventListener('keydown', function(e) {
+    var key = (e.key || '').toUpperCase();
+    if (
+      key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && (key === 'I' || key === 'J' || key === 'C')) ||
+      (e.ctrlKey && (key === 'U' || key === 'S')) ||
+      (e.metaKey && e.altKey && (key === 'I' || key === 'J' || key === 'U'))
+    ) {
+      e.preventDefault();
+      return false;
+    }
+  });
+})();
+</script>
 </body>
 </html>
