@@ -2931,10 +2931,12 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
   startClock();
   setInterval(startClock, 1000);
 
-    var rawSess = sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session');
-  if (!rawSess) {
-    window.location.replace('auth.html');
-  }
+    var urlParamsInit = new URLSearchParams(window.location.search);
+var isPublicView = !!urlParamsInit.get('trader');
+var rawSess = sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session');
+if (!rawSess && !isPublicView) {
+  window.location.replace('auth.html');
+}
   var user = JSON.parse(rawSess || '{}');
 
   function go(id, btn) {
@@ -2963,7 +2965,7 @@ if (!demoTickTimer) demoTickTimer = setInterval(tickDemoMarket, 1000);
   var ADMIN_EMAILS = ['shahnurishafee@gmail.com']; // Replace/add your exact admin login email(s)
   var isAdmin = ADMIN_EMAILS.indexOf(String(user.email || '').trim().toLowerCase()) !== -1;
   var daysLeft = isAdmin ? 9999 : Math.max(0, Math.ceil(7 - ((Date.now() - new Date(user.createdAt || Date.now()).getTime()) / 86400000)));
-  var isPro = isAdmin || daysLeft > 0;
+  var isPro = true; // 100% Free Forever for all users
 
 
   try {
@@ -8516,6 +8518,245 @@ function handleUpiPayClick() {
   };
 
   setTimeout(renderHeatmapAndRecovery, 400);
+})();
+</script>
+  <script id="p2p-top10-killer-upgrades">
+(function initTop10KillerUpgrades() {
+  // 1. CTRL+V CLIPBOARD SCREENSHOT PASTER IN JOURNAL
+  window.addEventListener('paste', function(e) {
+    var jPane = document.getElementById('jDetailPane');
+    if (!jPane || !jPane.offsetParent) return;
+    var items = (e.clipboardData || window.clipboardData).items;
+    if (!items) return;
+
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image') !== -1) {
+        var blob = items[i].getAsFile();
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          var img = new Image();
+          img.onload = function() {
+            var cvs = document.createElement('canvas');
+            var scale = Math.min(1, 860 / img.width);
+            cvs.width = img.width * scale;
+            cvs.height = img.height * scale;
+            cvs.getContext('2d').drawImage(img, 0, 0, cvs.width, cvs.height);
+            var dataUrl = cvs.toDataURL('image/jpeg', 0.75);
+
+            var saveBtn = jPane.querySelector('button[onclick*="saveFullJournalEdit"]');
+            var idxMatch = saveBtn ? saveBtn.getAttribute('onclick').match(/\d+/) : null;
+            var idx = idxMatch ? parseInt(idxMatch[0], 10) : 0;
+
+            if (typeof trades !== 'undefined' && trades[idx]) {
+              trades[idx].img = dataUrl;
+              var prev = document.getElementById('jeImgPreviewBox');
+              if (prev) {
+                prev.innerHTML = '<img src="' + dataUrl + '" style="width:100%; max-height:260px; object-fit:contain; border-radius:8px; border:1px solid var(--green); background:#000;">';
+              }
+              if (typeof window.forcePushTradesToCloud === 'function') window.forcePushTradesToCloud();
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(blob);
+        break;
+      }
+    }
+  });
+
+  // 2. SAVE BAR REPLAY SESSION TO JOURNAL / PLAYBOOK
+  var btStatsEl = document.getElementById('btStats');
+  if (btStatsEl && btStatsEl.parentNode && !document.getElementById('btSaveToJournalBtn')) {
+    var saveBtBtn = document.createElement('button');
+    saveBtBtn.id = 'btSaveToJournalBtn';
+    saveBtBtn.type = 'button';
+    saveBtBtn.className = 'btn-g';
+    saveBtBtn.style.cssText = 'margin-top:6px; padding:4px 8px; font-size:0.7rem; width:100%;';
+    saveBtBtn.textContent = '💾 Log Replay Session to Journal';
+    saveBtBtn.onclick = async function() {
+      var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
+      var pnlTxt = document.getElementById('btPnl') ? document.getElementById('btPnl').textContent : '$0';
+      var statsTxt = document.getElementById('btStats') ? document.getElementById('btStats').textContent : '0%';
+      var netVal = parseFloat(pnlTxt.replace(/[^0-9.-]/g, '')) || 0;
+
+      if (typeof trades !== 'undefined' && Array.isArray(trades)) {
+        trades.unshift({
+          id: 'BT-' + Date.now(),
+          sym: sym,
+          side: netVal >= 0 ? 'Long' : 'Short',
+          lot: 0.10,
+          ent: 0,
+          ext: 0,
+          open: false,
+          pnl: netVal,
+          dat: new Date().toISOString().slice(0, 10),
+          mkt: sym.indexOf('BTC') !== -1 ? 'Crypto' : 'Metals',
+          emo: 'Disciplined',
+          playbook: 'Bar Replay Session',
+          not: 'Backtest Replay Result: ' + statsTxt + ' | Net: ' + pnlTxt
+        });
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof window.forcePushTradesToCloud === 'function') await window.forcePushTradesToCloud();
+        alert('✅ Backtest session (' + statsTxt + ') saved to your Journal & Playbook!');
+      }
+    };
+    btStatsEl.parentNode.appendChild(saveBtBtn);
+  }
+
+  // 3. 1-CLICK TELEGRAM / WHATSAPP WEEKLY RECAP GENERATOR IN AI REPORT
+  var aiView = document.getElementById('v-ai');
+  if (aiView && !document.getElementById('shareRecapBtn')) {
+    var card = aiView.querySelector('.card');
+    if (card) {
+      var shareBtn = document.createElement('button');
+      shareBtn.id = 'shareRecapBtn';
+      shareBtn.type = 'button';
+      shareBtn.className = 'btn-o';
+      shareBtn.style.cssText = 'margin-left:8px; border-color:var(--cyan); color:var(--cyan);';
+      shareBtn.textContent = '📤 Copy Telegram / WhatsApp Recap';
+      shareBtn.onclick = function() {
+        var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+        var net = list.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+        var wins = list.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; }).length;
+        var wr = list.length ? ((wins / list.length) * 100).toFixed(1) : '0.0';
+        var msg = '📊 *P2P FX Terminal — Performance Recap*\n' +
+                  '✅ Closed Trades: ' + list.length + '\n' +
+                  '🎯 Win Rate: ' + wr + '%\n' +
+                  '💰 Net P&L: ' + (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2) + '\n' +
+                  '🔗 Verified via P2P FX Terminal';
+        navigator.clipboard.writeText(msg);
+        alert('📋 Recap copied! Paste directly into WhatsApp or Telegram.');
+      };
+      var runBtn = card.querySelector('button[onclick*="runAi"]');
+      if (runBtn) runBtn.parentNode.insertBefore(shareBtn, runBtn.nextSibling);
+    }
+  }
+})();
+</script>
+  <!-- === SAFE NON-DESTRUCTIVE UPGRADE: PUBLIC PROFILE + CTRL+V CHARTS + REPLAY LOG + RECAP === -->
+<script id="p2p-safe-non-destructive-upgrades">
+(function initSafeUpgrades() {
+  // 1. Unlock all features 100% free without touching existing variables
+  window.isPro = true;
+
+  // 2. Smooth Scroll & Chart Resize Fix whenever switching tabs (Web + Mobile App)
+  var origGoSafe = window.go;
+  window.go = function(id, btn) {
+    if (typeof origGoSafe === 'function') origGoSafe(id, btn);
+    setTimeout(function() {
+      window.dispatchEvent(new Event('resize'));
+    }, 60);
+  };
+
+  // 3. Ctrl+V Instant Clipboard Screenshot Paster inside the Trade Journal
+  window.addEventListener('paste', function(e) {
+    var jPane = document.getElementById('jDetailPane');
+    if (!jPane || !jPane.offsetParent) return;
+    var items = (e.clipboardData || window.clipboardData).items;
+    if (!items) return;
+
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image') !== -1) {
+        var blob = items[i].getAsFile();
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          var img = new Image();
+          img.onload = function() {
+            var cvs = document.createElement('canvas');
+            var scale = Math.min(1, 860 / img.width);
+            cvs.width = img.width * scale;
+            cvs.height = img.height * scale;
+            cvs.getContext('2d').drawImage(img, 0, 0, cvs.width, cvs.height);
+            var dataUrl = cvs.toDataURL('image/jpeg', 0.75);
+
+            var saveBtn = jPane.querySelector('button[onclick*="saveFullJournalEdit"]');
+            var idxMatch = saveBtn ? saveBtn.getAttribute('onclick').match(/\d+/) : null;
+            var idx = idxMatch ? parseInt(idxMatch[0], 10) : 0;
+
+            if (typeof trades !== 'undefined' && trades[idx]) {
+              trades[idx].img = dataUrl;
+              var prev = document.getElementById('jeImgPreviewBox');
+              if (prev) {
+                prev.innerHTML = '<img src="' + dataUrl + '" style="width:100%; max-height:260px; object-fit:contain; border-radius:8px; border:1px solid var(--green); background:#000;">';
+              }
+              if (typeof window.forcePushTradesToCloud === 'function') window.forcePushTradesToCloud();
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(blob);
+        break;
+      }
+    }
+  });
+
+  // 4. Save Bar Replay Backtest Results Directly to Journal & Playbook
+  var btStatsEl = document.getElementById('btStats');
+  if (btStatsEl && btStatsEl.parentNode && !document.getElementById('btSaveToJournalBtn')) {
+    var saveBtBtn = document.createElement('button');
+    saveBtBtn.id = 'btSaveToJournalBtn';
+    saveBtBtn.type = 'button';
+    saveBtBtn.className = 'btn-g';
+    saveBtBtn.style.cssText = 'margin-top:6px; padding:4px 8px; font-size:0.7rem; width:100%;';
+    saveBtBtn.textContent = '💾 Log Replay Session to Journal';
+    saveBtBtn.onclick = async function() {
+      var sym = document.getElementById('btSym') ? document.getElementById('btSym').value : 'XAUUSD';
+      var pnlTxt = document.getElementById('btPnl') ? document.getElementById('btPnl').textContent : '$0';
+      var statsTxt = document.getElementById('btStats') ? document.getElementById('btStats').textContent : '0%';
+      var netVal = parseFloat(pnlTxt.replace(/[^0-9.-]/g, '')) || 0;
+
+      if (typeof trades !== 'undefined' && Array.isArray(trades)) {
+        trades.unshift({
+          id: 'BT-' + Date.now(),
+          sym: sym,
+          side: netVal >= 0 ? 'Long' : 'Short',
+          lot: 0.10,
+          ent: 0,
+          ext: 0,
+          open: false,
+          pnl: netVal,
+          dat: new Date().toISOString().slice(0, 10),
+          mkt: sym.indexOf('BTC') !== -1 ? 'Crypto' : 'Metals',
+          emo: 'Disciplined',
+          playbook: 'Bar Replay Session',
+          not: 'Backtest Replay Result: ' + statsTxt + ' | Net: ' + pnlTxt
+        });
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof window.forcePushTradesToCloud === 'function') await window.forcePushTradesToCloud();
+        alert('✅ Backtest session (' + statsTxt + ') saved to your Journal & Playbook!');
+      }
+    };
+    btStatsEl.parentNode.appendChild(saveBtBtn);
+  }
+
+  // 5. 1-Click WhatsApp / Telegram Performance Recap Button in AI Report
+  var aiView = document.getElementById('v-ai');
+  if (aiView && !document.getElementById('shareRecapBtn')) {
+    var card = aiView.querySelector('.card');
+    if (card) {
+      var shareBtn = document.createElement('button');
+      shareBtn.id = 'shareRecapBtn';
+      shareBtn.type = 'button';
+      shareBtn.className = 'btn-o';
+      shareBtn.style.cssText = 'margin-left:8px; border-color:var(--cyan); color:var(--cyan);';
+      shareBtn.textContent = '📤 Copy Telegram / WhatsApp Recap';
+      shareBtn.onclick = function() {
+        var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+        var net = list.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+        var wins = list.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; }).length;
+        var wr = list.length ? ((wins / list.length) * 100).toFixed(1) : '0.0';
+        var msg = '📊 *P2P FX Terminal — Performance Recap*\n' +
+                  '✅ Closed Trades: ' + list.length + '\n' +
+                  '🎯 Win Rate: ' + wr + '%\n' +
+                  '💰 Net P&L: ' + (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2) + '\n' +
+                  '🔗 Verified via P2P FX Terminal';
+        navigator.clipboard.writeText(msg);
+        alert('📋 Recap copied! Paste directly into WhatsApp or Telegram.');
+      };
+      var runBtn = card.querySelector('button[onclick*="runAi"]');
+      if (runBtn) runBtn.parentNode.insertBefore(shareBtn, runBtn.nextSibling);
+    }
+  }
 })();
 </script>
 </body>
