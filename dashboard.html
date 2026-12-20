@@ -9828,7 +9828,44 @@ function handleUpiPayClick() {
     };
     var trialBanner = document.getElementById('p2pOneRsBanner');
     if (trialBanner) trialBanner.style.display = 'none';
+    // 4. Override runAi() so both admins generate AI Reports directly without SUB redirect
+    window.runAi = function() {
+      var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades.filter(function(t) { return !t.open; }) : [];
+      var box = document.getElementById('aiOut') || document.getElementById('aiReportOut') || document.querySelector('#v-ai .card');
+      if (!box) return;
 
+      var outDiv = document.getElementById('p2pAdminAiReportBox');
+      if (!outDiv) {
+        outDiv = document.createElement('div');
+        outDiv.id = 'p2pAdminAiReportBox';
+        outDiv.className = 'mini';
+        outDiv.style.cssText = 'margin-top:14px; border-color:var(--green); line-height:1.6;';
+        box.appendChild(outDiv);
+      }
+
+      if (!list.length) {
+        outDiv.innerHTML = '<strong class="win">👑 Admin AI Diagnostic Ready:</strong><br><span style="color:var(--muted);">No closed trades logged on this admin account yet. Add or import trades to generate a full win-rate, symbol edge, and FOMO/Revenge leak audit.</span>';
+        return;
+      }
+
+      var net = list.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+      var wins = list.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
+      var losses = list.filter(function(t) { return (parseFloat(t.pnl) || 0) < 0; });
+      var wr = ((wins.length / list.length) * 100).toFixed(1);
+      var fomoLoss = list.filter(function(t) {
+        var e = String(t.emo || '').toLowerCase();
+        return (e.indexOf('fomo') !== -1 || e.indexOf('revenge') !== -1) && (parseFloat(t.pnl) || 0) < 0;
+      }).reduce(function(s, t) { return s + Math.abs(parseFloat(t.pnl) || 0); }, 0);
+
+      outDiv.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+          '<strong class="win">🤖 AI Institutional Performance Audit (' + list.length + ' Closed Trades)</strong>' +
+          '<span class="tag-g">👑 ELITE ADMIN</span>' +
+        '</div>' +
+        '<div>• <strong>Net Realized P&amp;L:</strong> <span class="' + (net >= 0 ? 'win' : 'loss') + '">' + (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2) + '</span></div>' +
+        '<div>• <strong>Win Rate:</strong> ' + wr + '% (' + wins.length + ' Wins / ' + losses.length + ' Losses)</div>' +
+        '<div>• <strong>Emotional Leak Cost (FOMO/Revenge):</strong> <span class="loss">-$' + fomoLoss.toFixed(2) + '</span></div>';
+    };
     var tag = document.getElementById('trialTag');
 
     // Ensure Admin Panel sidebar button is mounted once
