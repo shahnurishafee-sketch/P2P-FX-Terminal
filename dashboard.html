@@ -13717,5 +13717,939 @@ if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
   });
 })();
 </script>
+  <!-- === P2P FX TERMINAL: REAL-TIME TRADING GUARD & ECONOMIC NEWS ALERT SYSTEM === -->
+<style id="p2p-alert-center-css">
+  .p2p-bell-btn {
+    position: relative;
+    background: rgba(12, 19, 34, 0.95);
+    border: 1.5px solid rgba(255, 183, 3, 0.45);
+    color: #ffd166;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .p2p-bell-badge {
+    background: #ff2e63;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .p2p-toast-stack {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 340px;
+    width: calc(100vw - 32px);
+    pointer-events: none;
+  }
+  .p2p-toast-card {
+    pointer-events: auto;
+    background: linear-gradient(165deg, rgba(16, 25, 44, 0.98), rgba(6, 10, 18, 0.99));
+    border: 1.5px solid #ffb703;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+    color: #f8fafc;
+    font-size: 0.82rem;
+    animation: p2pToastIn 0.25s ease;
+  }
+  .p2p-toast-card.danger {
+    border-color: #ff2e63;
+    box-shadow: 0 16px 40px rgba(255, 46, 99, 0.28);
+  }
+  .p2p-toast-card.success {
+    border-color: #00f5a0;
+  }
+  @keyframes p2pToastIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<div id="p2pToastStack" class="p2p-toast-stack"></div>
+
+<dialog id="p2pAlertCenterDlg" style="max-width:540px; width:94vw; background:#090f1d; border:1.5px solid #ffb703;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <strong style="font-size:1.05rem; color:#ffd166;">🔔 Trading Guard &amp; Economic News Alerts</strong>
+    <button type="button" class="btn-o" style="padding:3px 9px;" onclick="document.getElementById('p2pAlertCenterDlg').close()">✕</button>
+  </div>
+
+  <!-- Alert Toggles & Sound / Push Permission -->
+  <div class="mini" style="margin-bottom:12px; border-color:rgba(0,245,160,0.35);">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <strong style="font-size:0.84rem; color:#00f5a0;">⚡ Live Guard Channels</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-g" style="padding:4px 10px; font-size:0.74rem;" onclick="enableBrowserPushAlerts()">📲 Enable Push</button>
+        <button type="button" class="btn-o" style="padding:4px 10px; font-size:0.74rem;" onclick="testTradingAlert()">🔊 Test Alert</button>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.78rem;">
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="alCfgNews" checked onchange="saveAlertPrefs()" style="width:15px; height:15px; margin:0;">
+        <span>🔴 High-Impact News (15m/5m)</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="alCfgGuard" checked onchange="saveAlertPrefs()" style="width:15px; height:15px; margin:0;">
+        <span>🛡️ Tilt &amp; Daily Loss Guard</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="alCfgKz" checked onchange="saveAlertPrefs()" style="width:15px; height:15px; margin:0;">
+        <span>⏰ London &amp; NY Killzone Open</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="alCfgSound" checked onchange="saveAlertPrefs()" style="width:15px; height:15px; margin:0;">
+        <span>🔊 Audio Chime Alert</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Upcoming Red-Folder News Countdown -->
+  <div class="mini" style="margin-bottom:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <small style="color:#ffd166; font-weight:800;">📅 UPCOMING HIGH-IMPACT RELEASES (TODAY)</small>
+      <span id="alNewsStatusPill" class="tag-g" style="font-size:0.65rem;">SCANNING</span>
+    </div>
+    <div id="alUpcomingNewsList" style="font-size:0.8rem; color:#cbd5e1;">Checking economic calendar...</div>
+  </div>
+
+  <!-- Live Alert History Log -->
+  <div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <small style="color:var(--muted); font-weight:800;">RECENT GUARD NOTIFICATIONS</small>
+      <button type="button" class="btn-o" style="padding:2px 8px; font-size:0.7rem;" onclick="clearAlertFeed()">Clear</button>
+    </div>
+    <div id="alHistoryFeed" style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+  </div>
+</dialog>
+
+<script id="p2p-alert-center-engine">
+(function initTradingGuardAlertSystem() {
+  var PREF_KEY = 'p2p_fx_alert_prefs_v1';
+  var firedAlerts = {};
+  var alertLog = [];
+  var newsEventsCache = [];
+
+  function getPrefs() {
+    try {
+      return Object.assign({ news: true, guard: true, kz: true, sound: true }, JSON.parse(localStorage.getItem(PREF_KEY) || '{}'));
+    } catch (e) {
+      return { news: true, guard: true, kz: true, sound: true };
+    }
+  }
+
+  window.saveAlertPrefs = function() {
+    localStorage.setItem(PREF_KEY, JSON.stringify({
+      news: !!document.getElementById('alCfgNews').checked,
+      guard: !!document.getElementById('alCfgGuard').checked,
+      kz: !!document.getElementById('alCfgKz').checked,
+      sound: !!document.getElementById('alCfgSound').checked
+    }));
+  };
+
+  function loadPrefsToUi() {
+    var p = getPrefs();
+    if (document.getElementById('alCfgNews')) document.getElementById('alCfgNews').checked = p.news;
+    if (document.getElementById('alCfgGuard')) document.getElementById('alCfgGuard').checked = p.guard;
+    if (document.getElementById('alCfgKz')) document.getElementById('alCfgKz').checked = p.kz;
+    if (document.getElementById('alCfgSound')) document.getElementById('alCfgSound').checked = p.sound;
+  }
+
+  // Synthesize crisp chime via Web Audio API (zero external MP3 file needed)
+  function playChime(type) {
+    if (!getPrefs().sound) return;
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type === 'danger' ? 'sawtooth' : 'sine';
+      osc.frequency.setValueAtTime(type === 'danger' ? 520 : 780, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(type === 'danger' ? 360 : 1040, ctx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.26);
+    } catch (e) {}
+  }
+
+  window.enableBrowserPushAlerts = async function() {
+    if (!('Notification' in window)) {
+      alert('In-app banner & audio alerts are active on this device.');
+      return;
+    }
+    var perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      pushTradingAlert('success', '🔔 Push Alerts Enabled', 'You will receive live Red-Folder News & Trading Guard alerts.');
+    } else {
+      alert('Notification permission blocked in browser settings—in-app popup & sound alerts will still work.');
+    }
+  };
+
+  window.pushTradingAlert = function(level, title, body, dedupeKey) {
+    if (dedupeKey) {
+      if (firedAlerts[dedupeKey]) return;
+      firedAlerts[dedupeKey] = Date.now();
+    }
+
+    var timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    alertLog.unshift({ level: level, title: title, body: body, time: timeStr });
+    if (alertLog.length > 25) alertLog.pop();
+    renderAlertHistory();
+    playChime(level);
+
+    // 1. Floating Toast Banner
+    var stack = document.getElementById('p2pToastStack');
+    if (stack) {
+      var card = document.createElement('div');
+      card.className = 'p2p-toast-card ' + (level || '');
+      card.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
+          '<strong style="color:' + (level === 'danger' ? '#ff2e63' : '#ffd166') + ';">' + title + '</strong>' +
+          '<button type="button" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-weight:900;" onclick="this.parentNode.parentNode.remove()">✕</button>' +
+        '</div>' +
+        '<div style="color:#e2e8f0; line-height:1.4;">' + body + '</div>';
+      stack.appendChild(card);
+      setTimeout(function() { if (card.parentNode) card.remove(); }, 8500);
+    }
+
+    // 2. Native OS / Android Notification
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification(title, { body: body, icon: './icon-192.png' });
+      } catch (e) {}
+    }
+  };
+
+  window.testTradingAlert = function() {
+    pushTradingAlert('danger', '🚨 Test Economic News Guard', 'High-Impact USD release in 5 mins — tighten SL or pause market entries.');
+  };
+
+  window.clearAlertFeed = function() {
+    alertLog = [];
+    renderAlertHistory();
+  };
+
+  function renderAlertHistory() {
+    var badge = document.getElementById('p2pBellCount');
+    if (badge) badge.textContent = String(alertLog.length);
+    var feed = document.getElementById('alHistoryFeed');
+    if (!feed) return;
+    if (!alertLog.length) {
+      feed.innerHTML = '<div style="color:var(--muted); font-size:0.78rem; text-align:center; padding:12px;">No alerts triggered yet. Guard is actively scanning.</div>';
+      return;
+    }
+feed.innerHTML = alertLog.map(function(a) {
+var col = a.level === 'danger' ? '#ff2e63' : (a.level === 'success' ? '#00f5a0' : '#ffd166');
+return '' +
+'' + a.title + '' + a.time + '' +
+'' + a.body + '' +
+'';
+}).join('');
+}
+// Mount Bell Button in BOTH Desktop Topbar & Mobile App Header
+function mountBellButtons() {
+var topRight = document.querySelector('.topbar > div:last-child');
+if (topRight && !document.getElementById('desktopAlertBellBtn')) {
+var b1 = document.createElement('button');
+b1.id = 'desktopAlertBellBtn';
+b1.type = 'button';
+b1.className = 'p2p-bell-btn';
+b1.innerHTML = '🔔 0';
+b1.title = 'Trading Guard & Economic News Alerts';
+b1.onclick = function() {
+loadPrefsToUi();
+renderAlertHistory();
+document.getElementById('p2pAlertCenterDlg').showModal();
+};
+topRight.insertBefore(b1, topRight.firstChild);
+}
+var royaleRight = document.querySelector('#p2pMobileRoyaleWrap .mra-topbar > div:last-child');
+if (royaleRight && !document.getElementById('mobileAlertBellBtn')) {
+var b2 = document.createElement('button');
+b2.id = 'mobileAlertBellBtn';
+b2.type = 'button';
+b2.className = 'p2p-bell-btn';
+b2.style.padding = '5px 8px';
+b2.innerHTML = '🔔';
+b2.onclick = function() {
+loadPrefsToUi();
+renderAlertHistory();
+document.getElementById('p2pAlertCenterDlg').showModal();
+};
+royaleRight.insertBefore(b2, royaleRight.firstChild);
+}
+}
+// Fetch High-Impact Economic News & Run Live Guard Checks
+async function syncEconomicNewsForAlerts() {
+try {
+if (typeof ffCache !== 'undefined' && Array.isArray(ffCache) && ffCache.length) {
+newsEventsCache = ffCache;
+} else {
+var target = 'https://' + 'nfs.' + 'faireconomy' + '.media/ff_calendar_thisweek.json';
+var res = await fetch('https://' + 'corsproxy' + '.io/?' + encodeURIComponent(target));
+if (res.ok) newsEventsCache = await res.json();
+}
+} catch (e) {}
+evaluateAllGuards();
+}
+function evaluateAllGuards() {
+var prefs = getPrefs();
+var now = new Date();
+var nowMs = now.getTime();
+var todayIso = now.toISOString().slice(0, 10);
+// 1. High-Impact Red-Folder Economic News Guard (15-min & 5-min warnings)
+var highEvents = (newsEventsCache || []).filter(function(ev) {
+return (ev.impact || '').toUpperCase() === 'HIGH' && ev.date;
+});
+var upcomingHtml = [];
+highEvents.forEach(function(ev) {
+var evMs = new Date(ev.date).getTime();
+var diffMins = Math.round((evMs - nowMs) / 60000);
+if (diffMins >= -5 && diffMins <= 360) {
+var tLocal = new Date(evMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+upcomingHtml.push(
+'' +
+'🔴 ' + ev.country + ' ' + ev.title + '' +
+'' + (diffMins <= 0 ? 'NOW' : 'in ' + diffMins + 'm') + ' (' + tLocal + ')' +
+''
+);
+}
+if (prefs.news) {
+if (diffMins === 15) {
+pushTradingAlert('danger', '⚠️ Red-Folder News in 15 Mins', ev.country + ' • ' + ev.title + ' — Prepare for volatility.', 'news15_' + ev.title + '' + todayIso);
+} else if (diffMins === 5) {
+pushTradingAlert('danger', '🚨 NEWS LOCKOUT: 5 Mins Left!', ev.country + ' • ' + ev.title + ' — Avoid new market orders!', 'news5' + ev.title + '_' + todayIso);
+}
+}
+});
+var upListEl = document.getElementById('alUpcomingNewsList');
+var statusPill = document.getElementById('alNewsStatusPill');
+if (upListEl) {
+upListEl.innerHTML = upcomingHtml.length
+? upcomingHtml.slice(0, 5).join('')
+: 'No red-folder releases in the next 6 hours. Safe to execute normal plan.';
+}
+if (statusPill) {
+statusPill.textContent = upcomingHtml.length ? (upcomingHtml.length + ' UPCOMING') : 'ALL CLEAR';
+statusPill.className = upcomingHtml.length ? 'tag-r' : 'tag-g';
+}
+// 2. Trading Guard: Daily Loss Limit & Consecutive Loss Tilt Alert
+if (prefs.guard && typeof trades !== 'undefined' && Array.isArray(trades)) {
+var todayClosed = trades.filter(function(t) { return !t.open && t.dat === todayIso; });
+var todayNet = todayClosed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+var consecLoss = 0;
+for (var i = 0; i < todayClosed.length; i++) {
+if ((parseFloat(todayClosed[i].pnl) || 0) < 0) consecLoss++;
+else break;
+}
+if (consecLoss >= 2) {
+pushTradingAlert('danger', '🛑 Tilt Guard: ' + consecLoss + ' Losses in a Row', 'Take a 30-minute cooldown break to prevent revenge trading.', 'tilt_' + todayIso + '' + consecLoss);
+}
+if (todayNet <= -200) {
+pushTradingAlert('danger', '🛡️ Daily Loss Buffer Alert', 'Today's net P&L is -$' + Math.abs(todayNet).toFixed(2) + '. Consider stopping for the day.', 'dloss' + todayIso);
+}
+}
+// 3. Killzone Session Open Alerts (07:00 UTC London Open, 12:00 UTC NY/London Overlap)
+if (prefs.kz) {
+var utcH = now.getUTCHours();
+var utcM = now.getUTCMinutes();
+if (utcH === 7 && utcM === 0) {
+pushTradingAlert('success', '🇬🇧 London Killzone Open', 'High-liquidity London session has started. Watch key Asian highs/lows.', 'kz_ldn_' + todayIso);
+}
+if (utcH === 12 && utcM === 0) {
+pushTradingAlert('success', '🔥 NY + London Overlap Open', 'Peak institutional volume window is now active.', 'kz_ny_' + todayIso);
+}
+}
+}
+mountBellButtons();
+renderAlertHistory();
+syncEconomicNewsForAlerts();
+setInterval(mountBellButtons, 1500);
+setInterval(evaluateAllGuards, 30000);
+setInterval(syncEconomicNewsForAlerts, 300000);
+})();
+</script>
+  <!-- === P2P FX TERMINAL: LIVE CUSTOM PRICE ALERT WATCHER === -->
+<script id="p2p-custom-price-alert-watcher">
+(function initCustomPriceAlertWatcher() {
+  var STORAGE_KEY = 'p2p_fx_custom_price_alerts_v1';
+
+  function loadPriceAlerts() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function savePriceAlerts(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function mountPriceAlertPanel() {
+    var dlg = document.getElementById('p2pAlertCenterDlg');
+    if (!dlg || document.getElementById('p2pCustomPriceAlertBox')) return;
+
+    var box = el('div', 'margin-bottom:12px;border-color:rgba(255,183,3,0.45);');
+    box.id = 'p2pCustomPriceAlertBox';
+    box.className = 'mini';
+
+    var hdr = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;');
+    hdr.appendChild(el('small', 'color:#ffd166;font-weight:800;', '🎯 LIVE CUSTOM PRICE ALERTS'));
+    var liveTag = el('span', 'font-size:0.65rem;', '● AUTO-WATCHING');
+    liveTag.className = 'tag-g';
+    hdr.appendChild(liveTag);
+    box.appendChild(hdr);
+
+    // Input Row: Symbol + Condition + Target Price + Add Button
+    var formRow = el('div', 'display:grid;grid-template-columns:1.1fr 1fr 1.1fr auto;gap:6px;margin-bottom:8px;align-items:center;');
+
+    var symSel = el('select', 'margin:0;padding:6px 8px;font-size:0.78rem;font-weight:700;');
+    symSel.id = 'cpaSymSel';
+    ['XAUUSD', 'BTCUSD', 'ETHUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'GBPJPY'].forEach(function(s) {
+      var opt = el('option', '', s);
+      opt.value = s;
+      symSel.appendChild(opt);
+    });
+
+    var dirSel = el('select', 'margin:0;padding:6px 8px;font-size:0.78rem;');
+    dirSel.id = 'cpaDirSel';
+    var optAbove = el('option', '', 'Above ≥'); optAbove.value = 'above';
+    var optBelow = el('option', '', 'Below ≤'); optBelow.value = 'below';
+    dirSel.appendChild(optAbove);
+    dirSel.appendChild(optBelow);
+
+    var priceInp = el('input', 'margin:0;padding:6px 8px;font-size:0.78rem;font-family:monospace;');
+    priceInp.type = 'number';
+    priceInp.step = 'any';
+    priceInp.id = 'cpaPriceInp';
+    priceInp.placeholder = 'Target price...';
+
+    var addBtn = el('button', 'padding:6px 11px;font-size:0.76rem;white-space:nowrap;', '+ Set');
+    addBtn.type = 'button';
+    addBtn.className = 'btn-g';
+    addBtn.onclick = function() {
+      var sym = symSel.value;
+      var dir = dirSel.value;
+      var target = parseFloat(priceInp.value);
+      if (isNaN(target) || target <= 0) {
+        alert('Enter a valid target price.');
+        return;
+      }
+      var list = loadPriceAlerts();
+      list.unshift({
+        id: Date.now(),
+        sym: sym,
+        dir: dir,
+        price: target,
+        triggered: false
+      });
+      savePriceAlerts(list);
+      priceInp.value = '';
+      renderPriceAlertList();
+    };
+
+    formRow.appendChild(symSel);
+    formRow.appendChild(dirSel);
+    formRow.appendChild(priceInp);
+    formRow.appendChild(addBtn);
+    box.appendChild(formRow);
+
+    // Pre-fill current market price when symbol changes
+    symSel.onchange = function() {
+      if (typeof demoPairs !== 'undefined' && demoPairs[symSel.value]) {
+        priceInp.placeholder = 'Now: ' + demoPairs[symSel.value].bid;
+      }
+    };
+    if (typeof demoPairs !== 'undefined' && demoPairs.XAUUSD) {
+      priceInp.placeholder = 'Now: ' + demoPairs.XAUUSD.bid;
+    }
+
+    var listWrap = el('div', 'display:flex;flex-direction:column;gap:5px;max-height:130px;overflow-y:auto;');
+    listWrap.id = 'cpaActiveList';
+    box.appendChild(listWrap);
+
+    var newsBox = document.getElementById('alUpcomingNewsList');
+    if (newsBox && newsBox.parentNode && newsBox.parentNode.parentNode === dlg) {
+      dlg.insertBefore(box, newsBox.parentNode);
+    } else {
+      dlg.appendChild(box);
+    }
+
+    renderPriceAlertList();
+  }
+
+  function renderPriceAlertList() {
+    var wrap = document.getElementById('cpaActiveList');
+    if (!wrap) return;
+    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+
+    var list = loadPriceAlerts();
+    if (!list.length) {
+      wrap.appendChild(el('small', 'color:var(--muted);font-size:0.74rem;', 'No active price alerts set. Add a target level above.'));
+      return;
+    }
+
+    list.forEach(function(item) {
+      var row = el('div', 'display:flex;justify-content:space-between;align-items:center;background:rgba(5,8,15,0.9);border:1px solid ' + (item.triggered ? 'rgba(0,245,160,0.45)' : 'rgba(255,255,255,0.1)') + ';border-radius:8px;padding:5px 9px;font-size:0.76rem;');
+      var lbl = el('span', 'font-family:monospace;font-weight:700;color:' + (item.triggered ? '#00f5a0' : '#f8fafc') + ';',
+        (item.triggered ? '✅ ' : '⏳ ') + item.sym + ' ' + (item.dir === 'above' ? '≥ ' : '≤ ') + item.price);
+
+      var delBtn = el('button', 'background:none;border:none;color:#ff2e63;font-weight:900;cursor:pointer;font-size:0.78rem;', '✕');
+      delBtn.type = 'button';
+      delBtn.onclick = function() {
+        var next = loadPriceAlerts().filter(function(x) { return x.id !== item.id; });
+        savePriceAlerts(next);
+        renderPriceAlertList();
+      };
+
+      row.appendChild(lbl);
+      row.appendChild(delBtn);
+      wrap.appendChild(row);
+    });
+  }
+
+  function checkLivePriceAlerts() {
+    if (typeof demoPairs === 'undefined') return;
+    var list = loadPriceAlerts();
+    var changed = false;
+
+    for (var i = 0; i < list.length; i++) {
+      var al = list[i];
+      if (al.triggered) continue;
+      var pairObj = demoPairs[al.sym];
+      if (!pairObj || !pairObj.bid) continue;
+
+      var cur = parseFloat(pairObj.bid);
+      var hit = (al.dir === 'above' && cur >= al.price) || (al.dir === 'below' && cur <= al.price);
+      if (hit) {
+        al.triggered = true;
+        changed = true;
+        if (typeof window.pushTradingAlert === 'function') {
+          window.pushTradingAlert(
+            'success',
+            '🎯 Price Alert Hit: ' + al.sym,
+            al.sym + ' crossed ' + (al.dir === 'above' ? 'above ≥ ' : 'below ≤ ') + al.price + ' (Live: ' + cur + ')',
+            'cpa_' + al.id
+          );
+        }
+      }
+    }
+
+    if (changed) {
+      savePriceAlerts(list);
+      renderPriceAlertList();
+    }
+  }
+
+  mountPriceAlertPanel();
+  setTimeout(mountPriceAlertPanel, 800);
+  setInterval(checkLivePriceAlerts, 2500);
+})();
+</script>
+<!-- === P2P FX TERMINAL: LIVE PRICE ALERT CHART STRIP & LINE OVERLAY ON DEMO DESK === -->
+<script id="p2p-demo-chart-price-alerts">
+(function connectCustomAlertsToDemoChart() {
+  var STORAGE_KEY = 'p2p_fx_custom_price_alerts_v1';
+
+  function getSavedCustomAlerts() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCustomAlerts(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function mountDemoChartAlertStrip() {
+    var chartCard = document.getElementById('dmTvChartCard');
+    var tvBox = document.getElementById('dmTvContainer');
+    if (!chartCard || !tvBox || document.getElementById('dmChartAlertRadarStrip')) return;
+
+    var strip = el('div', 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(5,8,15,0.92);border:1px solid rgba(255,183,3,0.4);border-radius:10px;padding:7px 12px;margin-bottom:8px;font-size:0.78rem;');
+    strip.id = 'dmChartAlertRadarStrip';
+
+    var leftPills = el('div', 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;');
+    leftPills.id = 'dmChartAlertPills';
+
+    var quickBtn = el('button', 'padding:4px 10px;font-size:0.74rem;white-space:nowrap;', '🔔 + Alert on Chart');
+    quickBtn.type = 'button';
+    quickBtn.className = 'btn-g';
+    quickBtn.onclick = function() {
+      var sym = typeof demoSelectedPair !== 'undefined' ? demoSelectedPair : 'XAUUSD';
+      var curBid = (typeof demoPairs !== 'undefined' && demoPairs[sym]) ? demoPairs[sym].bid : '';
+      var raw = prompt('Set Live Price Alert for ' + sym + ' (Current: ' + curBid + '):', curBid);
+      var target = parseFloat(raw);
+      if (isNaN(target) || target <= 0) return;
+
+      var dir = (curBid && target < parseFloat(curBid)) ? 'below' : 'above';
+      var list = getSavedCustomAlerts();
+      list.unshift({
+        id: Date.now(),
+        sym: sym,
+        dir: dir,
+        price: target,
+        triggered: false
+      });
+      saveCustomAlerts(list);
+      renderDemoChartAlertPills();
+    };
+
+    strip.appendChild(leftPills);
+    strip.appendChild(quickBtn);
+    chartCard.insertBefore(strip, tvBox);
+  }
+
+  function renderDemoChartAlertPills() {
+    mountDemoChartAlertStrip();
+    var box = document.getElementById('dmChartAlertPills');
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+
+    var sym = typeof demoSelectedPair !== 'undefined' ? demoSelectedPair : 'XAUUSD';
+    var pairCfg = (typeof demoPairs !== 'undefined' && demoPairs[sym]) ? demoPairs[sym] : null;
+    var curBid = pairCfg ? parseFloat(pairCfg.bid) : null;
+    var dec = pairCfg ? pairCfg.dec : 2;
+
+    var all = getSavedCustomAlerts();
+    var matching = all.filter(function(a) { return a.sym === sym; });
+
+    var titleTag = el('span', 'color:#ffd166;font-weight:800;font-family:monospace;', '🎯 ' + sym + ' ALERTS:');
+    box.appendChild(titleTag);
+
+    if (!matching.length) {
+      box.appendChild(el('small', 'color:var(--muted);', 'None active — click "+ Alert on Chart" to pin a target line'));
+      return;
+    }
+
+    matching.forEach(function(al) {
+      var distTxt = '';
+      if (curBid && !al.triggered) {
+        var diff = Math.abs(al.price - curBid).toFixed(dec);
+        distTxt = ' (' + diff + ' away)';
+      }
+      var pill = el('span', 'display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-family:monospace;font-weight:800;font-size:0.74rem;background:' + (al.triggered ? 'rgba(0,245,160,0.16)' : 'rgba(255,183,3,0.16)') + ';border:1px solid ' + (al.triggered ? '#00f5a0' : '#ffb703') + ';color:' + (al.triggered ? '#00f5a0' : '#ffd166') + ';');
+      pill.appendChild(el('span', '', (al.triggered ? '✅ HIT ' : (al.dir === 'above' ? '▲ ≥ ' : '▼ ≤ ')) + al.price + distTxt));
+
+      var xBtn = el('button', 'background:none;border:none;color:#ff2e63;font-weight:900;cursor:pointer;padding:0 2px;font-size:0.76rem;', '✕');
+      xBtn.type = 'button';
+      xBtn.onclick = function() {
+        var next = getSavedCustomAlerts().filter(function(x) { return x.id !== al.id; });
+        saveCustomAlerts(next);
+        renderDemoChartAlertPills();
+      };
+
+      pill.appendChild(xBtn);
+      box.appendChild(pill);
+    });
+  }
+
+  // Also paint horizontal Solar Gold dashed alert lines onto #dmCvs if active
+  var origDrawDemo = window.drawDemoChart;
+  window.drawDemoChart = function() {
+    if (typeof origDrawDemo === 'function') origDrawDemo();
+    var c = document.getElementById('dmCvs');
+    if (!c || typeof dmBars === 'undefined' || !dmBars.length) return;
+    var ctx = c.getContext('2d');
+    var sc = typeof getDmScale === 'function' ? getDmScale(c) : null;
+    if (!sc) return;
+
+    var sym = typeof demoSelectedPair !== 'undefined' ? demoSelectedPair : 'XAUUSD';
+    var alerts = getSavedCustomAlerts().filter(function(a) { return a.sym === sym; });
+    alerts.forEach(function(al) {
+      var ay = sc.pToY(al.price);
+      ctx.save();
+      ctx.strokeStyle = al.triggered ? '#00f5a0' : '#ffb703';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(sc.padL, ay);
+      ctx.lineTo(c.width - sc.padR, ay);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = al.triggered ? '#00f5a0' : '#ffd166';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText('🔔 ALERT ' + (al.dir === 'above' ? '≥ ' : '≤ ') + al.price, sc.padL + 10, ay - 5);
+      ctx.restore();
+    });
+  };
+
+  renderDemoChartAlertPills();
+  setInterval(renderDemoChartAlertPills, 2500);
+})();
+</script>
+<!-- === P2P FX TERMINAL: 1-CLICK NEWS ALERT TOGGLE IN MARKET TAB === -->
+<script id="p2p-market-tab-news-alert-toggle">
+(function mountMarketTabNewsToggle() {
+  var PREF_KEY = 'p2p_fx_alert_prefs_v1';
+
+  function getPrefs() {
+    try {
+      return Object.assign({ news: true, guard: true, kz: true, sound: true }, JSON.parse(localStorage.getItem(PREF_KEY) || '{}'));
+    } catch (e) {
+      return { news: true, guard: true, kz: true, sound: true };
+    }
+  }
+
+  function saveNewsPref(enabled) {
+    var p = getPrefs();
+    p.news = !!enabled;
+    localStorage.setItem(PREF_KEY, JSON.stringify(p));
+    var modalChk = document.getElementById('alCfgNews');
+    if (modalChk) modalChk.checked = !!enabled;
+  }
+
+  function injectMarketNewsToggleBtn() {
+    var marketCardHdr = document.querySelector('#v-market .card-h');
+    if (!marketCardHdr || document.getElementById('p2pMarketNewsAlertBtn')) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'p2pMarketNewsAlertBtn';
+    btn.type = 'button';
+
+    function syncButtonLook() {
+      var isOn = getPrefs().news;
+      btn.className = isOn ? 'btn-g' : 'btn-o';
+      btn.style.cssText = isOn
+        ? 'padding:5px 11px; font-size:0.76rem; white-space:nowrap;'
+        : 'padding:5px 11px; font-size:0.76rem; border-color:#ff2e63; color:#fda4af; white-space:nowrap;';
+      btn.textContent = isOn
+        ? '🔔 News Guard: ON (15m & 5m)'
+        : '🔕 Enable 15m News Alerts';
+    }
+
+    btn.onclick = async function() {
+      var nextState = !getPrefs().news;
+      saveNewsPref(nextState);
+      syncButtonLook();
+
+      if (nextState) {
+        if ('Notification' in window && Notification.permission === 'default') {
+          await Notification.requestPermission().catch(function() {});
+        }
+        if (typeof window.pushTradingAlert === 'function') {
+          window.pushTradingAlert(
+            'success',
+            '🔔 High-Impact News Guard Armed',
+            'You will receive audio + push alerts 15 mins and 5 mins before all Red-Folder releases.',
+            'market_news_armed_' + Date.now()
+          );
+        }
+      }
+    };
+
+    syncButtonLook();
+
+    var rightSide = marketCardHdr.lastElementChild;
+    if (rightSide && rightSide.tagName === 'A') {
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+      marketCardHdr.insertBefore(wrap, rightSide);
+      wrap.appendChild(btn);
+      wrap.appendChild(rightSide);
+    } else {
+      marketCardHdr.appendChild(btn);
+    }
+  }
+
+  injectMarketNewsToggleBtn();
+  setTimeout(injectMarketNewsToggleBtn, 600);
+})();
+</script>
+<!-- === P2P FX TERMINAL: LIVE RED-FOLDER COUNTDOWN BADGE IN MARKET TAB === -->
+<script id="p2p-market-red-folder-countdown">
+(function initMarketRedFolderCountdown() {
+  var highEventsList = [];
+
+  function mountCountdownPill() {
+    var newsBtn = document.getElementById('p2pMarketNewsAlertBtn');
+    if (!newsBtn || !newsBtn.parentNode || document.getElementById('p2pNextRedCountdownPill')) return;
+
+    var pill = document.createElement('span');
+    pill.id = 'p2pNextRedCountdownPill';
+    pill.className = 'tag-g';
+    pill.style.cssText = 'font-family:monospace;font-size:0.75rem;padding:5px 10px;white-space:nowrap;';
+    pill.textContent = '⏳ Scanning Red-Folder...';
+
+    newsBtn.parentNode.insertBefore(pill, newsBtn);
+  }
+
+  async function loadUpcomingHighEvents() {
+    try {
+      if (typeof ffCache !== 'undefined' && Array.isArray(ffCache) && ffCache.length) {
+        highEventsList = ffCache;
+      } else {
+        var target = 'https://' + 'nfs.' + 'faireconomy' + '.media/ff_calendar_thisweek.json';
+        var res = await fetch('https://' + 'corsproxy' + '.io/?' + encodeURIComponent(target));
+        if (res.ok) highEventsList = await res.json();
+      }
+    } catch (e) {}
+    tickRedFolderCountdown();
+  }
+
+  function tickRedFolderCountdown() {
+    mountCountdownPill();
+    var pill = document.getElementById('p2pNextRedCountdownPill');
+    if (!pill) return;
+
+    var nowMs = Date.now();
+    var nextEv = null;
+    var minDiff = Infinity;
+
+    for (var i = 0; i < highEventsList.length; i++) {
+      var ev = highEventsList[i];
+      if ((ev.impact || '').toUpperCase() !== 'HIGH' || !ev.date) continue;
+      var evMs = new Date(ev.date).getTime();
+      var diff = evMs - nowMs;
+      if (diff >= -300000 && diff < minDiff) {
+        minDiff = diff;
+        nextEv = ev;
+      }
+    }
+
+    if (!nextEv) {
+      pill.className = 'tag-g';
+      pill.textContent = '✅ No Red-Folder Soon';
+      return;
+    }
+
+    if (minDiff <= 0) {
+      pill.className = 'tag-r';
+      pill.textContent = '🔴 LIVE NOW: ' + (nextEv.country || '') + ' ' + (nextEv.title || '').slice(0, 22);
+      return;
+    }
+
+    var totalSec = Math.floor(minDiff / 1000);
+    var hrs = Math.floor(totalSec / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+    var timeStr = (hrs > 0 ? hrs + 'h ' : '') +
+                  (mins < 10 && hrs > 0 ? '0' + mins : mins) + 'm ' +
+                  (secs < 10 ? '0' + secs : secs) + 's';
+
+    pill.className = minDiff <= 900000 ? 'tag-r' : 'tag-g';
+    pill.textContent = '⏳ ' + (nextEv.country || '') + ' ' + (nextEv.title || '').slice(0, 18) + ' in ' + timeStr;
+  }
+
+  mountCountdownPill();
+  loadUpcomingHighEvents();
+  setInterval(tickRedFolderCountdown, 1000);
+  setInterval(loadUpcomingHighEvents, 300000);
+})();
+</script>
+  <!-- === P2P FX TERMINAL: NATIVE SERVICE-WORKER PUSH NOTIFICATIONS (MOBILE APP + WEBSITE) === -->
+<script id="p2p-sw-native-push-bridge">
+(function upgradeToServiceWorkerPush() {
+  async function fireSystemPushNotification(title, body, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    var opts = {
+      body: body,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      vibrate:,
+      tag: tag || ('p2p_alert_' + Date.now()),
+      renotify: true,
+      requireInteraction: false,
+      data: { url: './dashboard.html' }
+    };
+
+    try {
+      if ('serviceWorker' in navigator) {
+        var reg = await navigator.serviceWorker.ready;
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(title, opts);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    // Fallback for desktop browsers without active SW
+    try {
+      new Notification(title, opts);
+    } catch (e2) {}
+  }
+
+  // Upgrade Enable Push button to verify both Notification permission & Service Worker registration
+  window.enableBrowserPushAlerts = async function() {
+    if (!('Notification' in window)) {
+      alert('System notifications are not supported in this browser. In-app banner & audio chime alerts are active.');
+      return;
+    }
+
+    var perm = Notification.permission;
+    if (perm !== 'granted') {
+      perm = await Notification.requestPermission();
+    }
+
+    if (perm === 'granted') {
+      if ('serviceWorker' in navigator) {
+        await navigator.serviceWorker.register('./sw.js').catch(function() {});
+      }
+      await fireSystemPushNotification(
+        '🔔 P2P FX Push Alerts Active',
+        'Mobile & Website push notifications are enabled for Red-Folder News, Price Targets & Tilt Guard.',
+        'p2p_push_enabled'
+      );
+      if (typeof window.pushTradingAlert === 'function') {
+        window.pushTradingAlert('success', '📲 Push Notifications Active', 'System banner & lock-screen alerts enabled for Mobile App & Website.');
+      }
+    } else {
+      alert('Notification permission is blocked. Open your Phone Settings → Apps → P2P FX Terminal → Notifications (or Browser Site Settings) and allow Notifications.');
+    }
+  };
+
+  // Hook into pushTradingAlert so EVERY alert (News, Price Target, Tilt Guard, Killzone) fires a native OS/Mobile push
+  var origPushAlert = window.pushTradingAlert;
+  window.pushTradingAlert = function(level, title, body, dedupeKey) {
+    if (typeof origPushAlert === 'function') {
+      origPushAlert(level, title, body, dedupeKey);
+    }
+    fireSystemPushNotification(title, body, dedupeKey);
+  };
+
+  // Auto-request permission once when user interacts with the app if still 'default'
+  var askedOnce = false;
+  document.addEventListener('click', function autoAskPushOnce() {
+    if (askedOnce) return;
+    askedOnce = true;
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(function() {});
+    }
+  }, { once: true });
+})();
+</script>
 </body>
 </html>
