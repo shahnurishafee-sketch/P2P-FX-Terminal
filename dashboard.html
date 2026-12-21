@@ -14063,5 +14063,391 @@ if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
 };
 })();
 </script>
+  <!-- === P2P FX TERMINAL: PURE-DOM JOURNAL BENTO HUB (ZERO HTML STRING PARSING) === -->
+<script id="p2p-jb-pure-dom">
+(function() {
+  var jbSide = 'Long';
+
+  function el(tag, css, text) {
+    var node = document.createElement(tag);
+    if (css) node.style.cssText = css;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function buildPureDomJournal() {
+    var jView = document.getElementById('v-journal');
+    if (!jView || document.getElementById('p2pJbPureRoot')) return;
+
+    // Hide the earlier 3-box insight strip so there are no duplicates
+    var oldStrip = document.getElementById('p2pJournalInsightsCard');
+    if (oldStrip) oldStrip.style.display = 'none';
+
+    var root = el('div', 'margin-bottom:20px;');
+    root.id = 'p2pJbPureRoot';
+
+    // 1. Top Gold Header Bar
+    var hdr = el('div', 'background:linear-gradient(135deg,rgba(18,29,54,0.96),rgba(9,14,26,0.98));border:1.5px solid rgba(255,183,3,0.5);border-radius:16px;padding:14px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;');
+    var hdrLeft = el('div', 'display:flex;align-items:center;gap:12px;');
+    var iconBox = el('div', 'width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ffd166,#ffb703);color:#05080f;display:grid;place-items:center;font-size:1.35rem;font-weight:900;', '📒');
+    var titleWrap = el('div');
+    titleWrap.appendChild(el('strong', 'font-size:1.18rem;color:#fff;display:block;', 'Trading Journal'));
+    titleWrap.appendChild(el('small', 'color:#ffd166;font-weight:600;', 'Record. Analyze. Improve.'));
+    hdrLeft.appendChild(iconBox);
+    hdrLeft.appendChild(titleWrap);
+
+    var xpBadge = el('span', 'background:rgba(255,183,3,0.16);border:1px solid #ffb703;color:#ffd166;padding:6px 12px;border-radius:999px;font-family:monospace;font-weight:800;font-size:0.8rem;', '🪙 +0 Journal XP');
+    xpBadge.id = 'jbPureXpBadge';
+    hdr.appendChild(hdrLeft);
+    hdr.appendChild(xpBadge);
+    root.appendChild(hdr);
+
+    // 2. Quick Sub-Tabs
+    var tabRow = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;');
+    var tabs = [
+      { label: '➕ Add Trade', active: true, fn: function() { var i = document.getElementById('jbPureSym'); if (i) i.focus(); } },
+      { label: '📋 Trade History', active: false, fn: function() { if (typeof go === 'function') go('trades'); } },
+      { label: '📊 Analytics', active: false, fn: function() { if (typeof go === 'function') go('perf'); } },
+      { label: '💡 AI Insights', active: false, fn: function() { if (typeof go === 'function') go('ai'); } }
+    ];
+    tabs.forEach(function(t) {
+      var b = el('button', t.active
+        ? 'background:linear-gradient(180deg,#ffd166,#ffb703);color:#05080f;border:1px solid #fffbeb;padding:8px 14px;border-radius:10px;font-weight:800;font-size:0.82rem;cursor:pointer;'
+        : 'background:rgba(12,19,34,0.95);border:1px solid rgba(255,183,3,0.32);color:#e2e8f0;padding:8px 14px;border-radius:10px;font-weight:700;font-size:0.82rem;cursor:pointer;', t.label);
+      b.type = 'button';
+      b.onclick = t.fn;
+      tabRow.appendChild(b);
+    });
+    root.appendChild(tabRow);
+
+    // 3. Main 2-Column Bento Grid
+    var grid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;');
+
+    // LEFT COLUMN
+    var leftCol = el('div', 'display:flex;flex-direction:column;gap:16px;');
+
+    // Left Card 1: New Trade Entry
+    var entryCard = el('div', 'margin-bottom:0;');
+    entryCard.className = 'card';
+    var entryH = el('div');
+    entryH.className = 'card-h';
+    entryH.appendChild(el('span', '', '🎯 New Trade Entry'));
+    var syncTag = el('span', '', 'CLOUD SYNC');
+    syncTag.className = 'tag-g';
+    entryH.appendChild(syncTag);
+    entryCard.appendChild(entryH);
+
+    var formGrid = el('div', 'gap:10px;margin-bottom:10px;');
+    formGrid.className = 'g2';
+
+    function makeField(label, inputEl) {
+      var wrap = el('div');
+      wrap.appendChild(el('small', '', label));
+      wrap.appendChild(inputEl);
+      return wrap;
+    }
+
+    var symInp = el('input'); symInp.type = 'text'; symInp.id = 'jbPureSym'; symInp.value = 'XAUUSD'; symInp.placeholder = 'XAUUSD, BTCUSD';
+    symInp.oninput = calcPurePnl;
+
+    var dirWrap = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;');
+    var buyBtn = el('button', 'padding:9px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;background:linear-gradient(180deg,#00f5a0,#059669);color:#05080f;border:1.5px solid #a7f3d0;', '▲ Buy');
+    buyBtn.type = 'button'; buyBtn.id = 'jbPureBuy';
+    var sellBtn = el('button', 'padding:9px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;background:#060a14;color:#94a3b8;border:1.5px solid rgba(255,255,255,0.14);', '▼ Sell');
+    sellBtn.type = 'button'; sellBtn.id = 'jbPureSell';
+
+    buyBtn.onclick = function() {
+      jbSide = 'Long';
+      buyBtn.style.cssText = 'padding:9px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;background:linear-gradient(180deg,#00f5a0,#059669);color:#05080f;border:1.5px solid #a7f3d0;';
+      sellBtn.style.cssText = 'padding:9px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;background:#060a14;color:#94a3b8;border:1.5px solid rgba(255,255,255,0.14);';
+      calcPurePnl();
+    };
+    sellBtn.onclick = function() {
+      jbSide = 'Short';
+      sellBtn.style.cssText = 'padding:9px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;background:linear-gradient(180deg,#ff2e63,#be123c);color:#ffffff;border:1.5px solid #fda4af;';
+      buyBtn.style.cssText = 'padding:9px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;background:#060a14;color:#94a3b8;border:1.5px solid rgba(255,255,255,0.14);';
+      calcPurePnl();
+    };
+    dirWrap.appendChild(buyBtn);
+    dirWrap.appendChild(sellBtn);
+
+    var entInp = el('input'); entInp.type = 'number'; entInp.step = 'any'; entInp.id = 'jbPureEnt'; entInp.placeholder = '2650.00'; entInp.oninput = calcPurePnl;
+    var extInp = el('input'); extInp.type = 'number'; extInp.step = 'any'; extInp.id = 'jbPureExt'; extInp.placeholder = '2662.00'; extInp.oninput = calcPurePnl;
+    var slInp = el('input'); slInp.type = 'number'; slInp.step = 'any'; slInp.id = 'jbPureSl'; slInp.placeholder = '2644.00';
+    var tpInp = el('input'); tpInp.type = 'number'; tpInp.step = 'any'; tpInp.id = 'jbPureTp'; tpInp.placeholder = '2668.00';
+    var lotInp = el('input'); lotInp.type = 'number'; lotInp.step = 'any'; lotInp.id = 'jbPureLot'; lotInp.value = '0.10'; lotInp.oninput = calcPurePnl;
+
+    var estBox = el('div', 'background:#05080f;border:1.5px solid rgba(0,245,160,0.45);border-radius:10px;padding:8px 12px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-weight:900;font-size:1.12rem;color:#00f5a0;', '+$0.00 ⏳');
+    estBox.id = 'jbPureEstBox';
+
+    formGrid.appendChild(makeField('SYMBOL', symInp));
+    formGrid.appendChild(makeField('TRADE TYPE', dirWrap));
+    formGrid.appendChild(makeField('ENTRY PRICE', entInp));
+    formGrid.appendChild(makeField('EXIT PRICE (Blank = Open)', extInp));
+    formGrid.appendChild(makeField('STOP LOSS', slInp));
+    formGrid.appendChild(makeField('TARGET (TP)', tpInp));
+    formGrid.appendChild(makeField('QUANTITY / LOTS', lotInp));
+    formGrid.appendChild(makeField('ESTIMATED P&L', estBox));
+    entryCard.appendChild(formGrid);
+
+    var noteInp = el('input', 'margin-bottom:12px;'); noteInp.type = 'text'; noteInp.id = 'jbPureNote'; noteInp.placeholder = '💬 Setup notes & confluence (Optional)...';
+    entryCard.appendChild(noteInp);
+
+    var saveBtn = el('button', 'width:100%;padding:11px;font-size:0.9rem;', '💾 Save Trade');
+    saveBtn.type = 'button'; saveBtn.className = 'btn-g';
+    saveBtn.onclick = savePureTrade;
+    entryCard.appendChild(saveBtn);
+    leftCol.appendChild(entryCard);
+
+    // Left Card 2: Compact Trade History
+    var histCard = el('div', 'margin-bottom:0;');
+    histCard.className = 'card';
+    var histH = el('div'); histH.className = 'card-h';
+    histH.appendChild(el('span', '', '🕒 Trade History'));
+    var viewAllBtn = el('button', 'padding:3px 10px;font-size:0.74rem;', 'View All →');
+    viewAllBtn.type = 'button'; viewAllBtn.className = 'btn-o';
+    viewAllBtn.onclick = function() { if (typeof go === 'function') go('trades'); };
+    histH.appendChild(viewAllBtn);
+    histCard.appendChild(histH);
+
+    var tblWrap = el('div', 'overflow-x:auto;');
+    var tbl = el('table');
+    var thead = el('thead');
+    var hRow = el('tr');
+    ['DATE', 'SYMBOL', 'TYPE', 'P&L', 'STATUS'].forEach(function(col) { hRow.appendChild(el('th', '', col)); });
+    thead.appendChild(hRow);
+    var tbody = el('tbody'); tbody.id = 'jbPureHistBody';
+    tbl.appendChild(thead); tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    histCard.appendChild(tblWrap);
+    leftCol.appendChild(histCard);
+
+    // RIGHT COLUMN
+    var rightCol = el('div', 'display:flex;flex-direction:column;gap:16px;');
+
+    // Right Card 1: Your Performance 2x2 Grid
+    var perfCard = el('div', 'margin-bottom:0;'); perfCard.className = 'card';
+    var perfH = el('div'); perfH.className = 'card-h';
+    perfH.appendChild(el('span', '', '🏆 Your Performance'));
+    var liveTag = el('span', '', 'LIVE STATS'); liveTag.className = 'tag-g';
+    perfH.appendChild(liveTag);
+    perfCard.appendChild(perfH);
+
+    var kpiGrid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:10px;');
+    function makeKpiTile(title, id, color, sub) {
+      var box = el('div', 'background:linear-gradient(165deg,rgba(14,22,40,0.96),rgba(7,11,20,0.99));border:1px solid rgba(255,183,3,0.32);border-radius:14px;padding:14px 10px;text-align:center;');
+      box.appendChild(el('small', '', title));
+var val = el('strong', 'display:block;font-size:1.25rem;margin:4px 0 2px;font-family:monospace;color:' + color + ';', '0');
+val.id = id;
+box.appendChild(val);
+box.appendChild(el('small', '', sub));
+return box;
+}
+kpiGrid.appendChild(makeKpiTile('💰 TOTAL P&L', 'jbPurePnl', '#00f5a0', 'Realized Net'));
+kpiGrid.appendChild(makeKpiTile('🎯 WIN RATE', 'jbPureWr', '#00d9f5', 'Accuracy'));
+kpiGrid.appendChild(makeKpiTile('🤝 TOTAL TRADES', 'jbPureCnt', '#ffd166', 'Logged Setups'));
+kpiGrid.appendChild(makeKpiTile('🔥 STREAK', 'jbPureStrk', '#00f5a0', 'Active Days'));
+perfCard.appendChild(kpiGrid);
+rightCol.appendChild(perfCard);
+// Right Card 2: Equity Curve Mini Chart
+var eqCard = el('div', 'margin-bottom:0;'); eqCard.className = 'card';
+var eqH = el('div'); eqH.className = 'card-h';
+eqH.appendChild(el('span', '', '📈 Equity Curve'));
+var eqBadge = el('strong', 'font-family:monospace;color:#00f5a0;', '+$0.00'); eqBadge.id = 'jbPureEqBadge';
+eqH.appendChild(eqBadge);
+eqCard.appendChild(eqH);
+var cvs = el('canvas', 'width:100%;height:145px;background:#05080f;border:1px solid rgba(255,183,3,0.22);border-radius:10px;display:block;');
+cvs.id = 'jbPureEqCanvas'; cvs.width = 440; cvs.height = 145;
+eqCard.appendChild(cvs);
+rightCol.appendChild(eqCard);
+// Right Card 3: Trading Insights + Gold Discipline Champion Crest
+var insCard = el('div', 'margin-bottom:0;border-color:rgba(255,183,3,0.5) !important;'); insCard.className = 'card';
+var insH = el('div'); insH.className = 'card-h';
+insH.appendChild(el('span', '', '⭐ Trading Insights'));
+var coachTag = el('span', '', 'AI COACH'); coachTag.className = 'tag-g';
+insH.appendChild(coachTag);
+insCard.appendChild(insH);
+var insSplit = el('div', 'display:grid;grid-template-columns:1.4fr 0.9fr;gap:12px;align-items:center;');
+var tipsCol = el('div', 'display:flex;flex-direction:column;gap:8px;');
+function makeTip(title, color, id, sub) {
+var m = el('div', 'padding:9px 11px;'); m.className = 'mini';
+m.appendChild(el('strong', 'font-size:0.82rem;color:' + color + ';display:block;', title));
+var s = el('small', '', sub); s.id = id;
+m.appendChild(s);
+return m;
+}
+tipsCol.appendChild(makeTip('💡 Follow your stop loss', '#00f5a0', 'jbPureTipSl', 'Your discipline score is 100/100.'));
+tipsCol.appendChild(makeTip('📊 Avoid overtrading', '#00d9f5', 'jbPureTipPace', 'You traded 0 times today.'));
+tipsCol.appendChild(makeTip('🏆 Great Progress!', '#ffd166', 'jbPureTipXp', '+0 XP earned from journaled trades.'));
+var crest = el('div', 'background:radial-gradient(circle at 50% 35%,rgba(255,183,3,0.26),rgba(8,13,24,0.98));border:1.5px solid #ffb703;border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 0 22px rgba(255,183,3,0.25);');
+crest.appendChild(el('div', 'font-size:2.1rem;margin-bottom:4px;', '👑'));
+crest.appendChild(el('div', 'background:linear-gradient(90deg,#ffd166,#ffb703);color:#05080f;font-weight:900;font-size:0.72rem;padding:4px 6px;border-radius:6px;letter-spacing:0.04em;', 'DISCIPLINE CHAMPION'));
+crest.appendChild(el('small', 'display:block;color:#00f5a0;font-weight:800;margin-top:6px;font-size:0.68rem;', '✓ VERIFIED'));
+insSplit.appendChild(tipsCol);
+insSplit.appendChild(crest);
+insCard.appendChild(insSplit);
+rightCol.appendChild(insCard);
+grid.appendChild(leftCol);
+grid.appendChild(rightCol);
+root.appendChild(grid);
+jView.insertBefore(root, jView.firstChild);
+}
+function calcPurePnl() {
+var box = document.getElementById('jbPureEstBox');
+if (!box) return;
+var sym = (document.getElementById('jbPureSym').value || 'XAUUSD').toUpperCase();
+var ent = parseFloat(document.getElementById('jbPureEnt').value) || 0;
+var ext = parseFloat(document.getElementById('jbPureExt').value) || 0;
+var lot = parseFloat(document.getElementById('jbPureLot').value) || 0.10;
+if (!ent || !ext) {
+box.style.color = '#00f5a0';
+box.textContent = '+$0.00 ⏳';
+return;
+}
+var mult = sym.indexOf('XAU') !== -1 ? 100 : (sym.indexOf('BTC') !== -1 ? 1 : (sym.indexOf('JPY') !== -1 ? 1000 : 100000));
+var pnl = (jbSide === 'Long' ? (ext - ent) : (ent - ext)) * lot * mult;
+box.style.color = pnl >= 0 ? '#00f5a0' : '#ff2e63';
+box.textContent = (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2) + (pnl >= 0 ? ' ⬆' : ' ⬇');
+}
+async function savePureTrade() {
+var sym = (document.getElementById('jbPureSym').value || 'XAUUSD').toUpperCase().trim();
+var ent = parseFloat(document.getElementById('jbPureEnt').value);
+if (!sym || isNaN(ent)) { alert('Enter Symbol and Entry Price.'); return; }
+var extRaw = document.getElementById('jbPureExt').value;
+var ext = extRaw === '' ? 0 : (parseFloat(extRaw) || 0);
+var sl = parseFloat(document.getElementById('jbPureSl').value) || 0;
+var tp = parseFloat(document.getElementById('jbPureTp').value) || 0;
+var lot = parseFloat(document.getElementById('jbPureLot').value) || 0.10;
+var note = (document.getElementById('jbPureNote').value || '').trim();
+var isOpen = extRaw === '';
+var mult = sym.indexOf('XAU') !== -1 ? 100 : (sym.indexOf('BTC') !== -1 ? 1 : (sym.indexOf('JPY') !== -1 ? 1000 : 100000));
+var pnl = isOpen ? 0 : +(((jbSide === 'Long' ? (ext - ent) : (ent - ext)) * lot * mult).toFixed(2));
+if (typeof trades !== 'undefined' && Array.isArray(trades)) {
+trades.unshift({
+id: Date.now(), sym: sym, side: jbSide, lot: lot, ent: ent, sl: sl, tp: tp,
+ext: isOpen ? 0 : ext,
+status: isOpen ? 'Open' : (pnl > 0 ? 'Won' : (pnl < 0 ? 'Loss' : 'Breakeven')),
+open: isOpen, pnl: pnl, dat: new Date().toISOString().slice(0, 10),
+mkt: sym.indexOf('BTC') !== -1 ? 'Crypto' : (sym.indexOf('XAU') !== -1 ? 'Metals' : 'Forex'),
+emo: 'Disciplined', not: note
+});
+document.getElementById('jbPureEnt').value = '';
+document.getElementById('jbPureExt').value = '';
+document.getElementById('jbPureSl').value = '';
+document.getElementById('jbPureTp').value = '';
+document.getElementById('jbPureNote').value = '';
+calcPurePnl();
+if (typeof renderAll === 'function') renderAll();
+if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
+if (typeof window.forcePushTradesToCloud === 'function') await window.forcePushTradesToCloud();
+}
+}
+function syncPureJournalStats() {
+buildPureDomJournal();
+var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : [];
+var closed = list.filter(function(t) { return !t.open; });
+var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
+var netPnl = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+var wr = closed.length ? Math.round((wins.length / closed.length) * 100) : 0;
+var daysObj = {};
+closed.forEach(function(t) { if (t.dat) daysObj[t.dat] = 1; });
+var pnlEl = document.getElementById('jbPurePnl');
+if (pnlEl) {
+pnlEl.textContent = (netPnl >= 0 ? '+$' : '-$') + Math.abs(netPnl).toFixed(2);
+pnlEl.style.color = netPnl >= 0 ? '#00f5a0' : '#ff2e63';
+}
+var eqB = document.getElementById('jbPureEqBadge');
+if (eqB) {
+eqB.textContent = (netPnl >= 0 ? '+$' : '-$') + Math.abs(netPnl).toFixed(2);
+eqB.style.color = netPnl >= 0 ? '#00f5a0' : '#ff2e63';
+}
+if (document.getElementById('jbPureWr')) document.getElementById('jbPureWr').textContent = wr + '%';
+if (document.getElementById('jbPureCnt')) document.getElementById('jbPureCnt').textContent = String(list.length);
+if (document.getElementById('jbPureStrk')) document.getElementById('jbPureStrk').textContent = Object.keys(daysObj).length + ' Days';
+// Populate Mini History Table
+var hBody = document.getElementById('jbPureHistBody');
+if (hBody) {
+while (hBody.firstChild) hBody.removeChild(hBody.firstChild);
+list.slice(0, 5).forEach(function(t) {
+var tr = el('tr');
+var p = parseFloat(t.pnl) || 0;
+var isBuy = String(t.side || '').toLowerCase() !== 'short';
+tr.appendChild(el('td', 'font-family:monospace;font-size:0.78rem;', t.dat || ''));
+tr.appendChild(el('td', 'font-weight:800;', t.sym || ''));
+tr.appendChild(el('td', 'font-weight:700;color:' + (isBuy ? '#00f5a0' : '#ff2e63') + ';', isBuy ? '▲ Buy' : '▼ Sell'));
+tr.appendChild(el('td', 'font-family:monospace;font-weight:800;color:' + (p >= 0 ? '#00f5a0' : '#ff2e63') + ';', t.open ? 'OPEN' : ((p >= 0 ? '+$' : '-$') + Math.abs(p).toFixed(2))));
+tr.appendChild(el('td', '', t.open ? '⏳' : (p >= 0 ? '✅' : '❌')));
+hBody.appendChild(tr);
+});
+}
+var withSl = list.filter(function(t) { return parseFloat(t.sl) > 0; }).length;
+var disc = closed.filter(function(t) {
+var e = String(t.emo || 'Disciplined').toLowerCase();
+return e === 'disciplined' || e === 'confident';
+}).length;
+var discScore = closed.length ? Math.round((disc / closed.length) * 100) : 100;
+var todayStr = new Date().toISOString().slice(0, 10);
+var todayCount = list.filter(function(t) { return t.dat === todayStr; }).length;
+var xpEarned = (closed.length * 25) + (withSl * 20);
+if (document.getElementById('jbPureTipSl')) document.getElementById('jbPureTipSl').textContent = 'Your discipline score is ' + discScore + '/100.';
+if (document.getElementById('jbPureTipPace')) document.getElementById('jbPureTipPace').textContent = 'You traded ' + todayCount + ' time' + (todayCount === 1 ? '' : 's') + ' today.';
+if (document.getElementById('jbPureTipXp')) document.getElementById('jbPureTipXp').textContent = '+' + xpEarned.toLocaleString() + ' XP earned from journaled trades.';
+if (document.getElementById('jbPureXpBadge')) document.getElementById('jbPureXpBadge').textContent = '🪙 +' + xpEarned.toLocaleString() + ' Journal XP';
+// Draw Mini Equity Curve
+var cvs = document.getElementById('jbPureEqCanvas');
+if (cvs) {
+var ctx = cvs.getContext('2d');
+ctx.clearRect(0, 0, cvs.width, cvs.height);
+var chrono = closed.slice().reverse();
+if (chrono.length) {
+var pts = [];
+var run = 0;
+for (var i = 0; i < chrono.length; i++) {
+run += (parseFloat(chrono[i].pnl) || 0);
+pts.push(run);
+}
+var minV = Math.min.apply(null, pts);
+var maxV = Math.max.apply(null, pts);
+var span = (maxV - minV) || 10;
+var pad = 16;
+ctx.strokeStyle = '#00f5a0';
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+for (var k = 0; k < pts.length; k++) {
+var x = pad + (k / Math.max(1, pts.length - 1)) * (cvs.width - pad * 2);
+var y = cvs.height - pad - ((pts[k] - minV) / span) * (cvs.height - pad * 2);
+if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+}
+ctx.stroke();
+ctx.lineTo(cvs.width - pad, cvs.height - pad);
+ctx.lineTo(pad, cvs.height - pad);
+ctx.closePath();
+var grad = ctx.createLinearGradient(0, 0, 0, cvs.height);
+grad.addColorStop(0, 'rgba(0, 245, 160, 0.28)');
+grad.addColorStop(1, 'rgba(0, 245, 160, 0)');
+ctx.fillStyle = grad;
+ctx.fill();
+}
+}
+}
+buildPureDomJournal();
+syncPureJournalStats();
+setTimeout(syncPureJournalStats, 700);
+setTimeout(syncPureJournalStats, 1800);
+var prevRender = window.renderAll;
+window.renderAll = function() {
+if (typeof prevRender === 'function') prevRender();
+syncPureJournalStats();
+};
+var prevGo = window.go;
+window.go = function(id, btn) {
+if (typeof prevGo === 'function') prevGo(id, btn);
+if (id === 'journal') {
+syncPureJournalStats();
+if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
+}
+};
+})();
+</script>
 </body>
 </html>
