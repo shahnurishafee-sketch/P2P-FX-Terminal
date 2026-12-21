@@ -5,6 +5,7 @@ const CORE_ASSETS = [
   '/P2P-FX-Terminal/auth.html',
   '/P2P-FX-Terminal/dashboard.html',
   '/P2P-FX-Terminal/manifest.json',
+  '/P2P-FX-Terminal/gold-bull-bear.png',
   '/P2P-FX-Terminal/icon-192.png',
   '/P2P-FX-Terminal/icon-512.png'
 ];
@@ -37,7 +38,6 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Background Sync & Periodic Sync handlers for PWABuilder + offline trade queue
 self.addEventListener('sync', (event) => {
   if (event.tag === 'p2p-sync-trades') {
     event.waitUntil(Promise.resolve());
