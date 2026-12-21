@@ -816,5 +816,60 @@ setTimeout(renderTraderRpgHud, 500);
   }
 })();
 </script>
+  <!-- === P2P FX TERMINAL: TRUE TRANSPARENT ALPHA CUTOUT FOR 24K GOLD BULL & BEAR === -->
+<script id="p2p-transparent-bull-bear-universal">
+(function makeGoldBullBearTrulyTransparent() {
+  var rawSrc = './gold-bull-bear.png';
+
+  function createTransparentCutout(callback) {
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function() {
+      var cvs = document.createElement('canvas');
+      cvs.width = img.naturalWidth || 640;
+      cvs.height = img.naturalHeight || 360;
+      var ctx = cvs.getContext('2d');
+      ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+
+      try {
+        var frame = ctx.getImageData(0, 0, cvs.width, cvs.height);
+        var d = frame.data;
+        for (var i = 0; i < d.length; i += 4) {
+          var r = d[i], g = d[i + 1], b = d[i + 2];
+          var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (lum < 18) {
+            d[i + 3] = 0;
+          } else if (lum < 48) {
+            d[i + 3] = Math.round(((lum - 18) / 30) * 255);
+          }
+        }
+        ctx.putImageData(frame, 0, 0);
+        callback(cvs.toDataURL('image/png'));
+      } catch (e) {
+        callback(rawSrc);
+      }
+    };
+    img.src = rawSrc;
+  }
+
+  createTransparentCutout(function(cleanPngUrl) {
+    function applyCutout() {
+      var imgs = document.querySelectorAll('img[alt="P2P FX Market Bull and Bear"], img[src*="gold-bull-bear.png"]');
+      for (var i = 0; i < imgs.length; i++) {
+        imgs[i].src = cleanPngUrl;
+        imgs[i].style.background = 'transparent';
+        imgs[i].style.mixBlendMode = 'normal';
+        imgs[i].style.webkitMaskImage = 'none';
+        imgs[i].style.maskImage = 'none';
+        imgs[i].style.filter = 'drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78))';
+      }
+    }
+
+    applyCutout();
+    setTimeout(applyCutout, 500);
+    setTimeout(applyCutout, 1400);
+  });
+})();
+</script>
 </body>
 </html>
