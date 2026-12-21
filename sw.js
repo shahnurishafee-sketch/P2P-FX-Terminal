@@ -1,4 +1,4 @@
-const CACHE_NAME = 'p2p-fx-terminal-v7';
+const CACHE_NAME = 'p2p-fx-terminal-v8';
 const CORE_ASSETS = [
   '/P2P-FX-Terminal/',
   '/P2P-FX-Terminal/index.html',
@@ -38,29 +38,38 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Handle Incoming Web Push Payloads (Background Delivery)
-self.addEventListener('push', (event) => {
-  let data = { title: 'P2P FX Terminal Alert', body: 'New market or trading guard alert.' };
-  try {
-    if (event.data) data = Object.assign(data, event.data.json());
-  } catch (e) {
-    if (event.data) data.body = event.data.text();
+// Background Periodic Sync: Check Red-Folder News even when app is in background
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'p2p-refresh-rates') {
+    event.waitUntil(checkBackgroundNewsAlert());
   }
-
-  event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: '/P2P-FX-Terminal/icon-192.png',
-      badge: '/P2P-FX-Terminal/icon-192.png',
-      vibrate:,
-      tag: data.tag || 'p2p-fx-alert',
-      renotify: true,
-      data: { url: '/P2P-FX-Terminal/dashboard.html' }
-    })
-  );
 });
 
-// Tap Push Notification -> Open or Focus Dashboard App
+async function checkBackgroundNewsAlert() {
+  try {
+    const res = await fetch('https://faireconomy.media');
+    if (!res.ok) return;
+    const events = await res.json();
+    const nowMs = Date.now();
+    for (const ev of events) {
+      if ((ev.impact || '').toUpperCase() !== 'HIGH' || !ev.date) continue;
+      const diffMins = Math.round((new Date(ev.date).getTime() - nowMs) / 60000);
+      if (diffMins > 0 && diffMins <= 15) {
+        await self.registration.showNotification('🚨 Red-Folder News in ' + diffMins + 'm', {
+          body: ev.country + ' • ' + ev.title + ' — High volatility ahead.',
+          icon: '/P2P-FX-Terminal/icon-192.png',
+          badge: '/P2P-FX-Terminal/icon-192.png',
+          vibrate:,
+          tag: 'p2p-bg-news-' + ev.title,
+          data: { url: '/P2P-FX-Terminal/dashboard.html' }
+        });
+        break;
+      }
+    }
+  } catch (e) {}
+}
+
+// Tap Notification -> Open or Focus Terminal App
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url) || '/P2P-FX-Terminal/dashboard.html';
