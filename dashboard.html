@@ -13645,5 +13645,423 @@ if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
 };
 })();
 </script>
+  <!-- === P2P FX TERMINAL: VERIFIED JOURNAL BENTO HUB === -->
+<style id="p2p-jb-verified-css">
+  .jb-top-banner {
+    background: linear-gradient(135deg, rgba(18, 29, 54, 0.96) 0%, rgba(9, 14, 26, 0.98) 100%);
+    border: 1.5px solid rgba(255, 183, 3, 0.5);
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .jb-tabs-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .jb-tab-pill {
+    background: rgba(12, 19, 34, 0.95);
+    border: 1px solid rgba(255, 183, 3, 0.32);
+    color: #e2e8f0;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .jb-tab-pill.active, .jb-tab-pill:hover {
+    background: linear-gradient(180deg, #ffd166 0%, #ffb703 100%);
+    color: #05080f;
+    border-color: #fffbeb;
+  }
+  .jb-bento-cols {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 920px) {
+    .jb-bento-cols { grid-template-columns: 1fr; }
+  }
+  .jb-dir-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .jb-dir-btn {
+    padding: 9px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.84rem;
+    cursor: pointer;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    background: #060a14;
+    color: #94a3b8;
+  }
+  .jb-dir-btn.buy.active {
+    background: linear-gradient(180deg, #00f5a0, #059669);
+    color: #05080f;
+    border-color: #a7f3d0;
+  }
+  .jb-dir-btn.sell.active {
+    background: linear-gradient(180deg, #ff2e63, #be123c);
+    color: #ffffff;
+    border-color: #fda4af;
+  }
+  .jb-est-box {
+    background: #05080f;
+    border: 1.5px solid rgba(0, 245, 160, 0.45);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 900;
+    font-size: 1.12rem;
+  }
+  .jb-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .jb-kpi-box {
+    background: linear-gradient(165deg, rgba(14, 22, 40, 0.96), rgba(7, 11, 20, 0.99));
+    border: 1px solid rgba(255, 183, 3, 0.32);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .jb-kpi-box strong {
+    display: block;
+    font-size: 1.25rem;
+    margin: 4px 0 2px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .jb-ins-split {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 12px;
+    align-items: center;
+  }
+  @media (max-width: 520px) {
+    .jb-ins-split { grid-template-columns: 1fr; }
+  }
+  .jb-champ-crest {
+    background: radial-gradient(circle at 50% 35%, rgba(255, 183, 3, 0.25), rgba(8, 13, 24, 0.98));
+    border: 1.5px solid #ffb703;
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+    box-shadow: 0 0 22px rgba(255, 183, 3, 0.25);
+  }
+</style>
+
+<script id="p2p-jb-verified-script">
+(function() {
+  var jbSide = 'Long';
+
+  function buildJournalHub() {
+    var jView = document.getElementById('v-journal');
+    if (!jView || document.getElementById('p2pJbVerifiedRoot')) return;
+
+    var root = document.createElement('div');
+    root.id = 'p2pJbVerifiedRoot';
+
+    var parts = [
+      '<div class="jb-top-banner">',
+        '<div style="display:flex;align-items:center;gap:12px;">',
+          '<div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ffd166,#ffb703);color:#05080f;display:grid;place-items:center;font-size:1.35rem;font-weight:900;">📒</div>',
+          '<div>',
+            '<strong style="font-size:1.18rem;color:#fff;display:block;">Trading Journal</strong>',
+            '<small style="color:#ffd166;font-weight:600;">Record. Analyze. Improve.</small>',
+          '</div>',
+        '</div>',
+        '<span id="jbXpHeaderTag" style="background:rgba(255,183,3,0.16);border:1px solid #ffb703;color:#ffd166;padding:6px 12px;border-radius:999px;font-family:monospace;font-weight:800;font-size:0.8rem;">🪙 +0 Journal XP</span>',
+      '</div>',
+
+      '<div class="jb-tabs-row">',
+        '<button type="button" class="jb-tab-pill active" onclick="document.getElementById(\'jbSymInp\').focus()">➕ Add Trade</button>',
+        '<button type="button" class="jb-tab-pill" onclick="go(\'trades\')">📋 Trade History</button>',
+        '<button type="button" class="jb-tab-pill" onclick="go(\'perf\')">📊 Analytics</button>',
+        '<button type="button" class="jb-tab-pill" onclick="go(\'ai\')">💡 AI Insights</button>',
+      '</div>',
+
+      '<div class="jb-bento-cols">',
+        '<div>',
+          '<div class="card" style="margin-bottom:16px;">',
+            '<div class="card-h"><span>🎯 New Trade Entry</span><span class="tag-g">CLOUD SYNC</span></div>',
+            '<div class="g2" style="gap:10px;margin-bottom:10px;">',
+              '<div><small>SYMBOL</small><input type="text" id="jbSymInp" value="XAUUSD" placeholder="XAUUSD, BTCUSD" oninput="updateJbEstPnl()"></div>',
+              '<div>',
+                '<small>TRADE TYPE</small>',
+                '<div class="jb-dir-grid">',
+                  '<button type="button" id="jbBuyToggle" class="jb-dir-btn buy active" onclick="switchJbDir(\'Long\')">▲ Buy</button>',
+                  '<button type="button" id="jbSellToggle" class="jb-dir-btn sell" onclick="switchJbDir(\'Short\')">▼ Sell</button>',
+                '</div>',
+              '</div>',
+              '<div><small>ENTRY PRICE</small><input type="number" step="any" id="jbEntInp" placeholder="2650.00" oninput="updateJbEstPnl()"></div>',
+              '<div><small>EXIT PRICE (Blank = Open)</small><input type="number" step="any" id="jbExtInp" placeholder="2662.00" oninput="updateJbEstPnl()"></div>',
+              '<div><small>STOP LOSS</small><input type="number" step="any" id="jbSlInp" placeholder="2644.00"></div>',
+              '<div><small>TARGET (TP)</small><input type="number" step="any" id="jbTpInp" placeholder="2668.00"></div>',
+              '<div><small>QUANTITY / LOTS</small><input type="number" step="any" id="jbLotInp" value="0.10" oninput="updateJbEstPnl()"></div>',
+              '<div>',
+                '<small>ESTIMATED P&amp;L</small>',
+                '<div id="jbEstPnlBox" class="jb-est-box win"><span>+$0.00</span><span>⏳</span></div>',
+              '</div>',
+            '</div>',
+            '<input type="text" id="jbNoteInp" placeholder="💬 Setup notes &amp; confluence (Optional)..." style="margin-bottom:12px;">',
+            '<button type="button" class="btn-g" style="width:100%;padding:11px;font-size:0.9rem;" onclick="submitJbEntry()">💾 Save Trade</button>',
+          '</div>',
+
+          '<div class="card" style="margin-bottom:0;">',
+            '<div class="card-h">',
+              '<span>🕒 Trade History</span>',
+              '<button type="button" class="btn-o" style="padding:3px 10px;font-size:0.74rem;" onclick="go(\'trades\')">View All →</button>',
+            '</div>',
+            '<div style="overflow-x:auto;">',
+              '<table>',
+                '<thead><tr><th>DATE</th><th>SYMBOL</th><th>TYPE</th><th>P&amp;L</th><th>STATUS</th></tr></thead>',
+                '<tbody id="jbHistTableBody"></tbody>',
+              '</table>',
+            '</div>',
+          '</div>',
+        '</div>',
+
+        '<div>',
+          '<div class="card" style="margin-bottom:16px;">',
+            '<div class="card-h"><span>🏆 Your Performance</span><span class="tag-g">LIVE STATS</span></div>',
+            '<div class="jb-kpi-grid">',
+              '<div class="jb-kpi-box"><small>💰 TOTAL P&amp;L</small><strong id="jbStatPnl" class="win">+$0.00</strong><small>Realized Net</small></div>',
+              '<div class="jb-kpi-box"><small>🎯 WIN RATE</small><strong id="jbStatWr" style="color:#00d9f5;">0%</strong><small>Accuracy</small></div>',
+              '<div class="jb-kpi-box"><small>🤝 TOTAL TRADES</small><strong id="jbStatCnt" style="color:#ffd166;">0</strong><small>Logged Setups</small></div>',
+              '<div class="jb-kpi-box"><small>🔥 STREAK</small><strong id="jbStatStrk" class="win">0 Days</strong><small>Active Days</small></div>',
+            '</div>',
+          '</div>',
+
+          '<div class="card" style="margin-bottom:16px;">',
+            '<div class="card-h">',
+              '<span>📈 Equity Curve</span>',
+              '<strong id="jbEqCurBadge" class="win mono">+$0.00</strong>',
+            '</div>',
+            '<canvas id="jbEqCurCanvas" width="440" height="145" style="width:100%;height:145px;background:#05080f;border:1px solid rgba(255,183,3,0.22);border-radius:10px;display:block;"></canvas>',
+          '</div>',
+
+          '<div class="card" style="margin-bottom:0;border-color:rgba(255,183,3,0.5) !important;">',
+            '<div class="card-h"><span>⭐ Trading Insights</span><span class="tag-g">AI COACH</span></div>',
+            '<div class="jb-ins-split">',
+              '<div style="display:flex;flex-direction:column;gap:8px;">',
+                '<div class="mini" style="padding:9px 11px;">',
+                  '<strong style="font-size:0.82rem;color:#00f5a0;display:block;">💡 Follow your stop loss</strong>',
+                  '<small id="jbTipSl">Your discipline score is 100/100.</small>',
+                '</div>',
+                '<div class="mini" style="padding:9px 11px;">',
+                  '<strong style="font-size:0.82rem;color:#00d9f5;display:block;">📊 Avoid overtrading</strong>',
+                  '<small id="jbTipPace">You traded 0 times today.</small>',
+                '</div>',
+                '<div class="mini" style="padding:9px 11px;">',
+                  '<strong style="font-size:0.82rem;color:#ffd166;display:block;">🏆 Great Progress!</strong>',
+                  '<small id="jbTipXp">+0 XP earned from journaled trades.</small>',
+                '</div>',
+'',
+'',
+'👑',
+'DISCIPLINE
+CHAMPION',
+'VERIFIED',
+'',
+'',
+'',
+'',
+''
+];
+root.innerHTML = parts.join('');
+jView.insertBefore(root, jView.firstChild);
+}
+window.switchJbDir = function(dir) {
+jbSide = dir;
+var b1 = document.getElementById('jbBuyToggle');
+var b2 = document.getElementById('jbSellToggle');
+if (b1) b1.className = 'jb-dir-btn buy' + (dir === 'Long' ? ' active' : '');
+if (b2) b2.className = 'jb-dir-btn sell' + (dir === 'Short' ? ' active' : '');
+updateJbEstPnl();
+};
+window.updateJbEstPnl = function() {
+var box = document.getElementById('jbEstPnlBox');
+if (!box) return;
+var sym = (document.getElementById('jbSymInp').value || 'XAUUSD').toUpperCase();
+var ent = parseFloat(document.getElementById('jbEntInp').value) || 0;
+var ext = parseFloat(document.getElementById('jbExtInp').value) || 0;
+var lot = parseFloat(document.getElementById('jbLotInp').value) || 0.10;
+if (!ent || !ext) {
+box.className = 'jb-est-box win';
+box.innerHTML = '+$0.00⏳';
+return;
+}
+var mult = sym.indexOf('XAU') !== -1 ? 100 : (sym.indexOf('BTC') !== -1 ? 1 : (sym.indexOf('JPY') !== -1 ? 1000 : 100000));
+var pnl = (jbSide === 'Long' ? (ext - ent) : (ent - ext)) * lot * mult;
+box.className = 'jb-est-box ' + (pnl >= 0 ? 'win' : 'loss');
+box.innerHTML = '' + (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2) + '' + (pnl >= 0 ? '⬆' : '⬇') + '';
+};
+window.submitJbEntry = async function() {
+var sym = (document.getElementById('jbSymInp').value || 'XAUUSD').toUpperCase().trim();
+var ent = parseFloat(document.getElementById('jbEntInp').value);
+if (!sym || isNaN(ent)) { alert('Enter Symbol and Entry Price.'); return; }
+var extRaw = document.getElementById('jbExtInp').value;
+var ext = extRaw === '' ? 0 : (parseFloat(extRaw) || 0);
+var sl = parseFloat(document.getElementById('jbSlInp').value) || 0;
+var tp = parseFloat(document.getElementById('jbTpInp').value) || 0;
+var lot = parseFloat(document.getElementById('jbLotInp').value) || 0.10;
+var note = (document.getElementById('jbNoteInp').value || '').trim();
+var isOpen = extRaw === '';
+var mult = sym.indexOf('XAU') !== -1 ? 100 : (sym.indexOf('BTC') !== -1 ? 1 : (sym.indexOf('JPY') !== -1 ? 1000 : 100000));
+var pnl = isOpen ? 0 : +(((jbSide === 'Long' ? (ext - ent) : (ent - ext)) * lot * mult).toFixed(2));
+if (typeof trades !== 'undefined' && Array.isArray(trades)) {
+trades.unshift({
+id: Date.now(),
+sym: sym,
+side: jbSide,
+lot: lot,
+ent: ent,
+sl: sl,
+tp: tp,
+ext: isOpen ? 0 : ext,
+status: isOpen ? 'Open' : (pnl > 0 ? 'Won' : (pnl < 0 ? 'Loss' : 'Breakeven')),
+open: isOpen,
+pnl: pnl,
+dat: new Date().toISOString().slice(0, 10),
+mkt: sym.indexOf('BTC') !== -1 ? 'Crypto' : (sym.indexOf('XAU') !== -1 ? 'Metals' : 'Forex'),
+emo: 'Disciplined',
+not: note
+});
+document.getElementById('jbEntInp').value = '';
+document.getElementById('jbExtInp').value = '';
+document.getElementById('jbSlInp').value = '';
+document.getElementById('jbTpInp').value = '';
+document.getElementById('jbNoteInp').value = '';
+updateJbEstPnl();
+if (typeof renderAll === 'function') renderAll();
+if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
+if (typeof window.forcePushTradesToCloud === 'function') await window.forcePushTradesToCloud();
+}
+};
+window.syncJournalHubData = function() {
+buildJournalHub();
+var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : new Array();
+var closed = list.filter(function(t) { return !t.open; });
+var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
+var netPnl = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+var wr = closed.length ? Math.round((wins.length / closed.length) * 100) : 0;
+var daysObj = {};
+closed.forEach(function(t) { if (t.dat) daysObj[t.dat] = 1; });
+var pEl = document.getElementById('jbStatPnl');
+if (pEl) {
+pEl.textContent = (netPnl >= 0 ? '+$' : '-$') + Math.abs(netPnl).toFixed(2);
+pEl.className = netPnl >= 0 ? 'win' : 'loss';
+}
+var eqB = document.getElementById('jbEqCurBadge');
+if (eqB) {
+eqB.textContent = (netPnl >= 0 ? '+$' : '-$') + Math.abs(netPnl).toFixed(2);
+eqB.className = 'mono ' + (netPnl >= 0 ? 'win' : 'loss');
+}
+if (document.getElementById('jbStatWr')) document.getElementById('jbStatWr').textContent = wr + '%';
+if (document.getElementById('jbStatCnt')) document.getElementById('jbStatCnt').textContent = String(list.length);
+if (document.getElementById('jbStatStrk')) document.getElementById('jbStatStrk').textContent = Object.keys(daysObj).length + ' Days';
+var hBody = document.getElementById('jbHistTableBody');
+if (hBody) {
+var rowsHtml = '';
+var top5 = list.slice(0, 5);
+for (var r = 0; r < top5.length; r++) {
+var t = top5[r];
+var p = parseFloat(t.pnl) || 0;
+var isBuy = String(t.side || '').toLowerCase() !== 'short';
+var stIcon = t.open ? '⏳' : (p >= 0 ? '✅' : '❌');
+var pnlStr = t.open ? 'OPEN' : ((p >= 0 ? '+$' : '-$') + Math.abs(p).toFixed(2));
+rowsHtml += '' +
+'' + (t.dat || '') + '' +
+'' + (t.sym || '') + '' +
+'' + (isBuy ? '▲ Buy' : '▼ Sell') + '' +
+'' + pnlStr + '' +
+'' + stIcon + '' +
+'';
+}
+hBody.innerHTML = rowsHtml || 'No trades logged yet.';
+}
+var withSl = list.filter(function(t) { return parseFloat(t.sl) > 0; }).length;
+var disc = closed.filter(function(t) {
+var e = String(t.emo || 'Disciplined').toLowerCase();
+return e === 'disciplined' || e === 'confident';
+}).length;
+var discScore = closed.length ? Math.round((disc / closed.length) * 100) : 100;
+var todayStr = new Date().toISOString().slice(0, 10);
+var todayCount = list.filter(function(t) { return t.dat === todayStr; }).length;
+var xpEarned = (closed.length * 25) + (withSl * 20);
+if (document.getElementById('jbTipSl')) document.getElementById('jbTipSl').textContent = 'Your discipline score is ' + discScore + '/100.';
+if (document.getElementById('jbTipPace')) document.getElementById('jbTipPace').textContent = 'You traded ' + todayCount + ' time' + (todayCount === 1 ? '' : 's') + ' today.';
+if (document.getElementById('jbTipXp')) document.getElementById('jbTipXp').textContent = '+' + xpEarned.toLocaleString() + ' XP earned from journaled trades.';
+if (document.getElementById('jbXpHeaderTag')) document.getElementById('jbXpHeaderTag').textContent = '🪙 +' + xpEarned.toLocaleString() + ' Journal XP';
+var cvs = document.getElementById('jbEqCurCanvas');
+if (cvs) {
+var ctx = cvs.getContext('2d');
+ctx.clearRect(0, 0, cvs.width, cvs.height);
+var chrono = closed.slice().reverse();
+if (chrono.length) {
+var pts = new Array();
+var run = 0;
+for (var i = 0; i < chrono.length; i++) {
+run += (parseFloat(chrono[i].pnl) || 0);
+pts.push(run);
+}
+var minV = Math.min.apply(null, pts);
+var maxV = Math.max.apply(null, pts);
+var span = (maxV - minV) || 10;
+var pad = 16;
+ctx.strokeStyle = '#00f5a0';
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+for (var k = 0; k < pts.length; k++) {
+var x = pad + (k / Math.max(1, pts.length - 1)) * (cvs.width - pad * 2);
+var y = cvs.height - pad - ((pts[k] - minV) / span) * (cvs.height - pad * 2);
+if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+}
+ctx.stroke();
+ctx.lineTo(cvs.width - pad, cvs.height - pad);
+ctx.lineTo(pad, cvs.height - pad);
+ctx.closePath();
+var grad = ctx.createLinearGradient(0, 0, 0, cvs.height);
+grad.addColorStop(0, 'rgba(0, 245, 160, 0.28)');
+grad.addColorStop(1, 'rgba(0, 245, 160, 0)');
+ctx.fillStyle = grad;
+ctx.fill();
+}
+}
+};
+buildJournalHub();
+syncJournalHubData();
+setTimeout(syncJournalHubData, 700);
+setTimeout(syncJournalHubData, 1800);
+var prevRenderAll = window.renderAll;
+window.renderAll = function() {
+if (typeof prevRenderAll === 'function') prevRenderAll();
+syncJournalHubData();
+};
+var prevGo = window.go;
+window.go = function(id, btn) {
+if (typeof prevGo === 'function') prevGo(id, btn);
+if (id === 'journal') {
+syncJournalHubData();
+if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
+}
+};
+})();
+</script>
 </body>
 </html>
