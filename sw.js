@@ -1,4 +1,4 @@
-const CACHE_NAME = 'p2p-fx-terminal-v6';
+const CACHE_NAME = 'p2p-fx-terminal-v7';
 const CORE_ASSETS = [
   '/P2P-FX-Terminal/',
   '/P2P-FX-Terminal/index.html',
@@ -38,14 +38,40 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'p2p-sync-trades') {
-    event.waitUntil(Promise.resolve());
+// Handle Incoming Web Push Payloads (Background Delivery)
+self.addEventListener('push', (event) => {
+  let data = { title: 'P2P FX Terminal Alert', body: 'New market or trading guard alert.' };
+  try {
+    if (event.data) data = Object.assign(data, event.data.json());
+  } catch (e) {
+    if (event.data) data.body = event.data.text();
   }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: '/P2P-FX-Terminal/icon-192.png',
+      badge: '/P2P-FX-Terminal/icon-192.png',
+      vibrate:,
+      tag: data.tag || 'p2p-fx-alert',
+      renotify: true,
+      data: { url: '/P2P-FX-Terminal/dashboard.html' }
+    })
+  );
 });
 
-self.addEventListener('periodicsync', (event) => {
-  if (event.tag === 'p2p-refresh-rates') {
-    event.waitUntil(Promise.resolve());
-  }
+// Tap Push Notification -> Open or Focus Dashboard App
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/P2P-FX-Terminal/dashboard.html';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.includes('dashboard.html') && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
+  );
 });
