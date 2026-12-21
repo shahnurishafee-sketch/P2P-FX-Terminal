@@ -1,4 +1,4 @@
-const CACHE_NAME = 'p2p-fx-terminal-v5';
+const CACHE_NAME = 'p2p-fx-terminal-v6';
 const CORE_ASSETS = [
   '/P2P-FX-Terminal/',
   '/P2P-FX-Terminal/index.html',
