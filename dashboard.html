@@ -14651,5 +14651,242 @@ setInterval(syncEconomicNewsForAlerts, 300000);
   }, { once: true });
 })();
 </script>
+  <!-- === P2P FX TERMINAL: SELF-HOSTED SERVICE WORKER PUSH & BACKGROUND SYNC === -->
+<script id="p2p-selfhosted-sw-push">
+(function initSelfHostedPush() {
+  async function sendNativeSwNotification(title, body, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    var opts = {
+      body: body,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      vibrate:,
+      tag: tag || ('p2p_alert_' + Date.now()),
+      renotify: true,
+      data: { url: './dashboard.html' }
+    };
+
+    try {
+      if ('serviceWorker' in navigator) {
+        var reg = await navigator.serviceWorker.ready;
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(title, opts);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      new Notification(title, opts);
+    } catch (e2) {}
+  }
+
+  // Register Periodic Background Sync on Android Chrome / Installed PWA
+  async function registerPeriodicNewsSync() {
+    try {
+      if ('serviceWorker' in navigator) {
+        var reg = await navigator.serviceWorker.ready;
+        if ('periodicSync' in reg) {
+          var status = await navigator.permissions.query({ name: 'periodic-background-sync' });
+          if (status.state === 'granted') {
+            await reg.periodicSync.register('p2p-refresh-rates', { minInterval: 15 * 60 * 1000 });
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  window.enableBrowserPushAlerts = async function() {
+    if (!('Notification' in window)) {
+      alert('In-app banner & audio chime alerts are active on this device.');
+      return;
+    }
+
+    var perm = Notification.permission;
+    if (perm !== 'granted') {
+      perm = await Notification.requestPermission();
+    }
+
+    if (perm === 'granted') {
+      await registerPeriodicNewsSync();
+      await sendNativeSwNotification(
+        '🔔 P2P FX Push Alerts Active',
+        'Mobile App & Website notifications are enabled for Red-Folder News, Price Targets & Tilt Guard.',
+        'p2p_push_active'
+      );
+      if (typeof window.pushTradingAlert === 'function') {
+        window.pushTradingAlert('success', '📲 Push Notifications Active', 'System notifications & vibration enabled on this device.');
+      }
+    } else {
+      alert('Notifications are blocked. Open Phone Settings → Apps → P2P FX Terminal → Notifications (or Browser Site Settings) and tap Allow.');
+    }
+  };
+
+  var origPush = window.pushTradingAlert;
+  window.pushTradingAlert = function(level, title, body, dedupeKey) {
+    if (typeof origPush === 'function') {
+      origPush(level, title, body, dedupeKey);
+    }
+    sendNativeSwNotification(title, body, dedupeKey);
+  };
+
+  if ('Notification' in window && Notification.permission === 'granted') {
+    registerPeriodicNewsSync();
+  }
+})();
+</script>
+<!-- === P2P FX TERMINAL: ADMIN LIVE BROADCAST PUSH ALERT SYSTEM (SUPABASE) === -->
+<script id="p2p-admin-broadcast-push">
+(function initAdminBroadcastPush() {
+  var SB_URL = 'https://' + 'dpmducnzghdcpmaakvqg.supabase.co';
+  var SB_KEY = 'sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB';
+  var sbHeaders = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json'
+  };
+  var SEEN_KEY = 'p2p_seen_admin_broadcasts_v1';
+
+  function getSeenIds() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function markSeenId(id) {
+    var map = getSeenIds();
+    map[String(id)] = Date.now();
+    localStorage.setItem(SEEN_KEY, JSON.stringify(map));
+  }
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  // 1. Mount "Broadcast Push Alert to All Traders" Card inside Admin Panel (#v-admin)
+  function mountAdminBroadcastBox() {
+    var adminSec = document.getElementById('v-admin');
+    if (!adminSec || document.getElementById('p2pAdminBroadcastCard')) return;
+
+    var card = el('div', 'margin-top:16px;border-color:#ffb703 !important;');
+    card.id = 'p2pAdminBroadcastCard';
+    card.className = 'card';
+
+    var hdr = el('div');
+    hdr.className = 'card-h';
+    var leftTitle = el('div');
+    leftTitle.appendChild(el('span', 'color:#ffd166;font-weight:800;', '📢 Broadcast Push Alert to All Users (Website + Mobile App)'));
+    var liveTag = el('span', 'margin-left:8px;', '● LIVE CLOUD PUSH');
+    liveTag.className = 'tag-g';
+    leftTitle.appendChild(liveTag);
+    hdr.appendChild(leftTitle);
+    card.appendChild(hdr);
+
+    var desc = el('p', 'color:var(--muted);font-size:0.82rem;margin:0 0 10px 0;',
+      'Send an instant market alert, XAUUSD level, or high-impact news warning. Every active trader on Website & Mobile App receives an immediate toast banner, audio chime, and OS push notification.');
+    card.appendChild(desc);
+
+    var row = el('div', 'display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:center;');
+    var sevSel = el('select', 'margin:0;padding:8px 10px;font-weight:700;');
+    sevSel.id = 'admBcLevel';
+    var o1 = el('option', '', '🚨 Urgent Alert'); o1.value = 'danger';
+    var o2 = el('option', '', '👑 Admin Signal'); o2.value = 'success';
+    sevSel.appendChild(o1);
+    sevSel.appendChild(o2);
+
+    var msgInp = el('input', 'margin:0;padding:9px 12px;');
+    msgInp.type = 'text';
+    msgInp.id = 'admBcText';
+    msgInp.placeholder = 'e.g. XAUUSD approaching 3550 liquidity zone — tighten SL before NY Open!';
+
+    var sendBtn = el('button', 'padding:9px 16px;font-weight:800;white-space:nowrap;', '🚀 Send Push Now');
+    sendBtn.type = 'button';
+    sendBtn.className = 'btn-g';
+    sendBtn.onclick = async function() {
+      var txt = msgInp.value.trim();
+      if (!txt) { alert('Enter an alert message first.'); return; }
+      var lvl = sevSel.value || 'danger';
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Sending...';
+      try {
+        var prefix = lvl === 'danger' ? '[ADMIN_ALERT_RED] ' : '[ADMIN_ALERT_GOLD] ';
+        var res = await fetch(SB_URL + '/rest/v1/lounge_posts', {
+          method: 'POST',
+          headers: sbHeaders,
+          body: JSON.stringify({
+            author_name: 'P2P FX Admin',
+            author_email: 'shahnurishafee@gmail.com',
+            is_admin: true,
+            content: prefix + txt,
+            likes: 0
+          })
+        });
+        if (!res.ok) throw new Error('Broadcast failed');
+        msgInp.value = '';
+        if (typeof window.pushTradingAlert === 'function') {
+          window.pushTradingAlert(lvl, '👑 Admin Broadcast Sent', txt, 'adm_sent_' + Date.now());
+        }
+      } catch (e) {
+        alert('Could not send broadcast: ' + e.message);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = '🚀 Send Push Now';
+      }
+    };
+
+    row.appendChild(sevSel);
+    row.appendChild(msgInp);
+    row.appendChild(sendBtn);
+    card.appendChild(row);
+    adminSec.appendChild(card);
+  }
+
+  // 2. Poll Supabase every 20 seconds for new Admin Broadcasts & fire Push Notification
+  async function checkIncomingAdminBroadcasts() {
+    try {
+      var res = await fetch(
+        SB_URL + '/rest/v1/lounge_posts?is_admin=eq.true&order=created_at.desc&limit=5',
+        { headers: sbHeaders }
+      );
+      if (!res.ok) return;
+      var rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+
+      var seen = getSeenIds();
+      var nowMs = Date.now();
+
+      for (var i = rows.length - 1; i >= 0; i--) {
+        var r = rows[i];
+        var raw = String(r.content || '');
+        if (raw.indexOf('[ADMIN_ALERT_') !== 0) continue;
+        if (seen[String(r.id)]) continue;
+
+        // Only fire popups for broadcasts created within the last 12 hours
+        var ageMs = r.created_at ? (nowMs - new Date(r.created_at).getTime()) : 0;
+        markSeenId(r.id);
+        if (ageMs > 12 * 3600000) continue;
+
+        var isRed = raw.indexOf('[ADMIN_ALERT_RED]') === 0;
+        var cleanMsg = raw.replace(/^\[ADMIN_ALERT_(RED|GOLD)\]\s*/, '');
+        if (typeof window.pushTradingAlert === 'function') {
+          window.pushTradingAlert(
+            isRed ? 'danger' : 'success',
+            isRed ? '🚨 P2P FX Urgent Market Alert' : '👑 P2P FX Admin Signal',
+            cleanMsg,
+            'adm_bc_' + r.id
+          );
+        }
+      }
+    } catch (e) {}
+  }
+
+  mountAdminBroadcastBox();
+  checkIncomingAdminBroadcasts();
+  setInterval(mountAdminBroadcastBox, 1500);
+  setInterval(checkIncomingAdminBroadcasts, 20000);
+})();
+</script>
 </body>
 </html>
