@@ -12958,5 +12958,155 @@ setTimeout(applyFaceoffGraphicEverywhere, 600);
   setTimeout(mountMobilePnlBtn, 500);
 })();
 </script>
+  <!-- === P2P FX TERMINAL: JOURNAL ROYALE UPGRADE + TRADING INSIGHTS + CHART LIGHTBOX === -->
+<style id="p2p-journal-royale-css">
+  #v-journal .card {
+    background: linear-gradient(165deg, rgba(16, 25, 44, 0.95) 0%, rgba(9, 14, 26, 0.98) 100%) !important;
+    border: 1.2px solid rgba(255, 183, 3, 0.32) !important;
+  }
+  #jSideList > div {
+    transition: all 0.2s ease;
+    border-radius: 12px !important;
+  }
+  #jSideList > div:hover {
+    border-color: #ffb703 !important;
+    transform: translateX(2px);
+  }
+  #jeImgPreviewBox img {
+    cursor: zoom-in;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  #jeImgPreviewBox img:hover {
+    border-color: #ffb703 !important;
+    box-shadow: 0 0 22px rgba(255, 183, 3, 0.28);
+  }
+</style>
+
+<dialog id="p2pChartLightboxDlg" style="max-width:94vw; width:960px; padding:12px; background:#05080f; border:1.5px solid #ffb703;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <strong style="color:#ffd166;">🔍 Fullscreen Chart Confluence Inspection</strong>
+    <button type="button" class="btn-o" style="padding:3px 9px;" onclick="document.getElementById('p2pChartLightboxDlg').close()">✕ Close</button>
+  </div>
+  <img id="p2pChartLightboxImg" src="" alt="Full Chart" style="width:100%; max-height:80vh; object-fit:contain; border-radius:10px; display:block; background:#000;">
+</dialog>
+
+<script id="p2p-journal-royale-upgrade">
+(function initJournalRoyaleUpgrade() {
+  var jView = document.getElementById('v-journal');
+  if (!jView) return;
+
+  // 1. Mount "Trading Insights & Discipline Champion" Card inside Journal View
+  if (!document.getElementById('p2pJournalInsightsCard')) {
+    var insCard = document.createElement('div');
+    insCard.id = 'p2pJournalInsightsCard';
+    insCard.className = 'card';
+    insCard.style.cssText = 'margin-bottom:16px; border-color:rgba(0, 245, 160, 0.4) !important;';
+    insCard.innerHTML =
+      '<div class="card-h">' +
+        '<div><span>💡 Trading Insights &amp; Discipline Champion</span> <span id="jiChampBadge" class="tag-g" style="margin-left:8px;">⭐ DISCIPLINE CHAMPION</span></div>' +
+        '<span id="jiXpEarnedTag" class="mono" style="color:#ffd166; font-weight:800; font-size:0.82rem;">+0 Journal XP</span>' +
+      '</div>' +
+      '<div class="g3" style="gap:10px;">' +
+        '<div class="mini" style="border-color:rgba(0,245,160,0.35);">' +
+          '<small>🛡️ STOP-LOSS PROTECTION RATE</small>' +
+          '<strong id="jiSlRate" class="win" style="font-size:1.1rem;">0%</strong>' +
+          '<small id="jiSlSub" style="margin-top:2px;">Always attach SL to protect capital</small>' +
+        '</div>' +
+        '<div class="mini" style="border-color:rgba(255,183,3,0.35);">' +
+          '<small>📝 JOURNAL COMPLETION SCORE</small>' +
+          '<strong id="jiNotesRate" style="color:#ffd166; font-size:1.1rem;">0%</strong>' +
+          '<small id="jiNotesSub" style="margin-top:2px;">Trades documented with setup notes</small>' +
+        '</div>' +
+        '<div class="mini" style="border-color:rgba(0,217,245,0.35);">' +
+          '<small>⚡ OVERTRADING &amp; TILT GUARD</small>' +
+          '<strong id="jiTiltGuard" class="win" style="font-size:1.05rem;">OPTIMAL PACE</strong>' +
+          '<small id="jiTiltSub" style="margin-top:2px;">Zero emotional FOMO/Revenge spikes</small>' +
+        '</div>' +
+      '</div>';
+
+    var planCard = document.getElementById('dailyPlanCard');
+    if (planCard && planCard.nextSibling) {
+      jView.insertBefore(insCard, planCard.nextSibling);
+    } else {
+      jView.insertBefore(insCard, jView.firstChild);
+    }
+  }
+
+  function refreshJournalInsights() {
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : [];
+    var total = list.length;
+    var withSl = list.filter(function(t) { return parseFloat(t.sl) > 0; }).length;
+    var withNotes = list.filter(function(t) { return String(t.not || '').trim().length >= 4; }).length;
+    var tiltCount = list.filter(function(t) {
+      var e = String(t.emo || '').toLowerCase();
+      return e === 'fomo' || e === 'revenge';
+    }).length;
+
+    var slPct = total ? Math.round((withSl / total) * 100) : 0;
+    var notePct = total ? Math.round((withNotes / total) * 100) : 0;
+    var jXp = (withNotes * 30) + (withSl * 20);
+
+    if (document.getElementById('jiSlRate')) {
+      document.getElementById('jiSlRate').textContent = slPct + '% (' + withSl + '/' + total + ')';
+      document.getElementById('jiSlRate').className = slPct >= 70 ? 'win' : 'loss';
+    }
+    if (document.getElementById('jiNotesRate')) {
+      document.getElementById('jiNotesRate').textContent = notePct + '% (' + withNotes + '/' + total + ')';
+    }
+    if (document.getElementById('jiXpEarnedTag')) {
+      document.getElementById('jiXpEarnedTag').textContent = '🪙 +' + jXp.toLocaleString() + ' Journal XP';
+    }
+
+    var tiltEl = document.getElementById('jiTiltGuard');
+    var tiltSub = document.getElementById('jiTiltSub');
+    var champBadge = document.getElementById('jiChampBadge');
+    if (tiltEl && tiltSub) {
+      if (tiltCount === 0) {
+        tiltEl.textContent = '✅ OPTIMAL PACE';
+        tiltEl.className = 'win';
+        tiltSub.textContent = 'Zero FOMO/Revenge trades recorded';
+      } else {
+        tiltEl.textContent = '⚠️ ' + tiltCount + ' TILT TRADE' + (tiltCount > 1 ? 'S' : '');
+        tiltEl.className = 'loss';
+        tiltSub.textContent = 'Review tilt entries in your journal notes';
+      }
+    }
+    if (champBadge) {
+      champBadge.textContent = (notePct >= 60 && tiltCount === 0) ? '👑 DISCIPLINE CHAMPION' : '📈 BUILDING CONSISTENCY';
+    }
+  }
+
+  // 2. Make all Journal Chart Screenshots Click-to-Expand in Fullscreen Lightbox
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.tagName === 'IMG' && e.target.closest('#jeImgPreviewBox')) {
+      var lbImg = document.getElementById('p2pChartLightboxImg');
+      var lbDlg = document.getElementById('p2pChartLightboxDlg');
+      if (lbImg && lbDlg) {
+        lbImg.src = e.target.src;
+        lbDlg.showModal();
+      }
+    }
+  });
+
+  // 3. Auto-render Journal list & Insights whenever switching to Journal or updating trades
+  var origGoJournal = window.go;
+  window.go = function(id, btn) {
+    if (typeof origGoJournal === 'function') origGoJournal(id, btn);
+    if (id === 'journal') {
+      refreshJournalInsights();
+      if (typeof renderEnhancedJournal === 'function') renderEnhancedJournal(0);
+    }
+  };
+
+  var origRenderAllJ = window.renderAll;
+  window.renderAll = function() {
+    if (typeof origRenderAllJ === 'function') origRenderAllJ();
+    refreshJournalInsights();
+  };
+
+  refreshJournalInsights();
+  setTimeout(refreshJournalInsights, 800);
+})();
+</script>
 </body>
 </html>
