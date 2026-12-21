@@ -11546,5 +11546,212 @@ setTimeout(refreshExactMobileArena, 600);
   if (typeof renderLounge === 'function') renderLounge();
 })();
 </script>
+  <!-- === P2P FX TERMINAL: UNIFIED ROYALE ARENA THEME (DESKTOP WEB + MOBILE APP) === -->
+<style id="p2p-royale-unified-theme">
+  :root {
+    --bg: #05080f !important;
+    --side: #080d19 !important;
+    --card: #0d1526 !important;
+    --elev: #142038 !important;
+    --border: rgba(255, 183, 3, 0.26) !important;
+    --text: #f8fafc !important;
+    --muted: #94a3b8 !important;
+    --green: #00f5a0 !important;
+    --red: #ff2e63 !important;
+    --cyan: #00d9f5 !important;
+    --gold: #ffb703 !important;
+  }
+
+  body:not(.light) {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(0, 245, 160, 0.16), transparent 52%),
+      radial-gradient(circle at 88% 18%, rgba(255, 183, 3, 0.16), transparent 48%),
+      linear-gradient(180deg, #060a14 0%, #04060c 100%) !important;
+  }
+
+  /* Gold & Obsidian Gaming Bento Cards (Web + App) */
+  body:not(.light) .card,
+  body:not(.light) .mini,
+  body:not(.light) .mra-panel,
+  body:not(.light) .mra-stat-tile {
+    background: linear-gradient(165deg, rgba(16, 25, 44, 0.95) 0%, rgba(9, 14, 26, 0.98) 100%) !important;
+    border: 1.2px solid rgba(255, 183, 3, 0.32) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* Gold Active Sidebar Tab Matching Reference Screenshot */
+  body:not(.light) .sidebar {
+    background: linear-gradient(180deg, #0a101f 0%, #050811 100%) !important;
+    border-right: 1.5px solid rgba(255, 183, 3, 0.25) !important;
+  }
+  body:not(.light) .nav-btn.active {
+    background: linear-gradient(180deg, #ffd166 0%, #ffb703 60%, #e09f00 100%) !important;
+    color: #090d16 !important;
+    border: 1.5px solid #fffbeb !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 18px rgba(255, 183, 3, 0.45) !important;
+  }
+
+  /* Primary Gold Action Buttons */
+  body:not(.light) .btn-g {
+    background: linear-gradient(180deg, #ffd166 0%, #ffb703 55%, #f59e0b 100%) !important;
+    color: #090d16 !important;
+    border: 1px solid #fffbeb !important;
+    box-shadow: 0 4px 16px rgba(255, 183, 3, 0.35) !important;
+  }
+
+  /* Show Royale Hero Banner, Daily Missions, Roadmap & Achievements on BOTH Web & App */
+  #p2pMobileRoyaleWrap {
+    display: block !important;
+    margin-bottom: 16px;
+  }
+  #p2pRpgHudCard {
+    display: none !important;
+  }
+  .mra-hero-card {
+    background:
+      radial-gradient(circle at 82% 45%, rgba(255, 183, 3, 0.28), transparent 55%),
+      radial-gradient(circle at 20% 20%, rgba(0, 245, 160, 0.18), transparent 50%),
+      linear-gradient(135deg, #121d36 0%, #090f1f 100%) !important;
+    border: 1.5px solid rgba(255, 183, 3, 0.65) !important;
+  }
+  .mra-pnl-hero {
+    background: linear-gradient(165deg, #10242b 0%, #08121a 100%) !important;
+    border: 1.5px solid #00f5a0 !important;
+    box-shadow: 0 0 22px rgba(0, 245, 160, 0.2) !important;
+  }
+  .mra-quest-row {
+    background: rgba(6, 10, 20, 0.9) !important;
+    border: 1px solid rgba(0, 245, 160, 0.25) !important;
+  }
+  .mra-quest-btn-go {
+    background: linear-gradient(180deg, #ffd166, #ffb703) !important;
+    color: #090d16 !important;
+    border: 1px solid #fffbeb !important;
+  }
+  .mra-shield.unlocked {
+    border-color: #ffb703 !important;
+    background: linear-gradient(180deg, rgba(255, 183, 3, 0.18), rgba(10, 15, 28, 0.95)) !important;
+    box-shadow: 0 0 16px rgba(255, 183, 3, 0.35) !important;
+  }
+</style>
+
+<script id="p2p-royale-web-and-app-sync">
+(function mountRoyaleArenaEverywhere() {
+  var dashView = document.getElementById('v-dashboard');
+  if (!dashView) return;
+
+  // Ensure the Royale Hero Banner, Asymmetric P&L Grid, Daily Missions & 5-Shield Achievements render on Desktop Web too
+  if (!document.getElementById('p2pMobileRoyaleWrap')) {
+    var uName = (typeof user !== 'undefined' && user && user.name) ? user.name : 'Trader';
+    var wrap = document.createElement('div');
+    wrap.id = 'p2pMobileRoyaleWrap';
+    wrap.innerHTML =
+      '<div class="mra-topbar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<div style="font-weight:900; font-size:1.08rem; letter-spacing:0.04em; background:linear-gradient(180deg,#fffbeb,#ffb703); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">👑 P2P FX ROYALE ARENA</div>' +
+        '<div style="display:flex; align-items:center; gap:8px;">' +
+          '<div style="display:flex; align-items:center; gap:6px; background:#090f1f; border:1.5px solid #ffb703; border-radius:10px; padding:4px 10px; color:#ffd166; font-family:monospace; font-weight:800; font-size:0.84rem;">' +
+            '<span id="mraXpVal">🪙 0 XP</span>' +
+            '<button type="button" onclick="document.getElementById(\'tradeDlg\').showModal()" style="background:#ffb703; color:#090d16; border:none; border-radius:6px; width:22px; height:22px; font-weight:900; cursor:pointer;" title="Add Trade">+</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="mra-hero-card" style="border-radius:18px; padding:14px 16px; margin-bottom:14px;">' +
+        '<div style="display:flex; align-items:center; gap:14px;">' +
+          '<div style="width:64px; height:64px; border-radius:50%; padding:3px; background:linear-gradient(135deg,#ffd166,#ffb703,#00f5a0); flex-shrink:0;">' +
+            '<div class="mra-av-inner" style="width:100%; height:100%; border-radius:50%; background:#0c1322; display:grid; place-items:center; font-size:1.7rem;">🧑‍💻</div>' +
+          '</div>' +
+          '<div style="flex:1; min-width:0;">' +
+            '<strong style="font-size:1.12rem; color:#fff; display:block;">' + uName + '</strong>' +
+            '<div style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+              '<span id="mraTierPill" style="background:linear-gradient(90deg,#ffb703,#d97706); color:#090d16; border:1px solid #fffbeb; font-size:0.7rem; font-weight:900; padding:2px 9px; border-radius:6px;">⭐ CADET</span>' +
+              '<span id="mraLevelLabel" style="font-weight:900; color:#ffd166; font-size:0.9rem;">Level 0</span>' +
+            '</div>' +
+            '<div style="height:10px; background:#05080f; border:1px solid rgba(255,183,3,0.55); border-radius:999px; overflow:hidden; margin-top:7px;">' +
+              '<div id="mraXpBarFill" style="height:100%; width:10%; background:linear-gradient(90deg,#00f5a0,#ffb703); transition:width 0.4s ease;"></div>' +
+            '</div>' +
+            '<div id="mraXpSubText" style="text-align:right; font-size:0.7rem; color:#ffd166; font-family:monospace; margin-top:3px;">$0 / $100 to Level 1</div>' +
+          '</div>' +
+          '<svg viewBox="0 0 130 95" style="width:94px; height:70px; flex-shrink:0;">' +
+            '<path d="M16,74 L28,44 L62,32 L90,42 L108,34 L116,52 L98,64 L106,88 L90,88 L80,68 L42,70 L32,90 L18,90 Z" fill="#ffb703" stroke="#fffbeb" stroke-width="2"/>' +
+            '<path d="M104,36 Q118,16 128,20" fill="none" stroke="#00f5a0" stroke-width="3.5" stroke-linecap="round"/>' +
+          '</svg>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="mra-panel" style="border-radius:16px; padding:14px; margin-bottom:14px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:800; font-size:0.92rem; color:#ffd166;">' +
+          '<span>🏆 Achievements &amp; Rank Shields</span>' +
+          '<span onclick="go(\'leaderboard\')" style="font-size:0.75rem; color:#00f5a0; cursor:pointer;">View Arena →</span>' +
+        '</div>' +
+        '<div id="mraAchievementsRow" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;"></div>' +
+      '</div>';
+
+    dashView.insertBefore(wrap, dashView.firstChild);
+  }
+
+  function syncUnifiedRoyaleCards() {
+    var all = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : [];
+    var closed = all.filter(function(t) { return !t.open; });
+    var wins = closed.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; });
+    var netPnl = closed.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var disc = closed.filter(function(t) {
+      var e = String(t.emo || '').toLowerCase();
+      return e === 'disciplined' || e === 'confident';
+    }).length;
+
+    var xp = Math.max(0, Math.round(netPnl * 10)) + (closed.length * 25) + (disc * 35);
+    var tiers = [
+      { lvl: 0, min: 0,    name: 'CADET',     next: 100 },
+      { lvl: 1, min: 100,  name: 'BRONZE I',  next: 300 },
+      { lvl: 2, min: 300,  name: 'SILVER II', next: 750 },
+      { lvl: 3, min: 750,  name: 'GOLD I',    next: 1500 },
+      { lvl: 4, min: 1500, name: 'GOLD II',   next: 3000 },
+      { lvl: 5, min: 3000, name: 'BULL KING', next: null }
+    ];
+    var cur = tiers[0];
+    for (var i = tiers.length - 1; i >= 0; i--) {
+      if (netPnl >= tiers[i].min) { cur = tiers[i]; break; }
+    }
+
+    var pct = cur.next ? Math.max(8, Math.min(100, ((Math.max(0, netPnl) - cur.min) / (cur.next - cur.min)) * 100)) : 100;
+    if (document.getElementById('mraXpVal')) document.getElementById('mraXpVal').textContent = '🪙 ' + xp.toLocaleString() + ' XP';
+    if (document.getElementById('mraTierPill')) document.getElementById('mraTierPill').textContent = '⭐ ' + cur.name;
+    if (document.getElementById('mraLevelLabel')) document.getElementById('mraLevelLabel').textContent = 'Level ' + cur.lvl;
+    if (document.getElementById('mraXpBarFill')) document.getElementById('mraXpBarFill').style.width = pct + '%';
+    if (document.getElementById('mraXpSubText')) {
+      document.getElementById('mraXpSubText').textContent = cur.next
+        ? '$' + Math.max(0, netPnl).toFixed(0) + ' / $' + cur.next + ' to Level ' + (cur.lvl + 1)
+        : 'MAX LEVEL ACHIEVED 👑';
+    }
+
+    // 5-Shield Achievements Strip matching your screenshot
+    var shields = [
+      { ico: '📊', lbl: 'Disciplined Trader', ok: disc >= 1 },
+      { ico: '👑', lbl: 'Consistency Champ',  ok: netPnl >= 100 },
+{ ico: '🛡️', lbl: 'Risk Master',        ok: all.some(function(t) { return parseFloat(t.sl) > 0; }) },
+{ ico: '🔥', lbl: '3-Win Streak',       ok: wins.length >= 3 },
+{ ico: '⭐', lbl: 'Smart Trader',       ok: netPnl >= 1000 }
+];
+var aBox = document.getElementById('mraAchievementsRow');
+if (aBox) {
+aBox.innerHTML = shields.map(function(s) {
+return '' +
+'' + s.ico + '' +
+'' + s.lbl + '' +
+'';
+}).join('');
+}
+}
+var prevRenderUnified = window.renderAll;
+window.renderAll = function() {
+if (typeof prevRenderUnified === 'function') prevRenderUnified();
+syncUnifiedRoyaleCards();
+};
+syncUnifiedRoyaleCards();
+setTimeout(syncUnifiedRoyaleCards, 500);
+})();
+</script>
 </body>
 </html>
