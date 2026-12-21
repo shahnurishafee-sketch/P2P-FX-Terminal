@@ -12766,5 +12766,197 @@ setTimeout(applyFaceoffGraphicEverywhere, 600);
   };
 })();
 </script>
+  <!-- === P2P FX TERMINAL: WORKING ALL-TIME SHARE P&L CARD (24K GOLD BULL/BEAR + SHARE) === -->
+<script id="p2p-clean-alltime-pnl-share">
+(function initCleanAllTimePnlShare() {
+  var IMG_SRC = './gold-bull-bear.png';
+
+  function getAllTimeStats() {
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades))
+      ? trades.filter(function(t) { return !t.open; })
+      : [];
+    var net = list.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var wins = list.filter(function(t) { return (parseFloat(t.pnl) || 0) > 0; }).length;
+    var wr = list.length ? ((wins / list.length) * 100).toFixed(1) : '0.0';
+    var lvl = net >= 3000 ? 5 : (net >= 1500 ? 4 : (net >= 750 ? 3 : (net >= 300 ? 2 : (net >= 100 ? 1 : 0))));
+    return { net: net, count: list.length, wr: wr, lvl: lvl };
+  }
+
+  window.openPnlFlexCard = function() {
+    var dlg = document.getElementById('p2pFlexDlg');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'p2pFlexDlg';
+      document.body.appendChild(dlg);
+    }
+
+    dlg.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<strong>📸 Verified All-Time Performance Card</strong>' +
+        '<button type="button" class="btn-o" style="padding:3px 8px;" onclick="document.getElementById(\'p2pFlexDlg\').close()">✕</button>' +
+      '</div>' +
+      '<canvas id="p2pFlexCvs" width="600" height="360" style="width:100%; border-radius:14px; border:1.5px solid #ffb703; display:block; margin-bottom:12px;"></canvas>' +
+      '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+        '<button type="button" class="btn-g" style="flex:1;" onclick="downloadPnlFlexCard()">⬇️ Download PNG</button>' +
+        '<button type="button" class="btn-o" style="flex:1; border-color:#00f5a0; color:#00f5a0; font-weight:800;" onclick="shareAllTimePnlDirect()">📤 Share Image / Link</button>' +
+      '</div>';
+
+    var cvs = document.getElementById('p2pFlexCvs');
+    var ctx = cvs.getContext('2d');
+    var st = getAllTimeStats();
+    var uName = (typeof user !== 'undefined' && user && user.name) ? user.name : 'VIPER';
+
+    // 1. Obsidian Background
+    ctx.clearRect(0, 0, 600, 360);
+    var bg = ctx.createLinearGradient(0, 0, 600, 360);
+    bg.addColorStop(0, '#05080f');
+    bg.addColorStop(0.5, '#0b1220');
+    bg.addColorStop(1, '#05080f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 600, 360);
+
+    // 2. Diagonal Watermark
+    ctx.save();
+    ctx.translate(300, 180);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = 'rgba(255, 183, 3, 0.045)';
+    ctx.font = '900 32px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('P2P FX TERMINAL  •  VERIFIED', 0, -50);
+    ctx.fillText('P2P FX TERMINAL  •  VERIFIED', 0, 65);
+    ctx.restore();
+
+    // 3. Gold & Emerald Outer Frame
+    ctx.strokeStyle = '#ffb703';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(8, 8, 584, 344);
+    ctx.strokeStyle = 'rgba(0, 245, 160, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(14, 14, 572, 332);
+
+    // 4. Header & Trader Name
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd166';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText('👑 VERIFIED ALL-TIME TRACK RECORD  •  LEVEL ' + st.lvl, 300, 36);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 21px sans-serif';
+    ctx.fillText(String(uName).toUpperCase(), 300, 64);
+
+    // 5. Net P&L & Stats
+    ctx.fillStyle = st.net >= 0 ? '#00f5a0' : '#ff2e63';
+    ctx.font = 'bold 46px monospace';
+    ctx.fillText((st.net >= 0 ? '+$' : '-$') + Math.abs(st.net).toFixed(2), 300, 114);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText('WIN RATE: ' + st.wr + '%   |   CLOSED TRADES: ' + st.count, 300, 140);
+
+    // 6. Bottom Watermark Bar
+    var wmGrad = ctx.createLinearGradient(10, 308, 590, 308);
+    wmGrad.addColorStop(0, 'rgba(255, 183, 3, 0.22)');
+    wmGrad.addColorStop(0.5, 'rgba(0, 245, 160, 0.22)');
+    wmGrad.addColorStop(1, 'rgba(255, 183, 3, 0.22)');
+    ctx.fillStyle = wmGrad;
+    ctx.fillRect(10, 308, 580, 42);
+
+    ctx.fillStyle = '#ffb703';
+    ctx.fillRect(24, 316, 58, 26);
+    ctx.fillStyle = '#05080f';
+    ctx.font = '900 12px monospace';
+    ctx.fillText('P2PFXT', 53, 333);
+
+    ctx.fillStyle = '#fffbeb';
+    ctx.font = '800 13px monospace';
+    ctx.fillText('VERIFIED BY P2P FX TERMINAL  •  P2PFXTERMINAL.COM', 325, 333);
+    ctx.textAlign = 'left';
+
+    // 7. Blend 24k Gold Bull & Bear Sculpture
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighten';
+      ctx.drawImage(img, 125, 145, 350, 158);
+      ctx.restore();
+      dlg.showModal();
+    };
+    img.onerror = function() {
+      dlg.showModal();
+    };
+    img.src = IMG_SRC;
+  };
+
+  window.downloadPnlFlexCard = function() {
+    var cvs = document.getElementById('p2pFlexCvs');
+    if (!cvs) return;
+    var a = document.createElement('a');
+    a.download = 'P2P-FX-Terminal-PnL-' + new Date().toISOString().slice(0, 10) + '.png';
+    a.href = cvs.toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  window.shareAllTimePnlDirect = async function() {
+    var cvs = document.getElementById('p2pFlexCvs');
+    var st = getAllTimeStats();
+    var shareText = '📊 P2P FX Terminal — Verified Track Record\n' +
+                    '💰 Net P&L: ' + (st.net >= 0 ? '+$' : '-$') + Math.abs(st.net).toFixed(2) + '\n' +
+                    '🎯 Win Rate: ' + st.wr + '% (' + st.count + ' closed trades)\n' +
+                    '🔗 Verified at: ' + window.location.origin + window.location.pathname.replace('dashboard.html', 'index.html');
+
+    try {
+      if (cvs && navigator.share) {
+        var blob = await new Promise(function(res) { cvs.toBlob(res, 'image/png'); });
+        if (blob) {
+          var file = new File([blob], 'P2P-FX-Verified-PnL.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: 'P2P FX Terminal Track Record', text: shareText, files: [file] });
+            return;
+          }
+        }
+        await navigator.share({ title: 'P2P FX Terminal Track Record', text: shareText });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+
+    window.downloadPnlFlexCard();
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(shareText).catch(function() {});
+    }
+    if (confirm('✅ Verified P&L PNG downloaded & stats copied to clipboard!\n\nClick OK to share directly on WhatsApp now, or Cancel to close.')) {
+      window.open('https://whatsapp.com' + encodeURIComponent(shareText), '_blank', 'noopener');
+    }
+  };
+})();
+</script>
+<!-- === P2P FX TERMINAL: MOBILE APP 1-TAP SHARE P&L BUTTON === -->
+<script id="p2p-mobile-app-pnl-share-btn">
+(function addMobileAppPnlShareBtn() {
+  function mountMobilePnlBtn() {
+    var royaleRight = document.querySelector('#p2pMobileRoyaleWrap .mra-topbar > div:last-child');
+    if (!royaleRight || document.getElementById('royaleMobilePnlShareBtn')) return;
+
+    var pnlBtn = document.createElement('button');
+    pnlBtn.id = 'royaleMobilePnlShareBtn';
+    pnlBtn.type = 'button';
+    pnlBtn.className = 'btn-o';
+    pnlBtn.style.cssText = 'border-color:#00f5a0; color:#00f5a0; padding:5px 9px; font-size:0.74rem; font-weight:800; white-space:nowrap;';
+    pnlBtn.textContent = '📸 P&L Card';
+    pnlBtn.onclick = function() {
+      if (typeof openPnlFlexCard === 'function') openPnlFlexCard();
+    };
+
+    royaleRight.insertBefore(pnlBtn, royaleRight.firstChild);
+  }
+
+  mountMobilePnlBtn();
+  setTimeout(mountMobilePnlBtn, 500);
+})();
+</script>
 </body>
 </html>
