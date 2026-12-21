@@ -1154,5 +1154,39 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
   }
 </style>
 </script>
+  <!-- === P2P FX TERMINAL: SEAMLESS 24K GOLD BULL & BEAR LANDING PAGE INTEGRATION === -->
+<script id="p2p-landing-gold-bull-bear">
+(function mountLandingGoldBullBear() {
+  var imgPath = './gold-bull-bear.png';
+
+  function upgradeLandingArenaGraphic() {
+    var arenaSec = document.getElementById('p2pBullBearArenaSec');
+    if (!arenaSec) return;
+
+    var mockBox = arenaSec.querySelector('.mockup-frame .mock-box');
+    if (!mockBox || mockBox.getAttribute('data-gold-bb-mounted') === '1') return;
+
+    mockBox.setAttribute('data-gold-bb-mounted', '1');
+    mockBox.style.cssText = 'text-align:center; padding:12px 10px 14px; margin-bottom:10px; position:relative; overflow:hidden; background:#05080f; border:1px solid rgba(255,183,3,0.28); border-radius:12px;';
+
+    mockBox.innerHTML =
+      '<div style="position:relative; display:flex; justify-content:center; align-items:center; margin-bottom:6px;">' +
+        '<img src="' + imgPath + '" alt="P2P FX Market Bull and Bear" ' +
+          'style="width:100%; max-width:340px; height:175px; object-fit:contain; pointer-events:none; ' +
+          'mix-blend-mode:lighten; ' +
+          '-webkit-mask-image:radial-gradient(ellipse 88% 85% at 50% 50%, #000 60%, transparent 98%); ' +
+          'mask-image:radial-gradient(ellipse 88% 85% at 50% 50%, #000 60%, transparent 98%);">' +
+      '</div>' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 10px; background:rgba(12,19,34,0.85); border:1px solid rgba(255,183,3,0.25); border-radius:8px; font-family:monospace; font-size:0.76rem;">' +
+        '<span style="color:#00f5a0; font-weight:800;">🐂 BULLS +$1,420</span>' +
+        '<span style="color:#ffd166; font-weight:900;">NET: +$940.50</span>' +
+        '<span style="color:#ff2e63; font-weight:800;">🐻 BEARS -$479</span>' +
+      '</div>';
+  }
+
+  upgradeLandingArenaGraphic();
+  setTimeout(upgradeLandingArenaGraphic, 400);
+})();
+</script>
 </body>
 </html>
