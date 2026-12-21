@@ -12529,5 +12529,56 @@ setTimeout(applyFaceoffGraphicEverywhere, 600);
   };
 })();
 </script>
+  <!-- === P2P FX TERMINAL: ALWAYS-VISIBLE SHARE BUTTONS (DESKTOP TOPBAR + MOBILE APP) === -->
+<script id="p2p-always-visible-share-btns">
+(function ensureShareButtonsVisible() {
+  // 1. Ensure Desktop Topbar has both Share buttons right next to "+ Add Trade"
+  var addTradeBtn = document.querySelector('.topbar button[onclick*="tradeDlg"]');
+  if (addTradeBtn && addTradeBtn.parentNode) {
+    var bar = addTradeBtn.parentNode;
+
+    if (!document.getElementById('visibleWeeklyShareBtn')) {
+      var wBtn = document.createElement('button');
+      wBtn.id = 'visibleWeeklyShareBtn';
+      wBtn.type = 'button';
+      wBtn.className = 'btn-g';
+      wBtn.style.cssText = 'padding:6px 11px; font-size:0.78rem; white-space:nowrap;';
+      wBtn.textContent = '🐂 Weekly Battle Card';
+      wBtn.onclick = function() {
+        if (typeof openWeeklyBattleCardModal === 'function') openWeeklyBattleCardModal();
+      };
+      bar.insertBefore(wBtn, addTradeBtn);
+    }
+
+    if (!document.getElementById('visiblePnlShareBtn')) {
+      var pBtn = document.createElement('button');
+      pBtn.id = 'visiblePnlShareBtn';
+      pBtn.type = 'button';
+      pBtn.className = 'btn-o';
+      pBtn.style.cssText = 'border-color:#00f5a0; color:#00f5a0; padding:6px 10px; font-size:0.78rem; white-space:nowrap;';
+      pBtn.textContent = '📸 Share P&L';
+      pBtn.onclick = function() {
+        if (typeof openPnlFlexCard === 'function') openPnlFlexCard();
+      };
+      bar.insertBefore(pBtn, addTradeBtn);
+    }
+  }
+
+  // 2. Also add a Share button inside the Royale Arena Hero Header (Works on BOTH Web & Standalone Mobile App)
+  var royaleRight = document.querySelector('#p2pMobileRoyaleWrap .mra-topbar > div:last-child');
+  if (royaleRight && !document.getElementById('royaleHeroShareBtn')) {
+    var rShare = document.createElement('button');
+    rShare.id = 'royaleHeroShareBtn';
+    rShare.type = 'button';
+    rShare.className = 'btn-g';
+    rShare.style.cssText = 'padding:5px 10px; font-size:0.76rem; white-space:nowrap;';
+    rShare.textContent = '📤 Share Battle Card';
+    rShare.onclick = function() {
+      if (typeof openWeeklyBattleCardModal === 'function') openWeeklyBattleCardModal();
+    };
+    royaleRight.insertBefore(rShare, royaleRight.firstChild);
+  }
+})();
+</script>
 </body>
 </html>
