@@ -12391,5 +12391,65 @@ applyFaceoffGraphicEverywhere();
 setTimeout(applyFaceoffGraphicEverywhere, 600);
 })();
 </script>
+  <!-- === P2P FX TERMINAL: ZERO-EDGE BLENDED 24K GOLD BULL & BEAR === -->
+<script id="p2p-invisible-blend-bull-bear">
+(function mountInvisibleGoldBullBear() {
+  var imgPath = './gold-bull-bear.png';
+
+  var blendedImgHtml =
+    '<img src="' + imgPath + '" alt="P2P FX Market Bull and Bear" ' +
+    'style="width:240px; height:132px; object-fit:contain; flex-shrink:0; pointer-events:none; ' +
+    'mix-blend-mode:lighten; ' +
+    '-webkit-mask-image:radial-gradient(ellipse 86% 84% at 50% 50%, #000 58%, transparent 98%); ' +
+    'mask-image:radial-gradient(ellipse 86% 84% at 50% 50%, #000 58%, transparent 98%);">';
+
+  function applyBlendedSculpture() {
+    // 1. Dashboard Hero Banner (Web + Mobile App)
+    var heroCard = document.querySelector('#p2pMobileRoyaleWrap .mra-hero-card');
+    if (heroCard) {
+      var oldGraphic = heroCard.querySelector('svg, img[alt="P2P FX Market Bull and Bear"]');
+      if (oldGraphic && !heroCard.querySelector('[data-invisible-gold-bb]')) {
+        var holder = document.createElement('div');
+        holder.setAttribute('data-invisible-gold-bb', '1');
+        holder.innerHTML = blendedImgHtml;
+        oldGraphic.parentNode.replaceChild(holder.firstChild, oldGraphic);
+      }
+    }
+
+    // 2. Weekly Battle Arena Card on Leaderboard
+    var battleCard = document.getElementById('p2pWeeklyBattleCard');
+    if (battleCard) {
+      var oldBanner = battleCard.querySelector('[data-battle-banner]');
+      if (oldBanner && !oldBanner.getAttribute('data-invisible-gold-bb')) {
+        oldBanner.setAttribute('data-invisible-gold-bb', '1');
+        oldBanner.innerHTML = blendedImgHtml.replace('width:240px; height:132px;', 'width:100%; max-width:440px; height:185px;');
+      }
+    }
+  }
+
+  // 3. Also blend seamlessly onto the Downloadable Weekly Battle PNG Card
+  var origOpenWeekly = window.openWeeklyBattleCardModal;
+  window.openWeeklyBattleCardModal = function() {
+    if (typeof origOpenWeekly === 'function') origOpenWeekly();
+    var cvs = document.getElementById('p2pWeeklyBattleCvs');
+    if (!cvs) return;
+    var ctx = cvs.getContext('2d');
+
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighten';
+      ctx.globalAlpha = 0.65;
+      ctx.drawImage(img, 110, 145, 380, 160);
+      ctx.restore();
+    };
+    img.src = imgPath;
+  };
+
+  applyBlendedSculpture();
+  setTimeout(applyBlendedSculpture, 500);
+})();
+</script>
 </body>
 </html>
