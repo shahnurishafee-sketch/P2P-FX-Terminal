@@ -11882,5 +11882,315 @@ setTimeout(syncUnifiedRoyaleCards, 500);
   setTimeout(applyExactBullAndBear, 500);
 })();
 </script>
+  <!-- === P2P FX TERMINAL: WEEKLY BATTLE SHARE CARD PNG WITH BULL/BEAR & WATERMARK === -->
+<script id="p2p-weekly-battle-png-watermark">
+(function initWeeklyBattlePngWithWatermark() {
+  function get7DayBattleMetrics() {
+    var weekAgo = Date.now() - 7 * 86400000;
+    var list = (typeof trades !== 'undefined' && Array.isArray(trades))
+      ? trades.filter(function(t) { return !t.open; })
+      : [];
+
+    var weekTrades = list.filter(function(t) {
+      if (!t.dat) return true;
+      return new Date(t.dat).getTime() >= weekAgo;
+    });
+
+    var net = 0, bullPnl = 0, bearPnl = 0, wins = 0;
+    for (var i = 0; i < weekTrades.length; i++) {
+      var p = parseFloat(weekTrades[i].pnl) || 0;
+      net += p;
+      if (p > 0) wins++;
+      if (String(weekTrades[i].side || '').toLowerCase() === 'short') bearPnl += p;
+      else bullPnl += p;
+    }
+
+    var allNet = list.reduce(function(s, t) { return s + (parseFloat(t.pnl) || 0); }, 0);
+    var lvl = allNet >= 3000 ? 5 : (allNet >= 1500 ? 4 : (allNet >= 750 ? 3 : (allNet >= 300 ? 2 : (allNet >= 100 ? 1 : 0))));
+    var wr = weekTrades.length ? ((wins / weekTrades.length) * 100).toFixed(1) : '0.0';
+    return { net: net, bullPnl: bullPnl, bearPnl: bearPnl, count: weekTrades.length, wr: wr, lvl: lvl };
+  }
+
+  // Render High-Detail Golden Bull + Candlesticks on Left of Canvas
+  function paintDetailedGoldenBull(ctx) {
+    ctx.save();
+    // Ambient Gold & Emerald Aura
+    var aura = ctx.createRadialGradient(110, 200, 12, 110, 200, 105);
+    aura.addColorStop(0, 'rgba(255, 183, 3, 0.34)');
+    aura.addColorStop(0.6, 'rgba(0, 245, 160, 0.14)');
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(10, 95, 200, 210);
+
+    // Background Market Candlesticks
+    var candles = [
+      { x: 32, y: 155, h: 36, up: false },
+      { x: 50, y: 140, h: 42, up: true },
+      { x: 68, y: 128, h: 38, up: true },
+      { x: 86, y: 142, h: 28, up: false },
+      { x: 104, y: 118, h: 44, up: true }
+    ];
+    candles.forEach(function(c) {
+      ctx.strokeStyle = c.up ? 'rgba(0,245,160,0.75)' : 'rgba(255,46,99,0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(c.x + 4, c.y - 10);
+      ctx.lineTo(c.x + 4, c.y + c.h + 10);
+      ctx.stroke();
+      ctx.fillStyle = c.up ? 'rgba(0,245,160,0.75)' : 'rgba(255,46,99,0.75)';
+      ctx.fillRect(c.x, c.y, 8, c.h);
+    });
+
+    // Rising Emerald Breakout Arrow
+    ctx.strokeStyle = '#00f5a0';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = '#00f5a0';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(26, 205);
+    ctx.lineTo(66, 178);
+    ctx.lineTo(94, 186);
+    ctx.lineTo(155, 132);
+    ctx.stroke();
+    ctx.fillStyle = '#00f5a0';
+    ctx.beginPath();
+    ctx.moveTo(164, 124);
+    ctx.lineTo(145, 129);
+    ctx.lineTo(156, 143);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // 3D Metallic Golden Bull Silhouette
+    var bullGrad = ctx.createLinearGradient(45, 140, 175, 250);
+    bullGrad.addColorStop(0, '#fffbeb');
+    bullGrad.addColorStop(0.35, '#ffd166');
+    bullGrad.addColorStop(0.75, '#ffb703');
+    bullGrad.addColorStop(1, '#b45309');
+
+    ctx.fillStyle = bullGrad;
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(52, 195);
+    ctx.bezierCurveTo(68, 175, 102, 166, 128, 176);
+    ctx.lineTo(156, 182);
+    ctx.lineTo(168, 200);
+    ctx.lineTo(155, 214);
+    ctx.lineTo(136, 208);
+    ctx.lineTo(152, 238);
+    ctx.lineTo(142, 244);
+    ctx.lineTo(124, 218);
+    ctx.lineTo(114, 248);
+    ctx.lineTo(102, 248);
+    ctx.lineTo(106, 218);
+    ctx.lineTo(74, 216);
+    ctx.lineTo(62, 248);
+    ctx.lineTo(50, 248);
+    ctx.lineTo(58, 214);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Sweeping Ivory-Gold Horns
+    ctx.fillStyle = '#fffbeb';
+    ctx.beginPath();
+    ctx.moveTo(138, 180);
+    ctx.quadraticCurveTo(146, 154, 172, 150);
+    ctx.quadraticCurveTo(156, 162, 148, 182);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing Emerald Eye & Gold Nose Ring
+    ctx.fillStyle = '#00f5a0';
+    ctx.beginPath();
+    ctx.arc(150, 190, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#fffbeb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(165, 207, 4.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd166';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('🐂 BULL FORCE', 108, 272);
+    ctx.restore();
+  }
+
+  // Render High-Detail Fierce Crimson Bear on Right of Canvas
+  function paintDetailedCrimsonBear(ctx) {
+    ctx.save();
+    var aura = ctx.createRadialGradient(490, 200, 12, 490, 200, 105);
+    aura.addColorStop(0, 'rgba(255, 46, 99, 0.34)');
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(390, 95, 200, 210);
+
+    var bearGrad = ctx.createLinearGradient(440, 145, 540, 250);
+    bearGrad.addColorStop(0, '#fda4af');
+    bearGrad.addColorStop(0.4, '#ff2e63');
+    bearGrad.addColorStop(0.85, '#9f1239');
+    bearGrad.addColorStop(1, '#4c0519');
+
+    ctx.fillStyle = bearGrad;
+    ctx.strokeStyle = '#ffe4e6';
+    ctx.lineWidth = 1.6;
+
+    // Bear Ears
+    ctx.beginPath();
+    ctx.arc(458, 162, 13, 0, Math.PI * 2);
+    ctx.arc(522, 162, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Muscular Bear Head
+    ctx.beginPath();
+    ctx.moveTo(450, 170);
+    ctx.bezierCurveTo(468, 154, 512, 154, 530, 170);
+    ctx.lineTo(540, 204);
+    ctx.lineTo(520, 232);
+    ctx.lineTo(490, 244);
+    ctx.lineTo(460, 232);
+    ctx.lineTo(440, 204);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Fierce Glowing Gold Eyes
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.moveTo(464, 188); ctx.lineTo(480, 192); ctx.lineTo(468, 198); ctx.closePath();
+    ctx.moveTo(516, 188); ctx.lineTo(500, 192); ctx.lineTo(512, 198); ctx.closePath();
+    ctx.fill();
+
+    // Snout & Roaring Jaw with Fangs
+    ctx.fillStyle = '#1e0911';
+    ctx.beginPath();
+    ctx.moveTo(472, 202);
+    ctx.lineTo(508, 202);
+    ctx.lineTo(514, 222);
+    ctx.lineTo(490, 234);
+    ctx.lineTo(466, 222);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(476, 215); ctx.lineTo(481, 225); ctx.lineTo(485, 215); ctx.closePath();
+    ctx.moveTo(495, 215); ctx.lineTo(499, 225); ctx.lineTo(504, 215); ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ff2e63';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('🐻 BEAR FORCE', 490, 272);
+    ctx.restore();
+  }
+
+  window.openWeeklyBattleCardModal = function() {
+    var dlg = document.getElementById('p2pWeeklyCardDlg');
+    var cvs = document.getElementById('p2pWeeklyBattleCvs');
+    if (!dlg || !cvs) return;
+
+    var st = get7DayBattleMetrics();
+    var uName = (typeof user !== 'undefined' && user && user.name) ? user.name : 'P2P Trader';
+    var ctx = cvs.getContext('2d');
+
+    // 1. Deep Obsidian & Royal Navy Gradient Background
+    var bg = ctx.createLinearGradient(0, 0, 600, 360);
+    bg.addColorStop(0, '#05080f');
+    bg.addColorStop(0.5, '#0d1526');
+    bg.addColorStop(1, '#060a14');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 600, 360);
+
+    // 2. Subtle Diagonal Watermark Pattern Across Card
+    ctx.save();
+    ctx.translate(300, 180);
+    ctx.rotate(-0.24);
+    ctx.fillStyle = 'rgba(255, 183, 3, 0.045)';
+    ctx.font = '900 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('P2P FX TERMINAL  •  VERIFIED', 0, -45);
+    ctx.fillText('P2P FX TERMINAL  •  VERIFIED', 0, 55);
+    ctx.restore();
+
+    // 3. Outer Solar Gold & Emerald Frame
+    ctx.strokeStyle = '#ffb703';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(8, 8, 584, 344);
+    ctx.strokeStyle = 'rgba(0, 245, 160, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(14, 14, 572, 332);
+
+    // 4. Paint Exact Golden Bull (Left) & Crimson Bear (Right)
+    paintDetailedGoldenBull(ctx);
+    paintDetailedCrimsonBear(ctx);
+
+    // 5. Center Header, Trader Name & Level Pill
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd166';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText('⚔️ 7-DAY MARKET BATTLE  •  LEVEL ' + st.lvl + ' TRADER', 300, 38);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 21px sans-serif';
+    ctx.fillText(String(uName).toUpperCase(), 300, 68);
+
+    // 6. Center Weekly Net P&L Hero Figure
+    ctx.fillStyle = st.net >= 0 ? '#00f5a0' : '#ff2e63';
+    ctx.font = 'bold 46px monospace';
+    ctx.fillText((st.net >= 0 ? '+$' : '-$') + Math.abs(st.net).toFixed(2), 300, 148);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 13px monospace';
+    ctx.fillText('WIN RATE: ' + st.wr + '%   |   TRADES: ' + st.count, 300, 184);
+
+    // Bull vs Bear Squad Sub-Scores
+    ctx.fillStyle = '#00f5a0';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText('LONG: ' + (st.bullPnl >= 0 ? '+$' : '-$') + Math.abs(st.bullPnl).toFixed(0), 245, 210);
+    ctx.fillStyle = '#ff2e63';
+    ctx.fillText('SHORT: ' + (st.bearPnl >= 0 ? '+$' : '-$') + Math.abs(st.bearPnl).toFixed(0), 355, 210);
+
+    // 7. Official Bottom P2P FX Terminal Watermark Bar
+    var wmGrad = ctx.createLinearGradient(10, 306, 590, 306);
+    wmGrad.addColorStop(0, 'rgba(255, 183, 3, 0.22)');
+    wmGrad.addColorStop(0.5, 'rgba(0, 245, 160, 0.22)');
+    wmGrad.addColorStop(1, 'rgba(255, 183, 3, 0.22)');
+    ctx.fillStyle = wmGrad;
+    ctx.fillRect(10, 306, 580, 44);
+
+    // P2PFXT Badge Box on Bottom Left
+    ctx.fillStyle = '#ffb703';
+    ctx.fillRect(24, 315, 58, 26);
+    ctx.fillStyle = '#05080f';
+    ctx.font = '900 12px monospace';
+    ctx.fillText('P2PFXT', 53, 332);
+
+    // Official Site Watermark Text
+    ctx.fillStyle = '#fffbeb';
+    ctx.font = '800 13px monospace';
+    ctx.fillText('VERIFIED BY P2P FX TERMINAL  •  P2PFXTERMINAL.COM', 325, 332);
+
+    ctx.textAlign = 'left';
+    dlg.showModal();
+  };
+
+  window.downloadWeeklyBattleCard = function() {
+    var cvs = document.getElementById('p2pWeeklyBattleCvs');
+if (!cvs) return;
+var a = document.createElement('a');
+var dateStamp = new Date().toISOString().slice(0, 10);
+a.download = 'P2P-FX-Terminal-Weekly-Battle-' + dateStamp + '.png';
+a.href = cvs.toDataURL('image/png');
+a.click();
+};
+})();
+</script>
 </body>
 </html>
