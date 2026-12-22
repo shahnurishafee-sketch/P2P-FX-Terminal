@@ -1,4 +1,4 @@
-const CACHE_NAME = 'p2p-fx-terminal-v8';
+const CACHE_NAME = 'p2p-fx-terminal-v9';
 const CORE_ASSETS = [
   '/P2P-FX-Terminal/',
   '/P2P-FX-Terminal/index.html',
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Background Periodic Sync: Check Red-Folder News even when app is in background
+// Background Periodic Sync: Check Red-Folder News when app is in background
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'p2p-refresh-rates') {
     event.waitUntil(checkBackgroundNewsAlert());
