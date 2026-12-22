@@ -2043,5 +2043,281 @@ applyAll3DReels();
 setTimeout(applyAll3DReels, 650);
 })();
 </script>
+  <!-- === P2P FX TERMINAL: FULL-PAGE 3D AMBIENT VIDEO CANVAS + FUNDEDFIRM SECTIONS === -->
+<style id="p2p-fullpage-3d-bg-css">
+  #p2pGlobal3dBgCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 15%, #0c1b30 0%, #03060c 85%);
+  }
+  body {
+    background: transparent !important;
+  }
+  .ff-awards-row {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .ff-award-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(145deg, rgba(255, 183, 3, 0.16), rgba(10, 17, 32, 0.92));
+    border: 1px solid rgba(255, 183, 3, 0.55);
+    border-radius: 14px;
+    padding: 8px 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    text-align: left;
+  }
+  .ff-award-pill strong {
+    display: block;
+    font-size: 0.82rem;
+    color: #ffd166;
+  }
+  .ff-award-pill small {
+    font-size: 0.68rem;
+    color: #94a3b8;
+  }
+  /* Auto-Scrolling Track Record / Payout Certificate Marquee */
+  .ff-cert-marquee-wrap {
+    overflow: hidden;
+    padding: 18px 0 44px;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .ff-cert-track {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    animation: p2pCertScroll 32s linear infinite;
+  }
+  .ff-cert-track:hover {
+    animation-play-state: paused;
+  }
+  @keyframes p2pCertScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .ff-cert-card {
+    width: 260px;
+    background: linear-gradient(165deg, rgba(16, 25, 44, 0.96), rgba(6, 10, 19, 0.99));
+    border: 1.5px solid rgba(255, 183, 3, 0.45);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+    flex-shrink: 0;
+  }
+</style>
+
+<script id="p2p-fullpage-3d-video-engine">
+(function initFundedFirmFullPageExperience() {
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  // 1. Mount Fixed Full-Viewport 3D Ambient Video Background Canvas
+  if (!document.getElementById('p2pGlobal3dBgCanvas')) {
+    var bgCvs = el('canvas');
+    bgCvs.id = 'p2pGlobal3dBgCanvas';
+    document.body.insertBefore(bgCvs, document.body.firstChild);
+
+    var ctx = bgCvs.getContext('2d');
+    var W = 0, H = 0;
+
+    function resizeBg() {
+      W = bgCvs.width = window.innerWidth;
+      H = bgCvs.height = window.innerHeight;
+    }
+    resizeBg();
+    window.addEventListener('resize', resizeBg);
+
+    // 3D Depth Stars / Liquidity Orbs
+    var orbs = [];
+    for (var i = 0; i < 65; i++) {
+      orbs.push({
+        x: (Math.random() - 0.5) * 1800,
+        y: (Math.random() - 0.5) * 1100,
+        z: Math.random() * 1000 + 100,
+        gold: Math.random() > 0.42
+      });
+    }
+
+    function render3dAmbientBg(now) {
+      var t = now * 0.001;
+      ctx.clearRect(0, 0, W, H);
+
+      // Volumetric Moving Aurora Waves
+      var g1 = ctx.createRadialGradient(
+        W * (0.5 + Math.sin(t * 0.35) * 0.18),
+        H * 0.18,
+        30,
+        W * 0.5,
+        H * 0.25,
+        Math.max(W, H) * 0.65
+      );
+      g1.addColorStop(0, 'rgba(0, 245, 160, 0.13)');
+      g1.addColorStop(0.5, 'rgba(0, 217, 245, 0.05)');
+      g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      var g2 = ctx.createRadialGradient(
+        W * (0.75 + Math.cos(t * 0.28) * 0.15),
+        H * 0.65,
+        20,
+        W * 0.7,
+        H * 0.6,
+        Math.max(W, H) * 0.5
+      );
+      g2.addColorStop(0, 'rgba(255, 183, 3, 0.09)');
+      g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+
+      // 3D Perspective Floor Grid Sweeping Forward
+      var horizon = H * 0.52;
+      ctx.strokeStyle = 'rgba(0, 245, 160, 0.065)';
+      ctx.lineWidth = 1;
+      for (var r = -10; r <= 10; r++) {
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 + r * 36, horizon);
+        ctx.lineTo(W * 0.5 + r * 170, H);
+        ctx.stroke();
+      }
+      var zScroll = (t * 42) % 36;
+      for (var y = horizon; y < H; y += 34) {
+        var depthRatio = (y - horizon) / Math.max(1, H - horizon);
+        var yy = y + zScroll * depthRatio;
+        ctx.beginPath();
+        ctx.moveTo(0, yy);
+        ctx.lineTo(W, yy);
+        ctx.stroke();
+      }
+
+      // 3D Flowing Energy Ribbon Waves
+      for (var wIdx = 0; wIdx < 2; wIdx++) {
+        ctx.beginPath();
+        ctx.strokeStyle = wIdx === 0 ? 'rgba(0, 245, 160, 0.16)' : 'rgba(255, 183, 3, 0.12)';
+        ctx.lineWidth = 2;
+        for (var x = 0; x <= W; x += 24) {
+          var wy = H * (0.42 + wIdx * 0.18) + Math.sin(x * 0.004 + t * (1.1 + wIdx * 0.3)) * 42;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+
+      // 3D Starfield / Liquidity Particles Flying Toward Viewer
+      var fov = 420;
+      for (var p = 0; p < orbs.length; p++) {
+        var o = orbs[p];
+        o.z -= 1.8;
+        if (o.z <= 20) {
+          o.z = 1100;
+          o.x = (Math.random() - 0.5) * 1800;
+          o.y = (Math.random() - 0.5) * 1100;
+        }
+        var scale = fov / o.z;
+        var sx = W * 0.5 + o.x * scale;
+        var sy = H * 0.5 + o.y * scale;
+        if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
+
+        var radius = Math.max(0.8, 2.8 * scale);
+        ctx.fillStyle = o.gold ? 'rgba(255, 209, 102, 0.55)' : 'rgba(0, 245, 160, 0.55)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(render3dAmbientBg);
+    }
+    requestAnimationFrame(render3dAmbientBg);
+  }
+
+  // 2. Add FundedFirm-Style Dual Trophy Badges Above Hero Headline
+  var hero = document.querySelector('.hero');
+  if (hero && !document.getElementById('p2pFfAwardsRow')) {
+    var awards = el('div');
+    awards.id = 'p2pFfAwardsRow';
+    awards.className = 'ff-awards-row';
+
+    var a1 = el('div');
+    a1.className = 'ff-award-pill';
+    a1.appendChild(el('span', 'font-size:1.5rem;', '🏆'));
+    var a1Txt = el('div');
+    a1Txt.appendChild(el('strong', '', 'All-In-One Trading Suite 2026'));
+    a1Txt.appendChild(el('small', '', 'UAE • India • Global Markets'));
+    a1.appendChild(a1Txt);
+
+    var a2 = el('div');
+    a2.className = 'ff-award-pill';
+    a2.appendChild(el('span', 'font-size:1.5rem;', '🛡️'));
+    var a2Txt = el('div');
+    a2Txt.appendChild(el('strong', '', 'Prop Firm 30% Rule Guardian'));
+    a2Txt.appendChild(el('small', '', 'Verified Cloud Track Records'));
+    a2.appendChild(a2Txt);
+
+    awards.appendChild(a1);
+    awards.appendChild(a2);
+    hero.insertBefore(awards, hero.firstChild);
+  }
+
+  // 3. Add FundedFirm-Style Scrolling Verified Trader Track-Record Certificates
+  var commSec = document.getElementById('community');
+  if (commSec && !document.getElementById('p2pCertMarqueeSec')) {
+    var certSec = el('section', 'padding-top:10px;');
+    certSec.id = 'p2pCertMarqueeSec';
+    certSec.className = 'container';
+
+    var cHdr = el('div', 'text-align:center;margin-bottom:10px;');
+    var cBadge = el('div', 'margin-bottom:8px;', '🏅 VERIFIED TRACK RECORDS');
+    cBadge.className = 'pill-badge';
+    cHdr.appendChild(cBadge);
+    cHdr.appendChild(el('h2', 'font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:800;margin:6px 0;', 'Verified Trader Performance Certificates'));
+    certSec.appendChild(cHdr);
+
+    var wrap = el('div');
+    wrap.className = 'ff-cert-marquee-wrap';
+    var track = el('div');
+    track.className = 'ff-cert-track';
+
+    var certs = [
+      { trader: 'Aarav K.', pair: 'XAU/USD', pnl: '+$3,985.96', wr: '78.4% WR', lvl: 'LEVEL 5 WHALE' },
+      { trader: 'Zayd M. (UAE)', pair: 'XAU/USD • BTC', pnl: '+$2,410.50', wr: '81.2% WR', lvl: 'LEVEL 4 GOLD II' },
+      { trader: 'Rohan S.', pair: 'EUR/USD • GBP', pnl: '+$1,640.00', wr: '74.0% WR', lvl: 'LEVEL 4 GOLD II' },
+      { trader: 'Viper', pair: 'XAU/USD', pnl: '+$1,120.74', wr: '79.6% WR', lvl: 'LEVEL 3 GOLD I' },
+      { trader: 'Kabir D.', pair: 'BTC/USD', pnl: '+$890.25', wr: '71.5% WR', lvl: 'LEVEL 3 GOLD I' }
+    ];
+
+    // Duplicate list for seamless infinite marquee loop
+    certs.concat(certs).forEach(function(c) {
+      var card = el('div');
+      card.className = 'ff-cert-card';
+      var top = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;');
+      top.appendChild(el('span', 'font-size:0.65rem;font-weight:900;color:#ffd166;font-family:monospace;', '👑 ' + c.lvl));
+      top.appendChild(el('span', 'font-size:0.65rem;font-weight:800;color:#00f5a0;', '✓ VERIFIED'));
+      card.appendChild(top);
+
+      card.appendChild(el('div', 'font-size:1.55rem;font-weight:900;color:#00f5a0;font-family:monospace;margin:4px 0;', c.pnl));
+      card.appendChild(el('strong', 'display:block;font-size:0.9rem;color:#fff;', c.trader));
+      card.appendChild(el('small', 'color:#94a3b8;font-family:monospace;', c.pair + ' • ' + c.wr));
+      track.appendChild(card);
+    });
+
+    wrap.appendChild(track);
+    certSec.appendChild(wrap);
+    commSec.parentNode.insertBefore(certSec, commSec.nextSibling);
+  }
+})();
+</script>
 </body>
 </html>
