@@ -2319,197 +2319,7 @@ setTimeout(applyAll3DReels, 650);
   }
 })();
 </script>
-  <!-- === P2P FX TERMINAL: 3D AMBIENT FEATURE RENDERS + SUBSCRIPTION CONVERSION OVERLAY === -->
-<style id="p2p-3d-feature-renders-css">
-  .p2p-3d-render-card {
-    position: relative;
-    background: radial-gradient(circle at 50% 45%, rgba(16, 28, 48, 0.94) 0%, rgba(4, 7, 13, 0.99) 90%) !important;
-    border: 1.5px solid rgba(255, 183, 3, 0.42) !important;
-    border-radius: 24px !important;
-    padding: 18px !important;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.88), 0 0 38px rgba(0, 245, 160, 0.14) !important;
-    transform-style: preserve-3d;
-    transition: transform 0.22s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    overflow: hidden;
-  }
-  .p2p-3d-render-card:hover {
-    border-color: #00f5a0 !important;
-    box-shadow: 0 38px 95px rgba(0, 0, 0, 0.94), 0 0 48px rgba(0, 245, 160, 0.26) !important;
-  }
-  .p2p-3d-render-img {
-    width: 100%;
-    height: 265px;
-    object-fit: contain;
-    display: block;
-    margin: 4px auto;
-    pointer-events: none;
-    animation: p2p3dFloatSculpture 5s ease-in-out infinite;
-    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.85));
-  }
-  @keyframes p2p3dFloatSculpture {
-    0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-7px) scale(1.018); }
-  }
-  .p2p-3d-sub-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-    padding: 8px 12px;
-    background: rgba(5, 9, 16, 0.88);
-    border: 1px solid rgba(0, 245, 160, 0.32);
-    border-radius: 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.74rem;
-  }
-</style>
-
-<script id="p2p-3d-feature-renders-engine">
-(function mount3DAmbientFeatureRenders() {
-  function el(tag, css, text) {
-    var n = document.createElement(tag);
-    if (css) n.style.cssText = css;
-    if (text !== undefined) n.textContent = text;
-    return n;
-  }
-
-  // Convert dark obsidian background pixels into true alpha transparency so 3D renders float seamlessly
-  function loadTransparent3DRender(src, callback) {
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function() {
-      var cvs = document.createElement('canvas');
-      cvs.width = img.naturalWidth || 640;
-      cvs.height = img.naturalHeight || 400;
-      var ctx = cvs.getContext('2d');
-      ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
-      try {
-        var frame = ctx.getImageData(0, 0, cvs.width, cvs.height);
-        var d = frame.data;
-        for (var i = 0; i < d.length; i += 4) {
-          var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          if (lum < 14) d[i + 3] = 0;
-          else if (lum < 38) d[i + 3] = Math.round(((lum - 14) / 24) * 255);
-        }
-        ctx.putImageData(frame, 0, 0);
-        callback(cvs.toDataURL('image/png'));
-      } catch (e) {
-        callback(src);
-      }
-    };
-    img.onerror = function() { callback(src); };
-    img.src = src;
-  }
-
-  function inject3DRenderCard(frameEl, imgSrc, topTitle, topBadge, bottomStat, ctaText, ctaAction) {
-    if (!frameEl || frameEl.getAttribute('data-3d-render-done') === '1') return;
-    frameEl.setAttribute('data-3d-render-done', '1');
-    frameEl.className = 'p2p-3d-render-card';
-    while (frameEl.firstChild) frameEl.removeChild(frameEl.firstChild);
-
-    // Top HUD
-    var hdr = el('div', 'display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);font-family:monospace;font-size:0.75rem;');
-    hdr.appendChild(el('strong', 'color:#00f5a0;', '● ' + topTitle));
-    hdr.appendChild(el('span', 'color:#ffd166;font-weight:800;', topBadge));
-    frameEl.appendChild(hdr);
-
-    // 3D Render Image
-    var imgEl = el('img');
-    imgEl.className = 'p2p-3d-render-img';
-    imgEl.alt = topTitle;
-    imgEl.src = imgSrc;
-    frameEl.appendChild(imgEl);
-
-    loadTransparent3DRender(imgSrc, function(cleanUrl) {
-      imgEl.src = cleanUrl;
-    });
-
-    // Bottom Subscription Conversion Strip
-    var subBar = el('div');
-    subBar.className = 'p2p-3d-sub-bar';
-    subBar.appendChild(el('span', 'color:#cbd5e1;', bottomStat));
-
-    var ctaBtn = el('button', 'background:linear-gradient(135deg,#00f5a0,#00d9f5);color:#03110c;border:none;border-radius:8px;padding:5px 11px;font-weight:900;font-size:0.72rem;cursor:pointer;', ctaText);
-    ctaBtn.type = 'button';
-    ctaBtn.onclick = ctaAction;
-    subBar.appendChild(ctaBtn);
-
-    frameEl.appendChild(subBar);
-
-    // Interactive 3D Cursor Tilt
-    frameEl.addEventListener('mousemove', function(e) {
-      var r = frameEl.getBoundingClientRect();
-      var nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      var ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      frameEl.style.transform = 'perspective(1200px) rotateY(' + (nx * 7).toFixed(1) + 'deg) rotateX(' + (-ny * 6).toFixed(1) + 'deg) scale(1.015)';
-    });
-    frameEl.addEventListener('mouseleave', function() {
-      frameEl.style.transform = 'perspective(1200px) rotateY(0deg) rotateX(0deg)';
-    });
-  }
-
-  function applyAll3DFeatureRenders() {
-    var showcases = document.querySelectorAll('section.showcase');
-    showcases.forEach(function(sec) {
-      if (sec.id === 'p2pBullBearArenaSec') return; // Keeps 24k Gold Bull & Bear sculpture intact
-      var frame = sec.querySelector('.mockup-frame, .p2p-vid-frame, .p2p-3d-stage');
-      if (!frame) return;
-      var txt = (sec.textContent || '').toLowerCase();
-
-      if (txt.indexOf('bar replay') !== -1) {
-        inject3DRenderCard(
-          frame,
-          './feat-replay.png',
-          '3D BAR REPLAY ENGINE',
-          'INCLUDED IN ₹1 TRIAL',
-          'XAU/USD • 1m–1D Candle Replay',
-          'Try 3 Days for ₹1 →',
-          function() { var p = document.getElementById('pricing'); if (p) p.scrollIntoView({ behavior: 'smooth' }); }
-        );
-      } else if (txt.indexOf('journaling') !== -1) {
-        inject3DRenderCard(
-          frame,
-          './feat-journal.png',
-          '3D CLOUD TRADE JOURNAL',
-          'CTRL+V + VOICE AI',
-          'Multi-Account Sync + MAE/MFE',
-          'Start Free / ₹1 Pro →',
-          function() { if (typeof openJournalApp === 'function') openJournalApp(); }
-        );
-      } else if (txt.indexOf('p2p score') !== -1) {
-        inject3DRenderCard(
-          frame,
-          './feat-analytics.png',
-          '3D P2P SCORE & AI COACH',
-          'PROP 30% AUDITOR',
-          '250-Path Monte Carlo + What-If Sim',
-          'Unlock AI Coach →',
-          function() { var p = document.getElementById('pricing'); if (p) p.scrollIntoView({ behavior: 'smooth' }); }
-        );
-      } else if (txt.indexOf('pine script') !== -1) {
-        inject3DRenderCard(
-          frame,
-          './feat-pinescript.png',
-          'P2P FX STRATEGY v6 (3D)',
-          '₹1,499 / $19 LIFETIME',
-          'Liquidity Sweeps + Auto 1:4 R:R',
-          'Unlock Indicator →',
-          function() {
-            var m = document.getElementById('lpIndicatorModal');
-            if (m) m.showModal();
-          }
-        );
-      }
-    });
-  }
-
-  applyAll3DFeatureRenders();
-  setTimeout(applyAll3DFeatureRenders, 700);
-})();
-</script>
-  <!-- === P2P FX TERMINAL: SELF-CONTAINED 3D VIDEO STAGE ENGINE (ZERO PNG FILES NEEDED) === -->
+ <!-- === P2P FX TERMINAL: VERIFIED 3D LIVE CANVAS STAGE ENGINE (ZERO PNG FILES) === -->
 <style id="p2p-3d-live-canvas-css">
   .showcase { perspective: 1400px !important; }
   .p2p-3d-stage {
@@ -2598,7 +2408,7 @@ setTimeout(applyAll3DReels, 650);
   function drawReplay3D(ctx, W, H, t, prog) {
     ctx.clearRect(0, 0, W, H);
     draw3DFloor(ctx, W, H, t);
-    var prices =;
+    var prices = new Array(178, 165, 172, 154, 162, 140, 148, 126, 134, 112, 120, 98, 108, 86, 94, 74, 82, 62, 70, 52, 60, 44, 52, 38);
     var vis = Math.max(8, Math.floor(8 + prog * (prices.length - 8)));
 
     ctx.fillStyle = 'rgba(0, 245, 160, 0.12)'; ctx.strokeStyle = '#00f5a0'; ctx.lineWidth = 1.5;
@@ -2619,11 +2429,11 @@ setTimeout(applyAll3DReels, 650);
   function drawJournal3D(ctx, W, H, t, prog) {
     ctx.clearRect(0, 0, W, H);
     draw3DFloor(ctx, W, H, t);
-    var cards = [
+    var cards = new Array(
       { sym: 'XAUUSD LONG', pnl: '+$790.00', tag: '1:3.5 R:R • CTRL+V', win: true },
       { sym: 'BTCUSD LONG', pnl: '+$520.00', tag: 'ORDER BLOCK / FVG', win: true },
       { sym: 'EURUSD SHORT', pnl: '-$210.00', tag: 'TILT GUARD LOGGED', win: false }
-    ];
+    );
     cards.forEach(function(c, idx) {
       var ry = 20 + idx * 68 + Math.sin(t * 2.5 + idx) * 3;
       var active = Math.floor(prog * 3) === idx;
@@ -2664,7 +2474,7 @@ setTimeout(applyAll3DReels, 650);
       }
       ctx.closePath(); ctx.strokeStyle = 'rgba(0, 217, 245, 0.28)'; ctx.stroke();
     }
-    var vals = [0.9, 0.84, 0.92, 0.8, 0.95];
+    var vals = new Array(0.9, 0.84, 0.92, 0.8, 0.95);
     ctx.beginPath();
     for (var i = 0; i < 5; i++) {
       var pAng = -Math.PI / 2 + (i * 2 * Math.PI) / 5 + t * 0.25;
@@ -2697,7 +2507,7 @@ setTimeout(applyAll3DReels, 650);
     ctx.fillRect(275, 52, extW, 92); ctx.strokeRect(275, 52, extW, 92);
     ctx.fillStyle = '#00f5a0'; ctx.fillText('AUTO TP (1 : 4.2 R:R)', 285, 72);
 
-    var pSeq =;
+    var pSeq = new Array(170, 152, 162, 138, 148, 38, 118, 144, 112, 92, 72, 54);
     for (var i = 0; i < pSeq.length; i++) {
       var o = i === 0 ? 182 : pSeq[i - 1], c = pSeq[i];
       draw3DCandle(ctx, 26 + i * 26, o, c, Math.min(o, c) - 8, Math.max(o, c) + 8, 13, c <= o);
@@ -2715,7 +2525,7 @@ setTimeout(applyAll3DReels, 650);
 
     var hdr = el('div'); hdr.className = 'p2p-3d-hdr';
     var left = el('span'); left.className = 'p2p-3d-rec';
-    var dot = el('span'); dot.className = 'p2p-3d-dot';
+var dot = el('span'); dot.className = 'p2p-3d-dot';
 left.appendChild(dot); left.appendChild(el('span', '', titleTxt));
 hdr.appendChild(left); hdr.appendChild(el('span', 'color:#ffd166;font-weight:800;', badgeTxt));
 var cvs = el('canvas'); cvs.className = 'p2p-3d-cvs'; cvs.width = 560; cvs.height = 245;
