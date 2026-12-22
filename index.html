@@ -1242,5 +1242,285 @@ footer { border-top: 1px solid var(--border); padding: 60px 0 30px; background: 
   });
 })();
 </script>
+  <!-- === P2P FX TERMINAL: CINEMATIC 60FPS BULL & BEAR LIVE CANDLESTICK VIDEO STAGE === -->
+<style id="p2p-hero-video-stage-css">
+  .p2p-video-stage {
+    position: relative;
+    max-width: 960px;
+    margin: 34px auto 12px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #0d192b 0%, #04070d 85%);
+    border: 1.5px solid rgba(255, 183, 3, 0.45);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 45px rgba(0, 245, 160, 0.16);
+  }
+  .p2p-video-stage canvas {
+    width: 100%;
+    height: 360px;
+    display: block;
+  }
+  @media (max-width: 720px) {
+    .p2p-video-stage canvas { height: 260px; }
+  }
+  .p2p-video-hud-top {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 3;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+  }
+  .p2p-video-hud-bot {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 3;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    background: rgba(5, 8, 15, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 183, 3, 0.28);
+    border-radius: 10px;
+    padding: 7px 12px;
+  }
+</style>
+
+<script id="p2p-hero-video-stage-engine">
+(function initHeroVideoAnimation() {
+  var hero = document.querySelector('.hero');
+  var proofGrid = hero ? hero.querySelector('.proof-grid') : null;
+  if (!hero || !proofGrid || document.getElementById('p2pHeroVideoStage')) return;
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  // Build Cinematic Video Frame Container
+  var stage = el('div');
+  stage.id = 'p2pHeroVideoStage';
+  stage.className = 'p2p-video-stage';
+
+  var hudTop = el('div');
+  hudTop.className = 'p2p-video-hud-top';
+  var livePill = el('span', 'background:rgba(0,245,160,0.16);border:1px solid #00f5a0;color:#00f5a0;padding:4px 10px;border-radius:999px;font-weight:800;', '● LIVE MARKET ENGINE • XAU/USD');
+  var feedPill = el('span', 'background:rgba(255,183,3,0.16);border:1px solid #ffb703;color:#ffd166;padding:4px 10px;border-radius:999px;font-weight:800;', '⚡ BULLS vs BEARS ARENA');
+  hudTop.appendChild(livePill);
+  hudTop.appendChild(feedPill);
+
+  var cvs = el('canvas');
+  cvs.width = 960;
+  cvs.height = 360;
+
+  var hudBot = el('div');
+  hudBot.className = 'p2p-video-hud-bot';
+  var bLeft = el('span', 'color:#00f5a0;font-weight:800;', '🐂 BULL MOMENTUM: +68.4%');
+  var bMid = el('span', 'color:#ffd166;font-weight:900;', 'XAU/USD 3,542.80 ▲');
+  var bRight = el('span', 'color:#ff2e63;font-weight:800;', '🐻 BEAR LIQUIDITY: 31.6%');
+  hudBot.appendChild(bLeft);
+  hudBot.appendChild(bMid);
+  hudBot.appendChild(bRight);
+
+  stage.appendChild(hudTop);
+  stage.appendChild(cvs);
+  stage.appendChild(hudBot);
+  hero.insertBefore(stage, proofGrid);
+
+  var ctx = cvs.getContext('2d');
+  var W = cvs.width, H = cvs.height;
+
+  // Prepare Transparent 24k Gold Bull & Bear Sprite
+  var bullBearImg = null;
+  var rawImg = new Image();
+  rawImg.crossOrigin = 'anonymous';
+  rawImg.onload = function() {
+    var off = document.createElement('canvas');
+    off.width = rawImg.naturalWidth || 640;
+    off.height = rawImg.naturalHeight || 360;
+    var oCtx = off.getContext('2d');
+    oCtx.drawImage(rawImg, 0, 0, off.width, off.height);
+    try {
+      var imgData = oCtx.getImageData(0, 0, off.width, off.height);
+      var d = imgData.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (lum < 18) d[i + 3] = 0;
+        else if (lum < 48) d[i + 3] = Math.round(((lum - 18) / 30) * 255);
+      }
+      oCtx.putImageData(imgData, 0, 0);
+      bullBearImg = off;
+    } catch (e) {
+      bullBearImg = rawImg;
+    }
+  };
+  rawImg.src = './gold-bull-bear.png';
+
+  // Generate Scrolling Live Candlesticks
+  var candles = [];
+  var curPrice = 185;
+  for (var i = 0; i < 42; i++) {
+    var open = curPrice;
+    var delta = (Math.random() - 0.47) * 26;
+    var close = Math.max(75, Math.min(275, open + delta));
+    var high = Math.min(295, Math.max(open, close) + 6 + Math.random() * 14);
+    var low = Math.max(55, Math.min(open, close) - 6 - Math.random() * 14);
+    candles.push({ o: open, c: close, h: high, l: low });
+    curPrice = close;
+  }
+
+  // Floating Golden Ember & Emerald Liquidity Particles
+  var particles = [];
+  for (var p = 0; p < 38; p++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1 + Math.random() * 2.2,
+      vx: -0.35 - Math.random() * 0.5,
+      vy: -0.25 - Math.random() * 0.45,
+      gold: Math.random() > 0.45
+    });
+  }
+
+  var scrollOffset = 0;
+  var tickCounter = 0;
+
+  function renderVideoLoop(now) {
+    var t = now * 0.001;
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Deep Institutional Grid & Ambient Glow
+    ctx.strokeStyle = 'rgba(0, 245, 160, 0.06)';
+    ctx.lineWidth = 1;
+    for (var gx = 0; gx < W; gx += 48) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (var gy = 0; gy < H; gy += 48) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+
+    var centerGlow = ctx.createRadialGradient(W * 0.5, H * 0.52, 20, W * 0.5, H * 0.52, 340);
+    centerGlow.addColorStop(0, 'rgba(255, 183, 3, 0.16)');
+    centerGlow.addColorStop(0.55, 'rgba(0, 245, 160, 0.08)');
+    centerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = centerGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Smoothly Scrolling & Live-Pulsing Candlesticks
+    var slotW = 26;
+    scrollOffset += 0.45;
+    if (scrollOffset >= slotW) {
+      scrollOffset -= slotW;
+      candles.shift();
+      var prev = candles[candles.length - 1];
+      var o = prev.c;
+      var c = Math.max(75, Math.min(275, o + (Math.random() - 0.47) * 28));
+      var h = Math.min(295, Math.max(o, c) + 6 + Math.random() * 14);
+      var l = Math.max(55, Math.min(o, c) - 6 - Math.random() * 14);
+      candles.push({ o: o, c: c, h: h, l: l });
+
+      tickCounter++;
+      if (tickCounter % 3 === 0) {
+        var spot = (3530 + (c - 150) * 0.18).toFixed(2);
+        var isUp = c >= o;
+        bMid.textContent = 'XAU/USD ' + spot + (isUp ? ' ▲' : ' ▼');
+        bMid.style.color = isUp ? '#00f5a0' : '#ff2e63';
+      }
+    }
+
+    // Live breathing wiggle on the newest right-hand candle
+    var activeBar = candles[candles.length - 1];
+    var pulseClose = activeBar.c + Math.sin(t * 6.5) * 6;
+
+    for (var i = 0; i < candles.length; i++) {
+      var bar = candles[i];
+      var isLast = (i === candles.length - 1);
+      var cVal = isLast ? pulseClose : bar.c;
+      var hVal = isLast ? Math.max(bar.h, cVal + 4) : bar.h;
+      var lVal = isLast ? Math.min(bar.l, cVal - 4) : bar.l;
+      var x = i * slotW - scrollOffset;
+      var isBull = cVal >= bar.o;
+
+      var yHigh = H - hVal;
+      var yLow = H - lVal;
+      var yOpen = H - bar.o;
+      var yClose = H - cVal;
+
+      ctx.strokeStyle = isBull ? 'rgba(0, 245, 160, 0.55)' : 'rgba(255, 46, 99, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 8, yHigh);
+      ctx.lineTo(x + 8, yLow);
+      ctx.stroke();
+
+      ctx.fillStyle = isBull ? 'rgba(0, 245, 160, 0.42)' : 'rgba(255, 46, 99, 0.42)';
+      var topY = Math.min(yOpen, yClose);
+      var bodyH = Math.max(4, Math.abs(yClose - yOpen));
+      ctx.fillRect(x + 2, topY, 12, bodyH);
+    }
+
+    // 3. Glowing EMA Trend Wave Across Candles
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 217, 245, 0.65)';
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = '#00d9f5';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    for (var k = 0; k < candles.length; k++) {
+      var kx = k * slotW - scrollOffset + 8;
+      var ky = H - ((candles[k].o + candles[k].c) * 0.5);
+      if (k === 0) ctx.moveTo(kx, ky);
+      else ctx.lineTo(kx, ky);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Floating Gold & Emerald Energy Particles
+    for (var j = 0; j < particles.length; j++) {
+      var pt = particles[j];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      if (pt.x < 0) pt.x = W;
+      if (pt.y < 0) pt.y = H;
+      ctx.fillStyle = pt.gold ? 'rgba(255, 209, 102, 0.55)' : 'rgba(0, 245, 160, 0.5)';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Centerpiece 24k Gold Bull & Bear Sculpture with Subtle Kinetic Charge Motion
+    if (bullBearImg) {
+      var hoverY = Math.sin(t * 2.4) * 5;
+      var breatheScale = 1 + Math.sin(t * 1.8) * 0.015;
+      var drawW = 540 * breatheScale;
+      var drawH = 290 * breatheScale;
+      var drawX = (W - drawW) / 2;
+      var drawY = (H - drawH) / 2 + hoverY - 4;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 12;
+      ctx.drawImage(bullBearImg, drawX, drawY, drawW, drawH);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(renderVideoLoop);
+  }
+
+  requestAnimationFrame(renderVideoLoop);
+})();
+</script>
 </body>
 </html>
