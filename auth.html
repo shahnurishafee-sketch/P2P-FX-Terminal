@@ -14,7 +14,13 @@
   <title>Sign In — P2P FX Terminal</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#00e699">
-  <script src="https://jsdelivr.net"></script>
+    <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'https://' + 'cdn.jsdelivr' + '.net/npm/@supabase/supabase-js@2';
+      document.head.appendChild(s);
+    })();
+    </script>
   <script>
     (function() {
       var l = document.createElement('link');
