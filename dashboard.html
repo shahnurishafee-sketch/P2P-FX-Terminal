@@ -3229,11 +3229,18 @@ if (!rawSess && !isPublicView) {
     try { renderAll(); } catch (e) { console.error(e); }
   }
 
-    function logout() {
-    sessionStorage.removeItem('p2p_fx_session');
-    localStorage.removeItem('p2p_fx_session');
-    window.location.href = 'auth.html';
-  }
+        function logout() {
+      sessionStorage.removeItem('p2p_fx_session');
+      try {
+        localStorage.removeItem('p2p_fx_session');
+        Object.keys(localStorage).forEach(function(k) {
+          if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') !== -1) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (e) {}
+      window.location.replace('./auth.html?logout=1');
+    }
 
   var trades = JSON.parse(localStorage.getItem('p2p_fx_terminal_trades') || '[]');
   var ideas = JSON.parse(localStorage.getItem('p2p_fx_ideas') || '[{"user":"Shafee (Admin)","text":"XAUUSD LONG — Holding London VWAP support."}]');
@@ -3845,11 +3852,6 @@ renderAll();
       document.getElementById('tvCalBox').appendChild(s);
     }
 
-  }
-
-  function logout() {
-    localStorage.removeItem('p2p_fx_session');
-    window.location.href = 'auth.html';
   }
     async function loadLiveFxNews() {
     var b = document.getElementById('econBody');
