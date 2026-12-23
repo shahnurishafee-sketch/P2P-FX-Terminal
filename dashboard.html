@@ -3229,10 +3229,11 @@ if (!rawSess && !isPublicView) {
     try { renderAll(); } catch (e) { console.error(e); }
   }
 
-            function logout() {
+      function logout() {
       sessionStorage.setItem('p2p_just_logged_out', '1');
       sessionStorage.removeItem('p2p_fx_session');
       try {
+        localStorage.setItem('p2p_logged_out_lock', '1');
         localStorage.removeItem('p2p_fx_session');
         Object.keys(localStorage).forEach(function(k) {
           if (k.indexOf('sb-') === 0) localStorage.removeItem(k);
