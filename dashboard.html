@@ -10070,10 +10070,18 @@ function handleUpiPayClick() {
   window.logout = function() {
     try {
       sessionStorage.clear();
+      sessionStorage.setItem('p2p_just_logged_out', '1');
+      localStorage.setItem('p2p_logged_out_lock', '1');
       localStorage.removeItem('p2p_fx_session');
+      Object.keys(localStorage).forEach(function(k) {
+        if (k.indexOf('sb-') === 0 || k.indexOf('supabase') !== -1) {
+          localStorage.removeItem(k);
+        }
+      });
     } catch (e) {}
-    window.location.replace('auth.html');
+    window.location.replace('./auth.html?logout=1');
   };
+
 
   var em = '';
   try {
