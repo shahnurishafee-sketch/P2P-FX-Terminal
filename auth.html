@@ -586,7 +586,6 @@
     }
 
     async function sendSmsOtpNow() {
-      clearLogoutLock();
       var cc = document.getElementById('countryCode').value;
       var rawNum = document.getElementById('userPhone').value.replace(/\D/g, '');
       if (rawNum.length < 7) {
@@ -625,7 +624,6 @@
     }
     // 3. EMAIL OTP SEND
     async function sendEmailOtpNow() {
-      clearLogoutLock();
       var inp = document.getElementById('userEmail').value.trim().toLowerCase();
       if (inp) activeEmail = inp;
       if (!activeEmail || activeEmail.indexOf('@') === -1) {
@@ -808,7 +806,6 @@
 
     // 6. PASSWORD LOGIN
     async function loginWithPassword() {
-      clearLogoutLock();
       var email = document.getElementById('loginEmail').value.trim().toLowerCase();
       var pass = document.getElementById('loginPass').value;
       if (!email || email.indexOf('@') === -1 || !pass) {
