@@ -444,6 +444,7 @@
     }
     // 1. DIRECT GOOGLE ACCOUNT SIGN-IN
     async function signInWithGoogle() {
+      clearLogoutLock();
       var btn = document.getElementById('googleSignInBtn');
       var client = getSbClient();
       if (!client) {
@@ -517,12 +518,22 @@
       }
     }
 
-            (function waitForSupabaseAndListen() {
-      var isLogout = window.location.search.indexOf('logout=1') !== -1 || sessionStorage.getItem('p2p_just_logged_out') === '1';
-      if (isLogout) {
+                function clearLogoutLock() {
+      try {
         sessionStorage.removeItem('p2p_just_logged_out');
-        sessionStorage.removeItem('p2p_fx_session');
+        localStorage.removeItem('p2p_logged_out_lock');
+      } catch (e) {}
+    }
+
+    (function waitForSupabaseAndListen() {
+      var isLogout = window.location.search.indexOf('logout=1') !== -1 ||
+                     sessionStorage.getItem('p2p_just_logged_out') === '1' ||
+                     localStorage.getItem('p2p_logged_out_lock') === '1';
+
+      if (isLogout) {
         try {
+          localStorage.setItem('p2p_logged_out_lock', '1');
+          sessionStorage.removeItem('p2p_fx_session');
           localStorage.removeItem('p2p_fx_session');
           Object.keys(localStorage).forEach(function(k) {
             if (k.indexOf('sb-') === 0) localStorage.removeItem(k);
@@ -537,17 +548,19 @@
       }
 
       if (isLogout) {
-        client.auth.signOut().catch(function() {});
+        client.auth.signOut({ scope: 'local' }).catch(function() {});
         try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
         return;
       }
 
       client.auth.onAuthStateChange(function(event, session) {
-        if (isLogout) return;
+        if (localStorage.getItem('p2p_logged_out_lock') === '1') return;
         if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session && session.user && session.user.email) {
           syncGoogleOAuthSession(session);
         }
       });
+    })();
+
     })();
     
     // 2. MOBILE SMS OTP WITH WEB-OTP AUTO-FETCH
@@ -573,6 +586,7 @@
     }
 
     async function sendSmsOtpNow() {
+      clearLogoutLock();
       var cc = document.getElementById('countryCode').value;
       var rawNum = document.getElementById('userPhone').value.replace(/\D/g, '');
       if (rawNum.length < 7) {
@@ -611,6 +625,7 @@
     }
     // 3. EMAIL OTP SEND
     async function sendEmailOtpNow() {
+      clearLogoutLock();
       var inp = document.getElementById('userEmail').value.trim().toLowerCase();
       if (inp) activeEmail = inp;
       if (!activeEmail || activeEmail.indexOf('@') === -1) {
@@ -793,6 +808,7 @@
 
     // 6. PASSWORD LOGIN
     async function loginWithPassword() {
+      clearLogoutLock();
       var email = document.getElementById('loginEmail').value.trim().toLowerCase();
       var pass = document.getElementById('loginPass').value;
       if (!email || email.indexOf('@') === -1 || !pass) {
