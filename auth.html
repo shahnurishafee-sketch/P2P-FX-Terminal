@@ -4,7 +4,7 @@
   <script>
     (function() {
       var existing = sessionStorage.getItem('p2p_fx_session') || localStorage.getItem('p2p_fx_session');
-      if (existing && existing.indexOf('@') !== -1) {
+      if (existing && (existing.indexOf('@') !== -1 || existing.indexOf('phone') !== -1)) {
         window.location.replace('./dashboard.html');
       }
     })();
@@ -14,6 +14,7 @@
   <title>Sign In — P2P FX Terminal</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#00e699">
+  <script src="https://jsdelivr.net"></script>
   <script>
     (function() {
       var l = document.createElement('link');
@@ -28,97 +29,112 @@
     }
   </script>
   <style>
-    :root { --bg: #03060a; --border: rgba(255, 255, 255, 0.11); --text: #f8fafc; --muted: #94a3b8; --green: #00e699; --cyan: #38bdf8; --red: #ff3b6b; }
+    :root { --bg: #05080f; --border: rgba(255, 183, 3, 0.28); --text: #f8fafc; --muted: #94a3b8; --green: #00f5a0; --cyan: #00d9f5; --red: #ff2e63; --gold: #ffb703; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 22% 18%, rgba(0, 230, 153, 0.2), transparent 48%),
-        radial-gradient(circle at 80% 82%, rgba(56, 189, 248, 0.16), transparent 52%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        radial-gradient(circle at 22% 18%, rgba(0, 245, 160, 0.2), transparent 48%),
+        radial-gradient(circle at 80% 82%, rgba(255, 183, 3, 0.18), transparent 52%),
+        linear-gradient(rgba(255, 183, 3, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 160, 0.03) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
       color: var(--text);
       min-height: 100vh;
       display: grid;
       grid-template-columns: 1fr 1.05fr;
       -webkit-font-smoothing: antialiased;
+      -webkit-user-select: none;
+      user-select: none;
     }
+    input, select { -webkit-user-select: text; user-select: text; }
     @media (max-width: 880px) { body { grid-template-columns: 1fr; } .right-box { display: none !important; } }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .left-box { padding: 32px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+    .left-box { padding: 28px 20px; display: flex; flex-direction: column; justify-content: space-between; }
     .logo { font-weight: 800; font-size: 1.12rem; display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; }
-    .badge { background: linear-gradient(135deg, #00e699 0%, #38bdf8 100%); color: #02120c; padding: 4px 8px; border-radius: 7px; font-weight: 900; font-size: 0.78rem; box-shadow: 0 0 22px rgba(0, 230, 153, 0.45); }
+    .badge { background: linear-gradient(135deg, #00f5a0 0%, #38bdf8 100%); color: #02120c; padding: 4px 8px; border-radius: 7px; font-weight: 900; font-size: 0.78rem; box-shadow: 0 0 22px rgba(0, 245, 160, 0.45); }
     .form-wrap {
-      max-width: 440px; width: 100%; margin: auto;
-      background: linear-gradient(165deg, rgba(18, 28, 42, 0.92) 0%, rgba(8, 13, 20, 0.98) 100%);
+      max-width: 455px; width: 100%; margin: auto;
+      background: linear-gradient(165deg, rgba(16, 25, 44, 0.95) 0%, rgba(8, 13, 24, 0.99) 100%);
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 24px; padding: 34px 30px;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 230, 153, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 183, 3, 0.45);
+      border-radius: 24px; padding: 28px 26px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 183, 3, 0.14);
       position: relative; overflow: hidden;
     }
     .form-wrap::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-      background: linear-gradient(90deg, #00e699, #38bdf8, #ff3b6b);
+      background: linear-gradient(90deg, #ffb703, #00f5a0, #00d9f5);
     }
+    .google-btn {
+      width: 100%; padding: 12px 16px; border-radius: 12px;
+      background: #ffffff; color: #0f172a; border: none;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .google-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255, 255, 255, 0.2); }
+    .divider {
+      display: flex; align-items: center; gap: 10px; margin: 16px 0;
+      color: var(--muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.12); }
     .auth-tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: rgba(4, 8, 14, 0.85); border: 1px solid var(--border);
-      padding: 4px; border-radius: 12px; margin-bottom: 20px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;
+      background: rgba(4, 8, 14, 0.9); border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px; border-radius: 12px; margin-bottom: 18px;
     }
     .auth-tab {
       background: transparent; border: none; color: var(--muted);
-      padding: 9px; border-radius: 9px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: all 0.2s;
+      padding: 8px 4px; border-radius: 9px; font-weight: 700; font-size: 0.76rem; cursor: pointer; transition: all 0.2s;
     }
     .auth-tab.active {
-      background: linear-gradient(135deg, rgba(0, 230, 153, 0.2), rgba(56, 189, 248, 0.18));
-      color: var(--green); border: 1px solid rgba(0, 230, 153, 0.35);
+      background: linear-gradient(135deg, rgba(0, 245, 160, 0.22), rgba(255, 183, 3, 0.18));
+      color: var(--green); border: 1px solid rgba(0, 245, 160, 0.4);
     }
-    .form-wrap h2 { font-size: 1.5rem; font-weight: 800; margin: 0 0 6px; }
-    label { font-size: 0.82rem; font-weight: 700; color: #cbd5e1; }
-    input {
-      width: 100%; background: rgba(4, 8, 14, 0.95); border: 1px solid rgba(255, 255, 255, 0.13);
-      color: #fff; padding: 13px 15px; border-radius: 12px; margin: 7px 0 16px; font-size: 0.95rem;
+    .form-wrap h2 { font-size: 1.38rem; font-weight: 800; margin: 0 0 6px; }
+    label { font-size: 0.8rem; font-weight: 700; color: #cbd5e1; display: block; }
+    input, select {
+      width: 100%; background: rgba(4, 8, 14, 0.95); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff; padding: 12px 14px; border-radius: 12px; margin: 6px 0 14px; font-size: 0.94rem;
       font-family: inherit; transition: all 0.2s ease;
     }
-    input:focus { outline: none; border-color: #00e699; box-shadow: 0 0 0 4px rgba(0, 230, 153, 0.18); }
+    input:focus, select:focus { outline: none; border-color: #00f5a0; box-shadow: 0 0 0 3px rgba(0, 245, 160, 0.18); }
+    .phone-row { display: grid; grid-template-columns: 108px 1fr; gap: 8px; }
     .btn {
-      width: 100%; padding: 13px; border-radius: 12px; border: none;
-      background: linear-gradient(135deg, #00e699 0%, #0ea5e9 100%);
-      color: #02120c; font-weight: 800; cursor: pointer; font-size: 0.96rem;
-      box-shadow: 0 8px 28px rgba(0, 230, 153, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      width: 100%; padding: 13px; border-radius: 12px;
+      background: linear-gradient(180deg, #ffd166 0%, #ffb703 55%, #f59e0b 100%);
+      color: #090d16; border: 1px solid #fffbeb; font-weight: 800; cursor: pointer; font-size: 0.94rem;
+      box-shadow: 0 8px 28px rgba(255, 183, 3, 0.42);
       transition: all 0.2s ease;
     }
-    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0, 230, 153, 0.55); }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255, 183, 3, 0.6); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-link {
       background: transparent; border: none; color: var(--cyan); font-weight: 700;
-      font-size: 0.82rem; cursor: pointer; padding: 6px 0; text-decoration: underline;
+      font-size: 0.8rem; cursor: pointer; padding: 6px 0; text-decoration: underline;
     }
-    .msg { padding: 11px 13px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 14px; display: none; line-height: 1.45; }
-    .msg.err { display: block; background: rgba(255, 59, 107, 0.15); border: 1px solid var(--red); color: #fda4af; }
-    .msg.ok { display: block; background: rgba(0, 230, 153, 0.15); border: 1px solid var(--green); color: #6ee7b7; }
+    .msg { padding: 10px 12px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 14px; display: none; line-height: 1.45; }
+    .msg.err { display: block; background: rgba(255, 46, 99, 0.15); border: 1px solid var(--red); color: #fda4af; }
+    .msg.ok { display: block; background: rgba(0, 245, 160, 0.15); border: 1px solid var(--green); color: #6ee7b7; }
     .step { display: none; }
     .step.active { display: block; }
     .right-box {
-      margin: 24px; border-radius: 26px; padding: 48px;
+      margin: 24px; border-radius: 26px; padding: 44px;
       background:
-        radial-gradient(circle at 82% 15%, rgba(0, 230, 153, 0.24), transparent 55%),
-        radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.18), transparent 55%),
-        linear-gradient(160deg, #0e1826 0%, #050910 100%);
-      border: 1px solid rgba(0, 230, 153, 0.3);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        radial-gradient(circle at 82% 15%, rgba(255, 183, 3, 0.24), transparent 55%),
+        radial-gradient(circle at 18% 85%, rgba(0, 245, 160, 0.18), transparent 55%),
+        linear-gradient(160deg, #10192c 0%, #060a14 100%);
+      border: 1.5px solid rgba(255, 183, 3, 0.4);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
       display: flex; flex-direction: column; justify-content: center;
     }
-    .right-box h1 { font-size: 2.35rem; font-weight: 800; line-height: 1.15; margin: 14px 0; }
-    .perk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
-    .perk-card {
-      background: rgba(5, 9, 14, 0.78); border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 14px; padding: 14px;
-    }
+    .right-box h1 { font-size: 2.3rem; font-weight: 800; line-height: 1.15; margin: 12px 0; }
+    .perk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .perk-card { background: rgba(5, 9, 14, 0.78); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 14px; padding: 14px; }
     .perk-card strong { display: block; font-size: 0.9rem; color: var(--green); margin-bottom: 3px; }
     .perk-card span { font-size: 0.78rem; color: var(--muted); }
   </style>
@@ -170,13 +186,24 @@
       function drawPolyProgress(pts, t) {
         if (t <= 0 || pts.length < 2) return;
         var lens = [], total = 0;
-        for (var i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(d); total += d; }
+        for (var i = 1; i < pts.length; i++) {
+          var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          lens.push(d);
+          total += d;
+        }
         var target = total * Math.min(1, t);
-        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
         var acc = 0;
         for (var j = 0; j < lens.length; j++) {
-          if (acc + lens[j] <= target) { ctx.lineTo(pts[j + 1][0], pts[j + 1][1]); acc += lens[j]; }
-          else { var rem = (target - acc) / (lens[j] || 1); ctx.lineTo(pts[j][0] + (pts[j + 1][0] - pts[j][0]) * rem, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * rem); break; }
+          if (acc + lens[j] <= target) {
+            ctx.lineTo(pts[j + 1][0], pts[j + 1][1]);
+            acc += lens[j];
+          } else {
+            var rem = (target - acc) / (lens[j] || 1);
+            ctx.lineTo(pts[j][0] + (pts[j + 1][0] - pts[j][0]) * rem, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * rem);
+            break;
+          }
         }
         ctx.stroke();
       }
@@ -191,7 +218,9 @@
         var silverGrad = ctx.createLinearGradient(50, 50, 230, 170);
         silverGrad.addColorStop(0, '#ffffff'); silverGrad.addColorStop(0.5, '#dce6e2'); silverGrad.addColorStop(1, '#ffffff');
         ctx.save(); ctx.strokeStyle = silverGrad; ctx.lineWidth = 15; ctx.lineCap = 'square';
-        drawPolyProgress(p1Pts, (el - 40) / 420); drawPolyProgress(twoPts, (el - 360) / 460); drawPolyProgress(p2Pts, (el - 700) / 420);
+        drawPolyProgress(p1Pts, (el - 40) / 420);
+        drawPolyProgress(twoPts, (el - 360) / 460);
+        drawPolyProgress(p2Pts, (el - 700) / 420);
         ctx.restore();
         var aProg = Math.min(1, Math.max(0, (el - 1020) / 480));
         if (aProg > 0) {
@@ -206,53 +235,98 @@
       requestAnimationFrame(renderFrame);
     })();
   </script>
+
   <div class="left-box">
     <a href="index.html" class="logo"><span class="badge">P2PFXT</span> P2P <span style="color:var(--green);">FX</span> <span style="color:var(--red);">Terminal</span></a>
 
     <div class="form-wrap">
+      <div style="background:linear-gradient(135deg, rgba(245,158,11,0.14), rgba(0,245,160,0.1)); border:1px solid rgba(245,158,11,0.45); border-radius:12px; padding:9px 12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <strong style="font-size:0.76rem; color:#fbbf24; display:block;">🛡️ PLAYER SPAWN: LEVEL 0 CADET</strong>
+          <small style="color:var(--muted); font-size:0.7rem;">Hit <strong>$100 Profit</strong> to reach Level 1 &amp; unlock Perk Cards</small>
+        </div>
+        <span class="mono" style="background:rgba(0,245,160,0.16); color:#00f5a0; padding:4px 8px; border-radius:6px; font-size:0.72rem; font-weight:800;">+100 XP</span>
+      </div>
+
+      <button type="button" id="googleSignInBtn" class="google-btn" onclick="signInWithGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="divider">OR SIGN IN WITH</div>
+
       <div class="auth-tabs">
-        <button type="button" id="tabOtpMode" class="auth-tab active" onclick="setAuthMode('otp')">⚡ Email OTP (New / Fast)</button>
-        <button type="button" id="tabPassMode" class="auth-tab" onclick="setAuthMode('pass')">🔑 Password Sign In</button>
+        <button type="button" id="tabPhoneMode" class="auth-tab active" onclick="setAuthMode('phone')">📱 Mobile SMS</button>
+        <button type="button" id="tabOtpMode" class="auth-tab" onclick="setAuthMode('otp')">✉️ Email OTP</button>
+        <button type="button" id="tabPassMode" class="auth-tab" onclick="setAuthMode('pass')">🔑 Password</button>
       </div>
 
       <div id="statusBox" class="msg"></div>
+      <div id="stepPhone" class="step active">
+        <h2>Mobile Number Sign In</h2>
+        <p style="color:var(--muted); font-size:0.84rem; margin-bottom:12px;">Enter your mobile number. Your phone will <strong>automatically fetch &amp; verify</strong> the SMS code.</p>
+        <label>Mobile Number</label>
+        <div class="phone-row">
+          <select id="countryCode">
+            <option value="+971">🇦🇪 +971</option>
+            <option value="+91">🇮🇳 +91</option>
+            <option value="+966">🇸🇦 +966</option>
+            <option value="+974">🇶🇦 +974</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+1">🇺🇸 +1</option>
+          </select>
+          <input type="tel" id="userPhone" placeholder="50 123 4567" autocomplete="tel-national" onkeydown="if(event.key==='Enter'){event.preventDefault();sendSmsOtpNow();}">
+        </div>
+        <button type="button" id="sendSmsBtn" class="btn" onclick="sendSmsOtpNow()">Send Auto-Verify SMS OTP →</button>
+      </div>
 
-      <div id="stepEmail" class="step active">
-        <h2>Access Your Terminal</h2>
-        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">Enter your email to sign in or create a <strong>100% Free</strong> account via 6-digit OTP.</p>
+      <div id="stepEmail" class="step">
+        <h2>Email OTP Sign In</h2>
+        <p style="color:var(--muted); font-size:0.84rem; margin-bottom:12px;">Paste your 6-digit email code—it will <strong>verify automatically</strong> and open your dashboard.</p>
         <label>Email address</label>
-        <input type="email" id="userEmail" placeholder="you@example.com" onkeyup="if(event.key==='Enter') sendOtpNow()">
-        <button type="button" id="sendOtpBtn" class="btn" onclick="sendOtpNow()">Continue with Email OTP →</button>
+        <input type="email" id="userEmail" placeholder="you@example.com" autocomplete="email" onkeydown="if(event.key==='Enter'){event.preventDefault();sendEmailOtpNow();}">
+        <button type="button" id="sendOtpBtn" class="btn" onclick="sendEmailOtpNow()">Send Email OTP →</button>
       </div>
 
       <div id="stepPasswordLogin" class="step">
         <h2>Welcome Back, Trader</h2>
-        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">Sign in directly with your registered email and password.</p>
+        <p style="color:var(--muted); font-size:0.84rem; margin-bottom:12px;">Sign in directly with your registered email and password.</p>
         <label>Email address</label>
-        <input type="email" id="loginEmail" placeholder="you@example.com">
+        <input type="email" id="loginEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('loginPass').focus();}">
         <label>Password</label>
-        <input type="password" id="loginPass" placeholder="Enter your password" onkeyup="if(event.key==='Enter') loginWithPassword()">
+        <input type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter'){event.preventDefault();loginWithPassword();}">
         <button type="button" id="passLoginBtn" class="btn" onclick="loginWithPassword()">Sign In to Terminal →</button>
       </div>
 
       <div id="stepOtp" class="step">
-        <h2>Verify your email</h2>
-        <p style="color:var(--muted); font-size:0.88rem;">Enter the 6-digit OTP sent to <strong id="displayEmail" style="color:#fff;"></strong></p>
-        <input type="text" id="otpInput" maxlength="6" placeholder="000000" onkeyup="if(event.key==='Enter') verifyOtpNow()" style="text-align:center; letter-spacing:8px; font-size:1.35rem; font-weight:800; font-family:'JetBrains Mono',monospace;">
-        <button type="button" id="verifyOtpBtn" class="btn" onclick="verifyOtpNow()">Verify OTP →</button>
+        <h2>Auto-Verifying Code</h2>
+        <p style="color:var(--muted); font-size:0.84rem;">Sent to <strong id="displayTarget" style="color:#fff;"></strong>. <span id="autoListenHint" style="color:var(--green);">Listening for SMS / paste...</span></p>
+        <input type="text" id="otpInput" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000"
+          onpaste="handleOtpAutoPaste(event, this)"
+          oninput="handleOtpAutoInput(this)"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();verifyOtpNow();}"
+          style="text-align:center; letter-spacing:8px; font-size:1.35rem; font-weight:800; font-family:'JetBrains Mono',monospace;">
+        <button type="button" id="verifyOtpBtn" class="btn" onclick="verifyOtpNow()">Verify &amp; Continue →</button>
         <div style="display:flex; justify-content:space-between; margin-top:10px;">
-          <button type="button" class="btn-link" onclick="switchStep('stepEmail')">← Change Email</button>
-          <button type="button" class="btn-link" onclick="sendOtpNow()">Resend OTP</button>
+          <button type="button" class="btn-link" onclick="goBackFromOtp()">← Change Number / Email</button>
+          <button type="button" class="btn-link" onclick="resendActiveOtp()">Resend Code</button>
         </div>
       </div>
 
       <div id="stepCreds" class="step">
-        <h2>Create your credentials</h2>
-        <p style="color:var(--muted); font-size:0.88rem;">Set your trader handle and password to launch your free cloud terminal.</p>
+        <h2>Complete Your Profile</h2>
+        <p style="color:var(--muted); font-size:0.84rem;">Set your trader handle to launch your free cloud terminal.</p>
         <label>Trader Name</label>
-        <input type="text" id="traderName" placeholder="e.g. Shafee Trader">
-        <label>Create Password</label>
-        <input type="password" id="traderPass" placeholder="Minimum 6 characters" onkeyup="if(event.key==='Enter') saveCredsNow()">
+        <input type="text" id="traderName" placeholder="e.g. Shafee Trader" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCredsNow();}">
+        <label id="emailOptionalLabel" style="display:none;">Email Address (for cloud sync)</label>
+        <input type="email" id="traderEmailLink" style="display:none;" placeholder="you@example.com (Optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCredsNow();}">
+        <label>Create Password (Optional)</label>
+        <input type="password" id="traderPass" placeholder="Minimum 6 characters" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCredsNow();}">
         <button type="button" id="saveCredsBtn" class="btn" onclick="saveCredsNow()">Launch Free Dashboard →</button>
       </div>
 
@@ -268,13 +342,17 @@
   <div class="right-box">
     <span class="mono" style="color:var(--green); font-size:0.76rem; font-weight:800; letter-spacing:0.1em;">● INSTITUTIONAL TRADING TERMINAL</span>
     <h1>Track every trade. <span style="color:var(--green);">Master the markets.</span></h1>
-    <p style="color:var(--muted); font-size:0.96rem; line-height:1.6;">All-in-one cloud trading journal, free TradingView-style Bar Replay, $1,000,000 live demo desk, and Prop Firm 30% consistency protection.</p>
+    <p style="color:var(--muted); font-size:0.95rem; line-height:1.6;">Sign in in 1 tap with Google, auto-fetch SMS OTP on mobile, or paste your email code for instant hands-free entry.</p>
+
+    <div style="display:flex; justify-content:center; align-items:center; margin:14px 0 4px;">
+      <img src="./gold-bull-bear.png" alt="P2P FX Market Bull and Bear" style="width:100%; max-width:360px; height:175px; object-fit:contain; pointer-events:none;">
+    </div>
 
     <div class="perk-grid">
-      <div class="perk-card"><strong>✂️ Free Bar Replay</strong><span>Backtest XAUUSD, Forex & Crypto candles at $0 cost</span></div>
-      <div class="perk-card"><strong>📸 Ctrl+V & Voice</strong><span>Instant chart paste & Voice-to-Text trade notes</span></div>
-      <div class="perk-card"><strong>🏆 Prop Guardian</strong><span>30% rule auditor & 250-path Monte Carlo sim</span></div>
-      <div class="perk-card"><strong>📱 Web + Mobile App</strong><span>Real-time cloud sync across PC, Android & iOS</span></div>
+      <div class="perk-card" style="border-color:rgba(245,158,11,0.45);"><strong>⚡ $100 = Level 1</strong><span>Unlock Profit Pioneer Card &amp; +10% Discipline XP</span></div>
+      <div class="perk-card" style="border-color:rgba(168,85,247,0.45);"><strong>🎯 Collectible Perk Cards</strong><span>Earn Rare, Epic &amp; Legendary Trader Badges</span></div>
+      <div class="perk-card"><strong>✂️ Free Bar Replay</strong><span>Backtest XAUUSD, Forex &amp; Crypto candles at $0 cost</span></div>
+      <div class="perk-card"><strong>🏆 Prop Guardian</strong><span>30% rule auditor &amp; 250-path Monte Carlo sim</span></div>
     </div>
   </div>
   <script>
@@ -284,9 +362,14 @@
 
     const SB_URL = "https://" + "dpmducnzghdcpmaakvqg.supabase.co";
     const SB_KEY = "sb_publishable_d-asdP5WwvFFoAPnT3jI3w_SaXwGkWB";
+    const sbClient = window.supabase.createClient(SB_URL, SB_KEY);
 
-    let generatedOtp = "";
+    let generatedEmailOtp = "";
+    let activeChannel = "phone";
     let activeEmail = "";
+    let activePhone = "";
+    let isVerifyingNow = false;
+    let webOtpAbortCtrl = null;
 
     function showStatus(text, type) {
       const box = document.getElementById('statusBox');
@@ -296,67 +379,175 @@
 
     function setAuthMode(mode) {
       document.getElementById('statusBox').className = 'msg';
+      document.getElementById('tabPhoneMode').className = mode === 'phone' ? 'auth-tab active' : 'auth-tab';
       document.getElementById('tabOtpMode').className = mode === 'otp' ? 'auth-tab active' : 'auth-tab';
       document.getElementById('tabPassMode').className = mode === 'pass' ? 'auth-tab active' : 'auth-tab';
-      switchStep(mode === 'otp' ? 'stepEmail' : 'stepPasswordLogin');
+      if (mode === 'phone') switchStep('stepPhone');
+      else if (mode === 'otp') switchStep('stepEmail');
+      else switchStep('stepPasswordLogin');
     }
 
     function switchStep(id) {
       document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+      const activeStep = document.getElementById(id);
+      activeStep.classList.add('active');
+      const firstInput = activeStep.querySelector('input');
+      if (firstInput) setTimeout(() => firstInput.focus(), 40);
+      if (id !== 'stepOtp' && webOtpAbortCtrl) {
+        webOtpAbortCtrl.abort();
+        webOtpAbortCtrl = null;
+      }
+    }
+
+    function goBackFromOtp() {
+      switchStep(activeChannel === 'phone' ? 'stepPhone' : 'stepEmail');
+    }
+
+    function resendActiveOtp() {
+      if (activeChannel === 'phone') sendSmsOtpNow();
+      else sendEmailOtpNow();
     }
 
     function saveSessionAndGo(userObj) {
       const payload = JSON.stringify({
-        email: userObj.email,
-        name: userObj.name,
+        email: userObj.email || "",
+        phone: userObj.phone || "",
+        name: userObj.name || "Trader",
+        avatar: userObj.avatar_url || userObj.avatar || "",
         createdAt: userObj.created_at || userObj.createdAt || new Date().toISOString()
       });
       sessionStorage.setItem('p2p_fx_session', payload);
       try { localStorage.setItem('p2p_fx_session', payload); } catch (e) {}
-      window.location.href = "dashboard.html";
+      window.location.replace("./dashboard.html");
     }
 
-    async function loginWithPassword() {
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('loginPass').value;
-      if (!email || !email.includes('@') || !pass) {
-        showStatus("Enter your registered email and password.", "err");
+    async function signInWithGoogle() {
+      const btn = document.getElementById('googleSignInBtn');
+      btn.disabled = true;
+      showStatus("Redirecting to Google Sign-In...", "ok");
+
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sbClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: redirectTo }
+        });
+        if (error) throw error;
+      } catch (err) {
+        btn.disabled = false;
+        showStatus("Google Sign-In error: " + err.message, "err");
+      }
+    }
+
+    async function syncGoogleOAuthSession(session) {
+      if (!session || !session.user) return;
+      const gUser = session.user;
+      const email = (gUser.email || "").trim().toLowerCase();
+      if (!email) return;
+
+      const meta = gUser.user_metadata || {};
+      const fullName = meta.full_name || meta.name || email.split('@')[0] || "Trader";
+      const avatarUrl = meta.avatar_url || meta.picture || "";
+
+      showStatus("Google account verified! Opening your terminal...", "ok");
+
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/users?email=eq.${encodeURIComponent(email)}&select=email,name,avatar_url,created_at`, {
+          headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}`, "Accept": "application/json" }
+        });
+        const rows = res.ok ? await res.json() : [];
+
+        if (Array.isArray(rows) && rows.length > 0) {
+          saveSessionAndGo({
+            email: rows[0].email,
+            name: rows[0].name || fullName,
+            avatar_url: rows[0].avatar_url || avatarUrl,
+            created_at: rows[0].created_at
+          });
+        } else {
+          const newProfile = {
+            email: email,
+            name: fullName,
+            avatar_url: avatarUrl,
+            password: "google_oauth_user",
+            created_at: new Date().toISOString()
+          };
+          await fetch(`${SB_URL}/rest/v1/users?on_conflict=email`, {
+            method: "POST",
+            headers: {
+              "apikey": SB_KEY,
+              "Authorization": `Bearer ${SB_KEY}`,
+              "Content-Type": "application/json",
+              "Prefer": "resolution=merge-duplicates"
+            },
+            body: JSON.stringify(newProfile)
+          });
+          saveSessionAndGo(newProfile);
+        }
+      } catch (e) {
+        saveSessionAndGo({ email: email, name: fullName, avatar_url: avatarUrl });
+      }
+    }
+
+    sbClient.auth.onAuthStateChange(function(event, session) {
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session && session.user && session.user.email) {
+        syncGoogleOAuthSession(session);
+      }
+    });
+
+    function startWebOtpAutoReader() {
+      if (!('OTPCredential' in window) || !navigator.credentials) return;
+      if (webOtpAbortCtrl) webOtpAbortCtrl.abort();
+      webOtpAbortCtrl = new AbortController();
+
+      navigator.credentials.get({
+        otp: { transport: ['sms'] },
+        signal: webOtpAbortCtrl.signal
+      }).then(function(otpObj) {
+        if (otpObj && otpObj.code) {
+          const digits = String(otpObj.code).replace(/\D/g, '').slice(0, 6);
+          const inp = document.getElementById('otpInput');
+          if (inp && digits.length === 6) {
+            inp.value = digits;
+            showStatus("SMS code fetched automatically! Verifying...", "ok");
+            verifyOtpNow();
+          }
+        }
+      }).catch(function() {});
+    }
+
+    async function sendSmsOtpNow() {
+      const cc = document.getElementById('countryCode').value;
+      const rawNum = document.getElementById('userPhone').value.replace(/\D/g, '');
+      if (rawNum.length < 7) {
+        showStatus("Please enter a valid mobile number.", "err");
         return;
       }
 
-      const btn = document.getElementById('passLoginBtn');
+      activeChannel = "phone";
+      activePhone = cc + rawNum;
+      const btn = document.getElementById('sendSmsBtn');
       btn.disabled = true;
-      btn.textContent = "Signing in...";
+      btn.textContent = "Sending SMS OTP...";
 
       try {
-        const cleanUrl = SB_URL.replace(/\/+$/, "");
-        const res = await fetch(`${cleanUrl}/rest/v1/users?email=eq.${encodeURIComponent(email)}&select=email,name,password,created_at`, {
-          headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}`, "Accept": "application/json" }
-        });
-        if (!res.ok) throw new Error(await res.text());
-        const rows = await res.json();
+        const { error } = await sbClient.auth.signInWithOtp({ phone: activePhone });
+        if (error) throw error;
 
-        if (!Array.isArray(rows) || rows.length === 0) {
-          showStatus("Account not found. Use the Email OTP tab to create your free account.", "err");
-          return;
-        }
-        if (rows[0].password !== pass) {
-          showStatus("Incorrect password. Try again or sign in via Email OTP.", "err");
-          return;
-        }
-
-        showStatus("Welcome back! Opening your terminal...", "ok");
-        saveSessionAndGo(rows[0]);
+        document.getElementById('displayTarget').textContent = activePhone;
+        document.getElementById('autoListenHint').textContent = "Auto-reading incoming SMS...";
+        document.getElementById('otpInput').value = "";
+        showStatus("SMS code sent to " + activePhone + ". Waiting for automatic SMS fetch...", "ok");
+        switchStep('stepOtp');
+        startWebOtpAutoReader();
       } catch (err) {
-        showStatus("Login error: " + err.message, "err");
+        showStatus("SMS Error: " + err.message, "err");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Sign In to Terminal →";
+        btn.textContent = "Send Auto-Verify SMS OTP →";
       }
     }
-
-    async function sendOtpNow() {
+    async function sendEmailOtpNow() {
       const inp = document.getElementById('userEmail').value.trim().toLowerCase();
       if (inp) activeEmail = inp;
       if (!activeEmail || !activeEmail.includes('@')) {
@@ -364,11 +555,13 @@
         return;
       }
 
+      activeChannel = "email";
       const btn = document.getElementById('sendOtpBtn');
-      generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
       const expiryTime = new Date(Date.now() + 15 * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-      if (btn) { btn.disabled = true; btn.textContent = "Sending OTP..."; }
+      btn.disabled = true;
+      btn.textContent = "Sending Email OTP...";
 
       try {
         const apiUrl = ["https://", "api.", "emailjs.com", "/api/v1.0/email/send"].join("");
@@ -379,70 +572,130 @@
             service_id: EMAILJS_SERVICE_ID,
             template_id: EMAILJS_TEMPLATE_ID,
             user_id: EMAILJS_PUBLIC_KEY,
-            template_params: { email: activeEmail, otp_code: generatedOtp, time: expiryTime }
+            template_params: { email: activeEmail, otp_code: generatedEmailOtp, time: expiryTime }
           })
         });
         if (!res.ok) throw new Error(await res.text());
-        document.getElementById('displayEmail').textContent = activeEmail;
-        showStatus("OTP sent! Check your inbox (and spam folder).", "ok");
+
+        document.getElementById('displayTarget').textContent = activeEmail;
+        document.getElementById('autoListenHint').textContent = "Paste code to auto-verify...";
+        document.getElementById('otpInput').value = "";
+        showStatus("OTP sent to " + activeEmail + "! Paste the 6-digit code to auto-continue.", "ok");
         switchStep('stepOtp');
       } catch (err) {
         showStatus("Error: " + err.message, "err");
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "Continue with Email OTP →"; }
+        btn.disabled = false;
+        btn.textContent = "Send Email OTP →";
+      }
+    }
+
+    function handleOtpAutoPaste(e, inp) {
+      const pasted = (e.clipboardData || window.clipboardData).getData('text') || "";
+      const digits = pasted.replace(/\D/g, '').slice(0, 6);
+      if (digits.length === 6) {
+        e.preventDefault();
+        inp.value = digits;
+        verifyOtpNow();
+      }
+    }
+
+    function handleOtpAutoInput(inp) {
+      const clean = inp.value.replace(/\D/g, '').slice(0, 6);
+      if (inp.value !== clean) inp.value = clean;
+      if (clean.length === 6 && !isVerifyingNow) {
+        verifyOtpNow();
       }
     }
 
     async function verifyOtpNow() {
-      if (document.getElementById('otpInput').value.trim() !== generatedOtp) {
-        showStatus("Invalid OTP. Please check your email and try again.", "err");
+      if (isVerifyingNow) return;
+      const code = document.getElementById('otpInput').value.replace(/\D/g, '').trim();
+      if (code.length !== 6) {
+        showStatus("Please enter the full 6-digit code.", "err");
         return;
       }
 
+      isVerifyingNow = true;
       const btn = document.getElementById('verifyOtpBtn');
       btn.disabled = true;
-      btn.textContent = "Checking account...";
-      const cleanUrl = SB_URL.replace(/\/+$/, "");
+      btn.textContent = "Verifying...";
 
       try {
-        const res = await fetch(`${cleanUrl}/rest/v1/users?email=eq.${encodeURIComponent(activeEmail)}&select=email,name,created_at`, {
-          method: "GET",
-          headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}`, "Accept": "application/json" }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-        const rows = await res.json();
+        if (activeChannel === "phone") {
+          const { error } = await sbClient.auth.verifyOtp({
+            phone: activePhone,
+            token: code,
+            type: 'sms'
+          });
+          if (error) throw error;
 
-        if (Array.isArray(rows) && rows.length > 0) {
-          showStatus("Welcome back! Loading your terminal...", "ok");
-          saveSessionAndGo(rows[0]);
+          const res = await fetch(`${SB_URL}/rest/v1/users?phone=eq.${encodeURIComponent(activePhone)}&select=email,name,phone,avatar_url,created_at`, {
+            headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}`, "Accept": "application/json" }
+          });
+          const rows = res.ok ? await res.json() : [];
+
+          if (Array.isArray(rows) && rows.length > 0) {
+            showStatus("Mobile verified! Launching your terminal...", "ok");
+            saveSessionAndGo(rows[0]);
+          } else {
+            showStatus("Mobile verified! Enter your trader name to finish setup.", "ok");
+            document.getElementById('emailOptionalLabel').style.display = 'block';
+            document.getElementById('traderEmailLink').style.display = 'block';
+            switchStep('stepCreds');
+          }
         } else {
-          showStatus("Email verified! Create your credentials below.", "ok");
-          switchStep('stepCreds');
+          if (code !== generatedEmailOtp) {
+            throw new Error("Invalid OTP code. Please check your email and try again.");
+          }
+
+          const res = await fetch(`${SB_URL}/rest/v1/users?email=eq.${encodeURIComponent(activeEmail)}&select=email,name,avatar_url,created_at`, {
+            headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}`, "Accept": "application/json" }
+          });
+          const rows = res.ok ? await res.json() : [];
+
+          if (Array.isArray(rows) && rows.length > 0) {
+            showStatus("Welcome back! Loading your terminal...", "ok");
+            saveSessionAndGo(rows[0]);
+          } else {
+            showStatus("Email verified! Create your trader profile below.", "ok");
+            document.getElementById('emailOptionalLabel').style.display = 'none';
+            document.getElementById('traderEmailLink').style.display = 'none';
+            switchStep('stepCreds');
+          }
         }
       } catch (err) {
-        showStatus("Connection error: " + err.message, "err");
+        showStatus(err.message, "err");
       } finally {
+        isVerifyingNow = false;
         btn.disabled = false;
-        btn.textContent = "Verify OTP →";
+        btn.textContent = "Verify & Continue →";
       }
     }
 
     async function saveCredsNow() {
       const name = document.getElementById('traderName').value.trim();
+      const linkedEmail = document.getElementById('traderEmailLink').value.trim().toLowerCase();
       const password = document.getElementById('traderPass').value;
-      if (!name || password.length < 6) {
-        showStatus("Enter a name and password (minimum 6 characters).", "err");
+
+      if (!name) {
+        showStatus("Please enter your Trader Name.", "err");
         return;
       }
 
+      const finalEmail = activeChannel === "email"
+        ? activeEmail
+        : (linkedEmail && linkedEmail.includes('@') ? linkedEmail : activePhone.replace('+', '') + "@p2pfx.com");
+
       const btn = document.getElementById('saveCredsBtn');
       btn.disabled = true;
-      btn.textContent = "Saving account...";
+      btn.textContent = "Launching Terminal...";
 
       const newUser = {
-        email: activeEmail,
+        email: finalEmail,
+        phone: activePhone || null,
         name: name,
-        password: password,
+        password: password || "otp_verified_user",
         created_at: new Date().toISOString()
       };
 
@@ -466,409 +719,82 @@
         btn.textContent = "Launch Free Dashboard →";
       }
     }
-  </script>
-  <!-- === P2P FX TERMINAL: SOURCE & DEVTOOLS COPY DETERRENT === -->
-<style>
-  body {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-  }
-  input, textarea, select, code {
-    -webkit-user-select: text;
-    -moz-user-select: text;
-    -ms-user-select: text;
-    user-select: text;
-  }
-</style>
-<script id="p2p-anti-copy-guard">
-(function initAntiCopyGuard() {
-  // 1. Block Right-Click Context Menu (except inside inputs/textareas)
-  document.addEventListener('contextmenu', function(e) {
-    var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-      e.preventDefault();
-    }
-  });
 
-  // 2. Block View-Source (Ctrl+U), Save Page (Ctrl+S), and DevTools Shortcuts (F12, Ctrl+Shift+I/J/C)
-  document.addEventListener('keydown', function(e) {
-    var key = (e.key || '').toUpperCase();
-    if (
-      key === 'F12' ||
-      (e.ctrlKey && e.shiftKey && (key === 'I' || key === 'J' || key === 'C')) ||
-      (e.ctrlKey && (key === 'U' || key === 'S')) ||
-      (e.metaKey && e.altKey && (key === 'I' || key === 'J' || key === 'U'))
-    ) {
-      e.preventDefault();
-      return false;
-    }
-  });
-})();
-</script>
-  <!-- === PART 1: P2P FX TERMINAL GAMIFIED RPG ENGINE (DASHBOARD.HTML) === -->
-<style id="p2p-gamified-rpg-css">
-  .rpg-hud-card {
-    background: linear-gradient(135deg, rgba(16, 28, 42, 0.96) 0%, rgba(8, 14, 22, 0.99) 100%) !important;
-    border: 1px solid rgba(0, 230, 153, 0.45) !important;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-    position: relative;
-    overflow: hidden;
-  }
-  .rpg-hud-card::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, #00e699, #38bdf8, #a855f7, #f59e0b);
-  }
-  .rpg-lvl-badge {
-    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-    color: #090d16;
-    font-weight: 900;
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    letter-spacing: 0.05em;
-    box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .rpg-xp-track {
-    height: 12px;
-    background: rgba(4, 8, 14, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-    overflow: hidden;
-    margin: 10px 0 6px;
-  }
-  .rpg-xp-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #00e699 0%, #38bdf8 55%, #a855f7 100%);
-    box-shadow: 0 0 14px rgba(0, 230, 153, 0.65);
-    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .rpg-perk-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .rpg-perk-card {
-    background: rgba(5, 9, 15, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 14px;
-    padding: 12px;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-  }
-  .rpg-perk-card.unlocked {
-    border-color: rgba(0, 230, 153, 0.55);
-    background: linear-gradient(160deg, rgba(0, 230, 153, 0.11), rgba(6, 11, 18, 0.96));
-    box-shadow: 0 6px 20px rgba(0, 230, 153, 0.14);
-  }
-  .rpg-perk-card.unlocked:hover {
-    transform: translateY(-3px);
-  }
-  .rpg-perk-card.locked {
-    opacity: 0.52;
-    filter: grayscale(0.75);
-  }
-  .rpg-rarity {
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 2px 7px;
-    border-radius: 5px;
-    display: inline-block;
-  }
-  .rar-common { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
-  .rar-rare { background: rgba(0, 230, 153, 0.16); color: #00e699; }
-  .rar-epic { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
-  .rar-legendary { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
-</style>
-
-<script id="p2p-gamified-rpg-engine">
-(function initTraderRpgSystem() {
-  var LEVELS = [
-    { lvl: 0, minProfit: 0,    title: 'Novice Cadet',             perk: 'Basic Terminal Access',    rarity: 'STARTER',   rarCls: 'rar-common',    icon: '🛡️', desc: 'Hit $100 Net Profit to reach Level 1.' },
-    { lvl: 1, minProfit: 100,  title: 'Level 1 • Profit Pioneer', perk: 'First $100 Milestone Card',rarity: 'COMMON',    rarCls: 'rar-common',    icon: '⚡', desc: 'Achieved $100+ profit! +10% Bonus XP on disciplined trades.' },
-    { lvl: 2, minProfit: 300,  title: 'Level 2 • Chart Sniper',   perk: 'Sniper Execution Badge',   rarity: 'RARE',      rarCls: 'rar-rare',      icon: '🎯', desc: 'Unlocked at $300+ profit. Unlocks Sniper Profile Aura.' },
-    { lvl: 3, minProfit: 750,  title: 'Level 3 • Prop Tactician', perk: '2x Discipline XP Boost',   rarity: 'RARE',      rarCls: 'rar-rare',      icon: '⚔️', desc: 'Unlocked at $750+ profit. Double XP for zero-FOMO days.' },
-    { lvl: 4, minProfit: 1500, title: 'Level 4 • Liquidity Hunter',perk: 'Golden Podium Frame',     rarity: 'EPIC',      rarCls: 'rar-epic',      icon: '🔥', desc: 'Unlocked at $1,500+ profit. Elite glow on Community Ranks.' },
-    { lvl: 5, minProfit: 3000, title: 'Level 5 • Market Whale',   perk: 'Institutional Master Card',rarity: 'LEGENDARY', rarCls: 'rar-legendary', icon: '👑', desc: 'Unlocked at $3,000+ profit. Maximum Trader Prestige.' }
-  ];
-
-  var profCard = document.querySelector('.sidebar .prof-card');
-  if (profCard && !document.getElementById('sbRpgLevelPill')) {
-    var sbPill = document.createElement('div');
-    sbPill.id = 'sbRpgLevelPill';
-    sbPill.style.cssText = 'margin-top:4px; font-size:0.66rem; font-weight:800; color:#fbbf24;';
-    sbPill.textContent = '🛡️ LVL 0 • 0 XP';
-    var infoDiv = profCard.querySelector('div:nth-child(2)');
-    if (infoDiv) infoDiv.appendChild(sbPill);
-  }
-
-  var dashView = document.getElementById('v-dashboard');
-  if (dashView && !document.getElementById('p2pRpgHudCard')) {
-    var hud = document.createElement('div');
-    hud.id = 'p2pRpgHudCard';
-    hud.className = 'card rpg-hud-card';
-    hud.innerHTML =
-      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
-        '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
-          '<span id="rpgLevelBadge" class="rpg-lvl-badge">🛡️ LEVEL 0</span>' +
-          '<strong id="rpgRankTitle" style="font-size:1.05rem;">Novice Cadet</strong>' +
-        '</div>' +
-        '<div style="display:flex; align-items:center; gap:10px;">' +
-          '<span id="rpgTotalXpTag" class="tag-g mono" style="font-size:0.8rem;">0 XP</span>' +
-          '<small id="rpgNextGoalTxt" style="color:var(--muted); font-weight:700;">Next: $100 Profit for Level 1</small>' +
-        '</div>' +
-      '</div>' +
-      '<div class="rpg-xp-track"><div id="rpgXpFillBar" class="rpg-xp-fill"></div></div>' +
-      '<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);">' +
-        '<span id="rpgProfitProgress">Net Profit Milestone: $0.00 / $100.00</span>' +
-        '<span id="rpgPerkCount">0 / 5 Perk Cards Unlocked</span>' +
-      '</div>' +
-      '<div id="rpgPerkCardsGrid" class="rpg-perk-grid"></div>';
-
-    dashView.insertBefore(hud, dashView.firstChild);
-  }
-
-  window.renderTraderRpgHud = function() {
-    var list = (typeof trades !== 'undefined' && Array.isArray(trades))
-      ? trades.filter(function(t) { return !t.open; })
-      : [];
-
-    var netPnl = 0;
-    var bonusXp = 0;
-    for (var i = 0; i < list.length; i++) {
-      var p = parseFloat(list[i].pnl) || 0;
-      netPnl += p;
-      bonusXp += 25;
-      var emo = String(list[i].emo || '').toLowerCase();
-      if (emo === 'disciplined' || emo === 'confident') bonusXp += 35;
-    }
-
-    var profitXp = Math.max(0, Math.round(netPnl * 10));
-    var totalXp = profitXp + bonusXp;
-
-    var curTier = LEVELS[0];
-    var nextTier = LEVELS[1];
-    for (var l = LEVELS.length - 1; l >= 0; l--) {
-      if (netPnl >= LEVELS[l].minProfit) {
-        curTier = LEVELS[l];
-        nextTier = LEVELS[l + 1] || null;
-        break;
-      }
-    }
-
-    var lastCelebrated = parseInt(localStorage.getItem('p2p_fx_rpg_lvl') || '0', 10);
-    if (curTier.lvl > lastCelebrated) {
-      localStorage.setItem('p2p_fx_rpg_lvl', String(curTier.lvl));
-      setTimeout(function() {
-        alert('🎉 LEVEL UP! You reached ' + curTier.title + ' and unlocked the "' + curTier.perk + '" XP Card!');
-      }, 300);
-    }
-
-    var pct = 100;
-    var nextTxt = 'MAX LEVEL ACHIEVED 👑';
-    var progTxt = 'Net Profit: +$' + Math.max(0, netPnl).toFixed(2) + ' (Max Tier)';
-    if (nextTier) {
-      var span = Math.max(1, nextTier.minProfit - curTier.minProfit);
-      var gained = Math.max(0, netPnl - curTier.minProfit);
-      pct = Math.max(4, Math.min(100, (gained / span) * 100));
-      var rem = Math.max(0, nextTier.minProfit - netPnl).toFixed(2);
-      nextTxt = '$' + rem + ' more profit to Level ' + nextTier.lvl;
-      progTxt = 'Profit Milestone: $' + Math.max(0, netPnl).toFixed(2) + ' / $' + nextTier.minProfit.toFixed(2);
-    }
-
-    if (document.getElementById('rpgLevelBadge')) document.getElementById('rpgLevelBadge').textContent = curTier.icon + ' LEVEL ' + curTier.lvl;
-    if (document.getElementById('rpgRankTitle')) document.getElementById('rpgRankTitle').textContent = curTier.title.replace(/^Level \d+ • /, '');
-    if (document.getElementById('rpgTotalXpTag')) document.getElementById('rpgTotalXpTag').textContent = totalXp.toLocaleString() + ' XP';
-    if (document.getElementById('rpgNextGoalTxt')) document.getElementById('rpgNextGoalTxt').textContent = nextTxt;
-    if (document.getElementById('rpgXpFillBar')) document.getElementById('rpgXpFillBar').style.width = pct + '%';
-    if (document.getElementById('rpgProfitProgress')) document.getElementById('rpgProfitProgress').textContent = progTxt;
-    if (document.getElementById('sbRpgLevelPill')) document.getElementById('sbRpgLevelPill').textContent = curTier.icon + ' LVL ' + curTier.lvl + ' • ' + totalXp.toLocaleString() + ' XP';
-
-    var grid = document.getElementById('rpgPerkCardsGrid');
-    if (grid) {
-      var perkTiers = LEVELS.slice(1);
-      var unlockedCount = perkTiers.filter(function(t) { return netPnl >= t.minProfit; }).length;
-      if (document.getElementById('rpgPerkCount')) {
-        document.getElementById('rpgPerkCount').textContent = unlockedCount + ' / ' + perkTiers.length + ' Perk Cards Unlocked';
+    async function loginWithPassword() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      if (!email || !email.includes('@') || !pass) {
+        showStatus("Enter your registered email and password.", "err");
+        return;
       }
 
-      grid.innerHTML = perkTiers.map(function(t) {
-        var isUnlocked = netPnl >= t.minProfit;
-        var badgeCol = isUnlocked ? 'var(--green)' : 'var(--muted)';
-        var statusTxt = isUnlocked ? '✓ UNLOCKED' : ('🔒 $' + t.minProfit + ' GOAL');
-        return '<div class="rpg-perk-card ' + (isUnlocked ? 'unlocked' : 'locked') + '">' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
-            '<span class="rpg-rarity ' + t.rarCls + '">' + t.rarity + ' • LVL ' + t.lvl + '</span>' +
-            '<small style="font-weight:800; font-size:0.68rem; color:' + badgeCol + ';">' + statusTxt + '</small>' +
-          '</div>' +
-'' + t.icon + ' ' + t.perk + '' +
-'' + t.desc + '' +
-'';
-}).join('');
-}
-};
-var prevRenderAllRpg = window.renderAll;
-window.renderAll = function() {
-if (typeof prevRenderAllRpg === 'function') prevRenderAllRpg();
-renderTraderRpgHud();
-};
-renderTraderRpgHud();
-setTimeout(renderTraderRpgHud, 500);
-})();
-</script>
-  <!-- === PART 3: P2P FX TERMINAL GAMIFIED AUTH OVERLAY (AUTH.HTML) === -->
-<script id="p2p-auth-gamified-spawn">
-(function enhanceAuthWithRpgSpawn() {
-  var formWrap = document.querySelector('.form-wrap');
-  if (formWrap && !document.getElementById('authRpgSpawnBanner')) {
-    var banner = document.createElement('div');
-    banner.id = 'authRpgSpawnBanner';
-    banner.style.cssText = 'background:linear-gradient(135deg, rgba(245,158,11,0.14), rgba(0,230,153,0.1)); border:1px solid rgba(245,158,11,0.45); border-radius:12px; padding:10px 12px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:8px;';
-    banner.innerHTML =
-      '<div>' +
-        '<strong style="font-size:0.78rem; color:#fbbf24; display:block;">🛡️ PLAYER SPAWN: LEVEL 0 CADET</strong>' +
-        '<small style="color:var(--muted); font-size:0.72rem;">Hit <strong>$100 Profit</strong> to reach Level 1 &amp; unlock Perk Cards</small>' +
-      '</div>' +
-      '<span class="mono" style="background:rgba(0,230,153,0.16); color:#00e699; padding:4px 8px; border-radius:6px; font-size:0.72rem; font-weight:800;">+100 XP</span>';
-    formWrap.insertBefore(banner, formWrap.firstChild);
-  }
-
-  var perkGrid = document.querySelector('.right-box .perk-grid');
-  if (perkGrid) {
-    perkGrid.innerHTML =
-      '<div class="perk-card" style="border-color:rgba(245,158,11,0.45);"><strong>⚡ $100 = Level 1</strong><span>Unlock Profit Pioneer Card &amp; +10% Discipline XP</span></div>' +
-      '<div class="perk-card" style="border-color:rgba(168,85,247,0.45);"><strong>🎯 Collectible Perk Cards</strong><span>Earn Rare, Epic &amp; Legendary Trader Badges</span></div>' +
-      '<div class="perk-card"><strong>✂️ Free Bar Replay</strong><span>Backtest XAUUSD, Forex &amp; Crypto candles at $0 cost</span></div>' +
-      '<div class="perk-card"><strong>🏆 Prop Guardian</strong><span>30% rule auditor &amp; 250-path Monte Carlo sim</span></div>';
-  }
-})();
-</script>
-  <!-- === P2P FX TERMINAL: ROYALE ARENA AUTH THEME === -->
-<style id="p2p-royale-auth-theme">
-  :root {
-    --bg: #05080f !important;
-    --border: rgba(255, 183, 3, 0.28) !important;
-    --green: #00f5a0 !important;
-    --cyan: #00d9f5 !important;
-    --red: #ff2e63 !important;
-  }
-  body {
-    background-color: #05080f !important;
-    background-image:
-      radial-gradient(circle at 22% 18%, rgba(0, 245, 160, 0.2), transparent 48%),
-      radial-gradient(circle at 80% 82%, rgba(255, 183, 3, 0.18), transparent 52%),
-      linear-gradient(rgba(255, 183, 3, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 245, 160, 0.03) 1px, transparent 1px) !important;
-  }
-  .form-wrap {
-    background: linear-gradient(165deg, rgba(16, 25, 44, 0.94) 0%, rgba(8, 13, 24, 0.98) 100%) !important;
-    border: 1.5px solid rgba(255, 183, 3, 0.45) !important;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 183, 3, 0.14) !important;
-  }
-  .form-wrap::before {
-    background: linear-gradient(90deg, #ffb703, #00f5a0, #00d9f5) !important;
-  }
-  .btn {
-    background: linear-gradient(180deg, #ffd166 0%, #ffb703 55%, #f59e0b 100%) !important;
-    color: #090d16 !important;
-    border: 1px solid #fffbeb !important;
-    box-shadow: 0 8px 28px rgba(255, 183, 3, 0.42) !important;
-  }
-  .right-box {
-    background:
-      radial-gradient(circle at 82% 15%, rgba(255, 183, 3, 0.24), transparent 55%),
-      radial-gradient(circle at 18% 85%, rgba(0, 245, 160, 0.18), transparent 55%),
-      linear-gradient(160deg, #10192c 0%, #060a14 100%) !important;
-    border: 1.5px solid rgba(255, 183, 3, 0.4) !important;
-  }
-</style>
-  <!-- === P2P FX TERMINAL: SEAMLESS 24K GOLD BULL & BEAR AUTH SHOWCASE === -->
-<script id="p2p-auth-gold-bull-bear">
-(function mountAuthGoldBullBear() {
-  var rightBox = document.querySelector('.right-box');
-  if (!rightBox || document.getElementById('authGoldBullBearStage')) return;
-
-  var stage = document.createElement('div');
-  stage.id = 'authGoldBullBearStage';
-  stage.style.cssText = 'display:flex; justify-content:center; align-items:center; margin:14px 0 4px; position:relative; overflow:hidden;';
-  stage.innerHTML =
-    '<img src="./gold-bull-bear.png" alt="P2P FX Market Bull and Bear" ' +
-      'style="width:100%; max-width:360px; height:175px; object-fit:contain; pointer-events:none; ' +
-      'mix-blend-mode:lighten; ' +
-      '-webkit-mask-image:radial-gradient(ellipse 88% 85% at 50% 50%, #000 60%, transparent 98%); ' +
-      'mask-image:radial-gradient(ellipse 88% 85% at 50% 50%, #000 60%, transparent 98%);">';
-
-  var perkGrid = rightBox.querySelector('.perk-grid');
-  if (perkGrid) {
-    rightBox.insertBefore(stage, perkGrid);
-  } else {
-    rightBox.appendChild(stage);
-  }
-})();
-</script>
-  <!-- === P2P FX TERMINAL: TRUE TRANSPARENT ALPHA CUTOUT FOR 24K GOLD BULL & BEAR === -->
-<script id="p2p-transparent-bull-bear-universal">
-(function makeGoldBullBearTrulyTransparent() {
-  var rawSrc = './gold-bull-bear.png';
-
-  function createTransparentCutout(callback) {
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function() {
-      var cvs = document.createElement('canvas');
-      cvs.width = img.naturalWidth || 640;
-      cvs.height = img.naturalHeight || 360;
-      var ctx = cvs.getContext('2d');
-      ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+      const btn = document.getElementById('passLoginBtn');
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
 
       try {
-        var frame = ctx.getImageData(0, 0, cvs.width, cvs.height);
-        var d = frame.data;
-        for (var i = 0; i < d.length; i += 4) {
-          var r = d[i], g = d[i + 1], b = d[i + 2];
-          var lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          if (lum < 18) {
-            d[i + 3] = 0;
-          } else if (lum < 48) {
-            d[i + 3] = Math.round(((lum - 18) / 30) * 255);
-          }
-        }
-        ctx.putImageData(frame, 0, 0);
-        callback(cvs.toDataURL('image/png'));
-      } catch (e) {
-        callback(rawSrc);
-      }
-    };
-    img.src = rawSrc;
-  }
+        const res = await fetch(`${SB_URL}/rest/v1/users?email=eq.${encodeURIComponent(email)}&select=email,name,password,avatar_url,created_at`, {
+          headers: { "apikey": SB_KEY, "Authorization": `Bearer ${SB_KEY}`, "Accept": "application/json" }
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const rows = await res.json();
 
-  createTransparentCutout(function(cleanPngUrl) {
-    function applyCutout() {
-      var imgs = document.querySelectorAll('img[alt="P2P FX Market Bull and Bear"], img[src*="gold-bull-bear.png"]');
-      for (var i = 0; i < imgs.length; i++) {
-        imgs[i].src = cleanPngUrl;
-        imgs[i].style.background = 'transparent';
-        imgs[i].style.mixBlendMode = 'normal';
-        imgs[i].style.webkitMaskImage = 'none';
-        imgs[i].style.maskImage = 'none';
-        imgs[i].style.filter = 'drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78))';
+        if (!Array.isArray(rows) || rows.length === 0) {
+          showStatus("Account not found. Sign in via Google, Mobile SMS, or Email OTP.", "err");
+          return;
+        }
+        if (rows[0].password !== pass) {
+          showStatus("Incorrect password. Try again or use OTP / Google login.", "err");
+          return;
+        }
+
+        showStatus("Welcome back! Opening your terminal...", "ok");
+        saveSessionAndGo(rows[0]);
+      } catch (err) {
+        showStatus("Login error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Terminal →";
       }
     }
 
-    applyCutout();
-    setTimeout(applyCutout, 500);
-    setTimeout(applyCutout, 1400);
-  });
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'Enter') return;
+      if (document.getElementById('stepPhone').classList.contains('active')) { e.preventDefault(); sendSmsOtpNow(); }
+      else if (document.getElementById('stepEmail').classList.contains('active')) { e.preventDefault(); sendEmailOtpNow(); }
+      else if (document.getElementById('stepPasswordLogin').classList.contains('active')) { e.preventDefault(); loginWithPassword(); }
+      else if (document.getElementById('stepOtp').classList.contains('active')) { e.preventDefault(); verifyOtpNow(); }
+      else if (document.getElementById('stepCreds').classList.contains('active')) { e.preventDefault(); saveCredsNow(); }
+    });
+
+    (function makeGoldBullBearTrulyTransparent() {
+      var rawSrc = './gold-bull-bear.png';
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        var cvs = document.createElement('canvas');
+        cvs.width = img.naturalWidth || 640;
+        cvs.height = img.naturalHeight || 360;
+        var ctx = cvs.getContext('2d');
+        ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+        try {
+          var frame = ctx.getImageData(0, 0, cvs.width, cvs.height);
+          var d = frame.data;
+          for (var i = 0; i < d.length; i += 4) {
+            var lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (lum < 18) d[i + 3] = 0;
+            else if (lum < 48) d[i + 3] = Math.round(((lum - 18) / 30) * 255);
+          }
+          ctx.putImageData(frame, 0, 0);
+          var cleanUrl = cvs.toDataURL('image/png');
+          document.querySelectorAll('img[alt="P2P FX Market Bull and Bear"]').forEach(function(el) {
+            el.src = cleanUrl;
+el.style.filter = 'drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78))';
+});
+} catch (e) {}
+};
+img.src = rawSrc;
 })();
-</script>
+  </script>
 </body>
 </html>
