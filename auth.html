@@ -520,7 +520,7 @@
       }
     }
 
-        (function waitForSupabaseAndListen() {
+           (function waitForSupabaseAndListen() {
       var isLogout = window.location.search.indexOf('logout=1') !== -1 ||
                      sessionStorage.getItem('p2p_just_logged_out') === '1' ||
                      localStorage.getItem('p2p_logged_out_lock') === '1';
@@ -531,7 +531,9 @@
           sessionStorage.removeItem('p2p_fx_session');
           localStorage.removeItem('p2p_fx_session');
           Object.keys(localStorage).forEach(function(k) {
-            if (k.indexOf('sb-') === 0) localStorage.removeItem(k);
+            if (k.indexOf('sb-') === 0 || k.indexOf('supabase') !== -1) {
+              localStorage.removeItem(k);
+            }
           });
         } catch (e) {}
       }
@@ -543,14 +545,17 @@
       }
 
       if (isLogout) {
-        client.auth.signOut().catch(function() {});
+        client.auth.signOut({ scope: 'local' }).catch(function() {});
         try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
         return;
       }
 
+      var hasOAuthCallback = window.location.hash.indexOf('access_token=') !== -1 ||
+                             window.location.search.indexOf('code=') !== -1;
+
       client.auth.onAuthStateChange(function(event, session) {
         if (localStorage.getItem('p2p_logged_out_lock') === '1') return;
-        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session && session.user && session.user.email) {
+        if (event === 'SIGNED_IN' && hasOAuthCallback && session && session.user && session.user.email) {
           syncGoogleOAuthSession(session);
         }
       });
