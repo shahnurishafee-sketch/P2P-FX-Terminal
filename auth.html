@@ -349,24 +349,7 @@
 
     <a href="index.html" style="color:var(--muted); font-size:0.84rem; text-decoration:none; font-weight:600;">← Back to Home</a>
   </div>
-  <div class="right-box">
-    <span class="mono" style="color:var(--green); font-size:0.76rem; font-weight:800; letter-spacing:0.1em;">● INSTITUTIONAL TRADING TERMINAL</span>
-    <h1>Track every trade. <span style="color:var(--green);">Master the markets.</span></h1>
-    <p style="color:var(--muted); font-size:0.95rem; line-height:1.6;">Sign in in 1 tap with Google, auto-fetch SMS OTP on mobile, or paste your email code for instant hands-free entry.</p>
-
-    <div style="display:flex; justify-content:center; align-items:center; margin:14px 0 4px;">
-      <img src="./gold-bull-bear.png" alt="P2P FX Market Bull and Bear" style="width:100%; max-width:360px; height:175px; object-fit:contain; pointer-events:none;">
-    </div>
-
-    <div class="perk-grid">
-      <div class="perk-card" style="border-color:rgba(245,158,11,0.45);"><strong>⚡ $100 = Level 1</strong><span>Unlock Profit Pioneer Card &amp; +10% Discipline XP</span></div>
-      <div class="perk-card" style="border-color:rgba(168,85,247,0.45);"><strong>🎯 Collectible Perk Cards</strong><span>Earn Rare, Epic &amp; Legendary Trader Badges</span></div>
-      <div class="perk-card"><strong>✂️ Free Bar Replay</strong><span>Backtest XAUUSD, Forex &amp; Crypto candles at $0 cost</span></div>
-      <div class="perk-card"><strong>🏆 Prop Guardian</strong><span>30% rule auditor &amp; 250-path Monte Carlo sim</span></div>
-    </div>
-  </div>
-
-  <script>
+    <script>
     var EMAILJS_PUBLIC_KEY = "ovm_wHPnH-QlyxZfN";
     var EMAILJS_SERVICE_ID = "service_jhrexhn";
     var EMAILJS_TEMPLATE_ID = "template_nvk725d";
@@ -389,6 +372,13 @@
     var activePhone = "";
     var isVerifyingNow = false;
     var webOtpAbortCtrl = null;
+
+    function clearLogoutLock() {
+      try {
+        sessionStorage.removeItem('p2p_just_logged_out');
+        localStorage.removeItem('p2p_logged_out_lock');
+      } catch (e) {}
+    }
 
     function showStatus(text, type) {
       var box = document.getElementById('statusBox');
@@ -431,6 +421,7 @@
     }
 
     function saveSessionAndGo(userObj) {
+      clearLogoutLock();
       var payload = JSON.stringify({
         email: userObj.email || "",
         phone: userObj.phone || "",
@@ -442,13 +433,13 @@
       try { localStorage.setItem('p2p_fx_session', payload); } catch (e) {}
       window.location.replace("./dashboard.html");
     }
-    // 1. DIRECT GOOGLE ACCOUNT SIGN-IN
+
     async function signInWithGoogle() {
       clearLogoutLock();
       var btn = document.getElementById('googleSignInBtn');
       var client = getSbClient();
       if (!client) {
-        showStatus("Google SDK still loading... wait 1 second and tap again.", "err");
+        showStatus("Google SDK loading... wait 1 second and tap again.", "err");
         return;
       }
       btn.disabled = true;
@@ -458,7 +449,7 @@
         var redirectTo = window.location.origin + window.location.pathname;
         var res = await client.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: redirectTo }
+          options: { redirectTo: redirectTo, queryParams: { prompt: 'select_account' } }
         });
         if (res.error) throw res.error;
       } catch (err) {
@@ -469,6 +460,8 @@
 
     async function syncGoogleOAuthSession(session) {
       if (!session || !session.user) return;
+      if (localStorage.getItem('p2p_logged_out_lock') === '1') return;
+
       var gUser = session.user;
       var email = (gUser.email || "").trim().toLowerCase();
       if (!email) return;
@@ -518,13 +511,6 @@
       }
     }
 
-                function clearLogoutLock() {
-      try {
-        sessionStorage.removeItem('p2p_just_logged_out');
-        localStorage.removeItem('p2p_logged_out_lock');
-      } catch (e) {}
-    }
-
     (function waitForSupabaseAndListen() {
       var isLogout = window.location.search.indexOf('logout=1') !== -1 ||
                      sessionStorage.getItem('p2p_just_logged_out') === '1' ||
@@ -548,7 +534,7 @@
       }
 
       if (isLogout) {
-        client.auth.signOut({ scope: 'local' }).catch(function() {});
+        client.auth.signOut().catch(function() {});
         try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
         return;
       }
@@ -561,9 +547,6 @@
       });
     })();
 
-    })();
-    
-    // 2. MOBILE SMS OTP WITH WEB-OTP AUTO-FETCH
     function startWebOtpAutoReader() {
       if (!('OTPCredential' in window) || !navigator.credentials) return;
       if (webOtpAbortCtrl) webOtpAbortCtrl.abort();
@@ -586,6 +569,7 @@
     }
 
     async function sendSmsOtpNow() {
+      clearLogoutLock();
       var cc = document.getElementById('countryCode').value;
       var rawNum = document.getElementById('userPhone').value.replace(/\D/g, '');
       if (rawNum.length < 7) {
@@ -622,8 +606,9 @@
         btn.textContent = "Send Auto-Verify SMS OTP →";
       }
     }
-    // 3. EMAIL OTP SEND
+
     async function sendEmailOtpNow() {
+      clearLogoutLock();
       var inp = document.getElementById('userEmail').value.trim().toLowerCase();
       if (inp) activeEmail = inp;
       if (!activeEmail || activeEmail.indexOf('@') === -1) {
@@ -635,254 +620,226 @@
       var btn = document.getElementById('sendOtpBtn');
       generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
       var dt = new Date(Date.now() + 15 * 60000);
-      var hh = String(dt.getHours()).padStart(2, '0');
-      var mm = String(dt.getMinutes()).padStart(2, '0');
-      var expiryTime = hh + ":" + mm;
-
-      btn.disabled = true;
-      btn.textContent = "Sending Email OTP...";
-
-      try {
-        var apiUrl = ["https://", "api.", "emailjs.com", "/api/v1.0/email/send"].join("");
-        var res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            service_id: EMAILJS_SERVICE_ID,
-            template_id: EMAILJS_TEMPLATE_ID,
-            user_id: EMAILJS_PUBLIC_KEY,
-            template_params: { email: activeEmail, otp_code: generatedEmailOtp, time: expiryTime }
-          })
-        });
-        if (!res.ok) throw new Error(await res.text());
-
-        document.getElementById('displayTarget').textContent = activeEmail;
-        document.getElementById('autoListenHint').textContent = "Paste code to auto-verify...";
-        document.getElementById('otpInput').value = "";
-        showStatus("OTP sent to " + activeEmail + "! Paste the 6-digit code to auto-continue.", "ok");
-        switchStep('stepOtp');
-      } catch (err) {
-        showStatus("Error: " + err.message, "err");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Send Email OTP →";
-      }
-    }
-
-    // 4. INSTANT AUTO-VERIFY ON PASTE OR 6TH DIGIT
-    function handleOtpAutoPaste(e, inp) {
-      var pasted = (e.clipboardData || window.clipboardData).getData('text') || "";
-      var digits = pasted.replace(/\D/g, '').slice(0, 6);
-      if (digits.length === 6) {
-        e.preventDefault();
-        inp.value = digits;
-        verifyOtpNow();
-      }
-    }
-
-    function handleOtpAutoInput(inp) {
-      var clean = inp.value.replace(/\D/g, '').slice(0, 6);
-      if (inp.value !== clean) inp.value = clean;
-      if (clean.length === 6 && !isVerifyingNow) {
-        verifyOtpNow();
-      }
-    }
-
-    async function verifyOtpNow() {
-      if (isVerifyingNow) return;
-      var code = document.getElementById('otpInput').value.replace(/\D/g, '').trim();
-      if (code.length !== 6) {
-        showStatus("Please enter the full 6-digit code.", "err");
-        return;
-      }
-
-      isVerifyingNow = true;
-      var btn = document.getElementById('verifyOtpBtn');
-      btn.disabled = true;
-      btn.textContent = "Verifying...";
-
-      try {
-        if (activeChannel === "phone") {
-          var client = getSbClient();
-          if (!client) throw new Error("SMS service unavailable. Refresh and try again.");
-          var vRes = await client.auth.verifyOtp({
-            phone: activePhone,
-            token: code,
-            type: 'sms'
-          });
-          if (vRes.error) throw vRes.error;
-
-          var res = await fetch(SB_URL + "/rest/v1/users?phone=eq." + encodeURIComponent(activePhone) + "&select=email,name,phone,avatar_url,created_at", {
-            headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Accept": "application/json" }
-          });
-          var rows = res.ok ? await res.json() : new Array();
-          var phoneUser = Array.isArray(rows) ? rows.at(0) : null;
-
-          if (phoneUser) {
-            showStatus("Mobile verified! Launching your terminal...", "ok");
-            saveSessionAndGo(phoneUser);
-          } else {
-            showStatus("Mobile verified! Enter your trader name to finish setup.", "ok");
-            document.getElementById('emailOptionalLabel').style.display = 'block';
-            document.getElementById('traderEmailLink').style.display = 'block';
-            switchStep('stepCreds');
-          }
-        } else {
-          if (code !== generatedEmailOtp) {
-            throw new Error("Invalid OTP code. Please check your email and try again.");
-          }
-
-          var eRes = await fetch(SB_URL + "/rest/v1/users?email=eq." + encodeURIComponent(activeEmail) + "&select=email,name,avatar_url,created_at", {
-            headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Accept": "application/json" }
-          });
-          var eRows = eRes.ok ? await eRes.json() : new Array();
-          var emailUser = Array.isArray(eRows) ? eRows.at(0) : null;
-
-          if (emailUser) {
-            showStatus("Welcome back! Loading your terminal...", "ok");
-            saveSessionAndGo(emailUser);
-          } else {
-            showStatus("Email verified! Create your trader profile below.", "ok");
-            document.getElementById('emailOptionalLabel').style.display = 'none';
-            document.getElementById('traderEmailLink').style.display = 'none';
-            switchStep('stepCreds');
-          }
-        }
-      } catch (err) {
-        showStatus(err.message, "err");
-      } finally {
-        isVerifyingNow = false;
-        btn.disabled = false;
-        btn.textContent = "Verify & Continue →";
-      }
-    }
-    // 5. SAVE NEW ACCOUNT CREDENTIALS
-    async function saveCredsNow() {
-      var name = document.getElementById('traderName').value.trim();
-      var linkedEmail = document.getElementById('traderEmailLink').value.trim().toLowerCase();
-      var password = document.getElementById('traderPass').value;
-
-      if (!name) {
-        showStatus("Please enter your Trader Name.", "err");
-        return;
-      }
-
-      var finalEmail = activeChannel === "email"
-        ? activeEmail
-        : (linkedEmail && linkedEmail.indexOf('@') !== -1 ? linkedEmail : activePhone.replace('+', '') + "@p2pfx.com");
-
-      var btn = document.getElementById('saveCredsBtn');
-      btn.disabled = true;
-      btn.textContent = "Launching Terminal...";
-
-      var newUser = {
-        email: finalEmail,
-        phone: activePhone || null,
-        name: name,
-        password: password || "otp_verified_user",
-        created_at: new Date().toISOString()
-      };
-
-      try {
-        var res = await fetch(SB_URL + "/rest/v1/users?on_conflict=email", {
-          method: "POST",
-          headers: {
-            "apikey": SB_KEY,
-            "Authorization": "Bearer " + SB_KEY,
-            "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates"
-          },
-          body: JSON.stringify(newUser)
-        });
-        if (!res.ok) throw new Error(await res.text());
-        saveSessionAndGo(newUser);
-      } catch (err) {
-        showStatus("Could not save account: " + err.message, "err");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Launch Free Dashboard →";
-      }
-    }
-
-    // 6. PASSWORD LOGIN
-    async function loginWithPassword() {
-      var email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      var pass = document.getElementById('loginPass').value;
-      if (!email || email.indexOf('@') === -1 || !pass) {
-        showStatus("Enter your registered email and password.", "err");
-        return;
-      }
-
-      var btn = document.getElementById('passLoginBtn');
-      btn.disabled = true;
-      btn.textContent = "Signing in...";
-
-      try {
-        var res = await fetch(SB_URL + "/rest/v1/users?email=eq." + encodeURIComponent(email) + "&select=email,name,password,avatar_url,created_at", {
-          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Accept": "application/json" }
-        });
-        if (!res.ok) throw new Error(await res.text());
-        var rows = await res.json();
-        var foundUser = Array.isArray(rows) ? rows.at(0) : null;
-
-        if (!foundUser) {
-          showStatus("Account not found. Sign in via Google, Mobile SMS, or Email OTP.", "err");
-          return;
-        }
-        if (foundUser.password !== pass) {
-          showStatus("Incorrect password. Try again or use OTP / Google login.", "err");
-          return;
-        }
-
-        showStatus("Welcome back! Opening your terminal...", "ok");
-        saveSessionAndGo(foundUser);
-      } catch (err) {
-        showStatus("Login error: " + err.message, "err");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Sign In to Terminal →";
-      }
-    }
-
-    // 7. GLOBAL ENTER KEY LISTENER FOR ANY ACTIVE STEP
-    document.addEventListener('keydown', function(e) {
-      if (e.key !== 'Enter') return;
-      if (document.getElementById('stepPhone').classList.contains('active')) { e.preventDefault(); sendSmsOtpNow(); }
-      else if (document.getElementById('stepEmail').classList.contains('active')) { e.preventDefault(); sendEmailOtpNow(); }
-      else if (document.getElementById('stepPasswordLogin').classList.contains('active')) { e.preventDefault(); loginWithPassword(); }
-      else if (document.getElementById('stepOtp').classList.contains('active')) { e.preventDefault(); verifyOtpNow(); }
-      else if (document.getElementById('stepCreds').classList.contains('active')) { e.preventDefault(); saveCredsNow(); }
-    });
-
-    // 8. TRANSPARENT BULL & BEAR CUTOUT
-    (function makeGoldBullBearTrulyTransparent() {
-      var rawSrc = './gold-bull-bear.png';
-      var img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function() {
-        var cvs = document.createElement('canvas');
-        cvs.width = img.naturalWidth || 640;
-        cvs.height = img.naturalHeight || 360;
-        var ctx = cvs.getContext('2d');
-        ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
-        try {
-          var frame = ctx.getImageData(0, 0, cvs.width, cvs.height);
-          var d = frame.data;
-          for (var i = 0; i < d.length; i += 4) {
-            var lum = 0.299 * d.at(i) + 0.587 * d.at(i + 1) + 0.114 * d.at(i + 2);
-            if (lum < 18) d[i + 3] = 0;
-            else if (lum < 48) d[i + 3] = Math.round(((lum - 18) / 30) * 255);
-          }
-          ctx.putImageData(frame, 0, 0);
-          var cleanUrl = cvs.toDataURL('image/png');
-          document.querySelectorAll('img[alt="P2P FX Market Bull and Bear"]').forEach(function(el) {
-            el.src = cleanUrl;
-            el.style.filter = 'drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78))';
-          });
-        } catch (e) {}
-      };
-      img.src = rawSrc;
-    })();
-  </script>
+var hh = String(dt.getHours()).padStart(2, '0');
+var mm = String(dt.getMinutes()).padStart(2, '0');
+var expiryTime = hh + ":" + mm;
+btn.disabled = true;
+btn.textContent = "Sending Email OTP...";
+try {
+var apiUrl = ["https://", "api.", "emailjs.com", "/api/v1.0/email/send"].join("");
+var res = await fetch(apiUrl, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+service_id: EMAILJS_SERVICE_ID,
+template_id: EMAILJS_TEMPLATE_ID,
+user_id: EMAILJS_PUBLIC_KEY,
+template_params: { email: activeEmail, otp_code: generatedEmailOtp, time: expiryTime }
+})
+});
+if (!res.ok) throw new Error(await res.text());
+document.getElementById('displayTarget').textContent = activeEmail;
+document.getElementById('autoListenHint').textContent = "Paste code to auto-verify...";
+document.getElementById('otpInput').value = "";
+showStatus("OTP sent to " + activeEmail + "! Paste the 6-digit code to auto-continue.", "ok");
+switchStep('stepOtp');
+} catch (err) {
+showStatus("Error: " + err.message, "err");
+} finally {
+btn.disabled = false;
+btn.textContent = "Send Email OTP →";
+}
+}
+function handleOtpAutoPaste(e, inp) {
+var pasted = (e.clipboardData || window.clipboardData).getData('text') || "";
+var digits = pasted.replace(/\D/g, '').slice(0, 6);
+if (digits.length === 6) {
+e.preventDefault();
+inp.value = digits;
+verifyOtpNow();
+}
+}
+function handleOtpAutoInput(inp) {
+var clean = inp.value.replace(/\D/g, '').slice(0, 6);
+if (inp.value !== clean) inp.value = clean;
+if (clean.length === 6 && !isVerifyingNow) {
+verifyOtpNow();
+}
+}
+async function verifyOtpNow() {
+if (isVerifyingNow) return;
+var code = document.getElementById('otpInput').value.replace(/\D/g, '').trim();
+if (code.length !== 6) {
+showStatus("Please enter the full 6-digit code.", "err");
+return;
+}
+isVerifyingNow = true;
+var btn = document.getElementById('verifyOtpBtn');
+btn.disabled = true;
+btn.textContent = "Verifying...";
+try {
+if (activeChannel === "phone") {
+var client = getSbClient();
+if (!client) throw new Error("SMS service unavailable. Refresh and try again.");
+var vRes = await client.auth.verifyOtp({
+phone: activePhone,
+token: code,
+type: 'sms'
+});
+if (vRes.error) throw vRes.error;
+var res = await fetch(SB_URL + "/rest/v1/users?phone=eq." + encodeURIComponent(activePhone) + "&select=email,name,phone,avatar_url,created_at", {
+headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Accept": "application/json" }
+});
+var rows = res.ok ? await res.json() : new Array();
+var phoneUser = Array.isArray(rows) ? rows.at(0) : null;
+if (phoneUser) {
+showStatus("Mobile verified! Launching your terminal...", "ok");
+saveSessionAndGo(phoneUser);
+} else {
+showStatus("Mobile verified! Enter your trader name to finish setup.", "ok");
+document.getElementById('emailOptionalLabel').style.display = 'block';
+document.getElementById('traderEmailLink').style.display = 'block';
+switchStep('stepCreds');
+}
+} else {
+if (code !== generatedEmailOtp) {
+throw new Error("Invalid OTP code. Please check your email and try again.");
+}
+var eRes = await fetch(SB_URL + "/rest/v1/users?email=eq." + encodeURIComponent(activeEmail) + "&select=email,name,avatar_url,created_at", {
+headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Accept": "application/json" }
+});
+var eRows = eRes.ok ? await eRes.json() : new Array();
+var emailUser = Array.isArray(eRows) ? eRows.at(0) : null;
+if (emailUser) {
+showStatus("Welcome back! Loading your terminal...", "ok");
+saveSessionAndGo(emailUser);
+} else {
+showStatus("Email verified! Create your trader profile below.", "ok");
+document.getElementById('emailOptionalLabel').style.display = 'none';
+document.getElementById('traderEmailLink').style.display = 'none';
+switchStep('stepCreds');
+}
+}
+} catch (err) {
+showStatus(err.message, "err");
+} finally {
+isVerifyingNow = false;
+btn.disabled = false;
+btn.textContent = "Verify & Continue →";
+}
+}
+async function saveCredsNow() {
+var name = document.getElementById('traderName').value.trim();
+var linkedEmail = document.getElementById('traderEmailLink').value.trim().toLowerCase();
+var password = document.getElementById('traderPass').value;
+if (!name) {
+showStatus("Please enter your Trader Name.", "err");
+return;
+}
+var finalEmail = activeChannel === "email"
+? activeEmail
+: (linkedEmail && linkedEmail.indexOf('@') !== -1 ? linkedEmail : activePhone.replace('+', '') + "@p2pfx.com");
+var btn = document.getElementById('saveCredsBtn');
+btn.disabled = true;
+btn.textContent = "Launching Terminal...";
+var newUser = {
+email: finalEmail,
+phone: activePhone || null,
+name: name,
+password: password || "otp_verified_user",
+created_at: new Date().toISOString()
+};
+try {
+var res = await fetch(SB_URL + "/rest/v1/users?on_conflict=email", {
+method: "POST",
+headers: {
+"apikey": SB_KEY,
+"Authorization": "Bearer " + SB_KEY,
+"Content-Type": "application/json",
+"Prefer": "resolution=merge-duplicates"
+},
+body: JSON.stringify(newUser)
+});
+if (!res.ok) throw new Error(await res.text());
+saveSessionAndGo(newUser);
+} catch (err) {
+showStatus("Could not save account: " + err.message, "err");
+} finally {
+btn.disabled = false;
+btn.textContent = "Launch Free Dashboard →";
+}
+}
+async function loginWithPassword() {
+clearLogoutLock();
+var email = document.getElementById('loginEmail').value.trim().toLowerCase();
+var pass = document.getElementById('loginPass').value;
+if (!email || email.indexOf('@') === -1 || !pass) {
+showStatus("Enter your registered email and password.", "err");
+return;
+}
+var btn = document.getElementById('passLoginBtn');
+btn.disabled = true;
+btn.textContent = "Signing in...";
+try {
+var res = await fetch(SB_URL + "/rest/v1/users?email=eq." + encodeURIComponent(email) + "&select=email,name,password,avatar_url,created_at", {
+headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Accept": "application/json" }
+});
+if (!res.ok) throw new Error(await res.text());
+var rows = await res.json();
+var foundUser = Array.isArray(rows) ? rows.at(0) : null;
+if (!foundUser) {
+showStatus("Account not found. Sign in via Google, Mobile SMS, or Email OTP.", "err");
+return;
+}
+if (foundUser.password !== pass) {
+showStatus("Incorrect password. Try again or use OTP / Google login.", "err");
+return;
+}
+showStatus("Welcome back! Opening your terminal...", "ok");
+saveSessionAndGo(foundUser);
+} catch (err) {
+showStatus("Login error: " + err.message, "err");
+} finally {
+btn.disabled = false;
+btn.textContent = "Sign In to Terminal →";
+}
+}
+document.addEventListener('keydown', function(e) {
+if (e.key !== 'Enter') return;
+if (document.getElementById('stepPhone').classList.contains('active')) { e.preventDefault(); sendSmsOtpNow(); }
+else if (document.getElementById('stepEmail').classList.contains('active')) { e.preventDefault(); sendEmailOtpNow(); }
+else if (document.getElementById('stepPasswordLogin').classList.contains('active')) { e.preventDefault(); loginWithPassword(); }
+else if (document.getElementById('stepOtp').classList.contains('active')) { e.preventDefault(); verifyOtpNow(); }
+else if (document.getElementById('stepCreds').classList.contains('active')) { e.preventDefault(); saveCredsNow(); }
+});
+(function makeGoldBullBearTrulyTransparent() {
+var rawSrc = './gold-bull-bear.png';
+var img = new Image();
+img.crossOrigin = 'anonymous';
+img.onload = function() {
+var cvs = document.createElement('canvas');
+cvs.width = img.naturalWidth || 640;
+cvs.height = img.naturalHeight || 360;
+var ctx = cvs.getContext('2d');
+ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+try {
+var frame = ctx.getImageData(0, 0, cvs.width, cvs.height);
+var d = frame.data;
+for (var i = 0; i < d.length; i += 4) {
+var lum = 0.299 * d.at(i) + 0.587 * d.at(i + 1) + 0.114 * d.at(i + 2);
+if (lum < 18) d[i + 3] = 0;
+else if (lum < 48) d[i + 3] = Math.round(((lum - 18) / 30) * 255);
+}
+ctx.putImageData(frame, 0, 0);
+var cleanUrl = cvs.toDataURL('image/png');
+document.querySelectorAll('img[alt="P2P FX Market Bull and Bear"]').forEach(function(el) {
+el.src = cleanUrl;
+el.style.filter = 'drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78))';
+});
+} catch (e) {}
+};
+img.src = rawSrc;
+})();
+</script>
 </body>
 </html>
